@@ -75,4 +75,4 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **09/12/2026** — Anh cho mượn khoá MKT + đổi sang mã đơn giản. Tạo `vh-keys.local.txt`. Chạy `supabase-schema-vh.sql`, triển khai Edge `vh-api`,
   đặt mã XEM / KHO (`scripts/dat-ma.js`). Thử bằng khoá công khai: không mã / sai mã → không thấy gì; mã XEM xem được, không ghi được,
   không tải / gỡ ảnh được; mã KHO tải ảnh → gắn đơn → mã XEM xem ảnh → gỡ được. Dữ liệu thử đã xoá sạch (vh_tep / vh_don / bucket = 0).
-  Lưu ý: ảnh đã gỡ vẫn mở được bằng link ký cũ tới khi link hết hạn (≤ 6 tiếng, do đệm CDN). Tạo repo + Pages.
+  Lưu ý: ảnh đã gỡ vẫn mở được bằng link ký cũ tới khi link hết hạn (≤ 6 tiếng, do đệm CDN). Tạo repo + Pages, kiểm giao diện bằng dữ liệu giả trên trình duyệt (danh sách, chi tiết, vai Kho), sửa dạng giờ "09/12 10:20".
