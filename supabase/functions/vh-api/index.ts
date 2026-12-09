@@ -43,6 +43,20 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   try {
     const b = await req.json().catch(() => ({}));
+    // Lịch pg_cron 'vh-xoa-video-90n' (2h40 sáng VN): xoá video quá 90 ngày. Chỉ chạy khi khoá khớp Vault 'vh_cron_key'.
+    if (b.viec === 'don_video') {
+      const khoa = await rpc('vh__khoa_cron', {});
+      if (!khoa || b.khoa !== khoa) return traJ({ loi: 'Sai khoá lịch chạy' }, 403);
+      let tong = 0;
+      for (let lan = 0; lan < 10; lan++) {   // tối đa 2.000 video / đêm
+        const ds: { id: number; duong_dan: string }[] = await rpc('vh__video_het_han', { p_ngay: 90, p_lay: 200 });
+        if (!ds.length) break;
+        const r = await fetch(`${SB}/storage/v1/object/${B}`, { method: 'DELETE', headers: hSK, body: JSON.stringify({ prefixes: ds.map(x => x.duong_dan) }) });
+        if (!r.ok) return traJ({ loi: 'Xoá tệp lỗi ' + r.status + ': ' + (await r.text()).slice(0, 160), da_xoa: tong }, 500);
+        tong += await rpc('vh__xoa_video_sv', { p_ids: ds.map(x => x.id), p_ngay: 90 });
+      }
+      return traJ({ da_xoa: tong });
+    }
     const v = await layVai(req, String(b.ma || ''), String(b.ten || ''));
     if (typeof v === 'string') return traJ({ loi: v, can_ma: true }, 403);
     const ghi = v.vai === 'kho' || v.vai === 'nv';

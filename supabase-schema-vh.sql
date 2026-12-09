@@ -288,8 +288,9 @@ begin
     raise exception 'Chỉ gỡ được trong 30 phút sau khi tải — quá hạn thì nhờ quản trị';
   end if;
   delete from vh_tep where id = p_id;
+  -- buoc = 'tep': dòng nhật ký về ảnh / video (không phải bước giao hàng)
   insert into vh_buoc (ma_dh, buoc, ghi_chu, nguoi, nguoi_id)
-  select t.ma_dh, coalesce((select buoc from vh_don where ma_dh = t.ma_dh), 'cho_dong'), 'Gỡ tệp ' || t.duong_dan, p_nguoi, p_nguoi_id;
+  values (t.ma_dh, 'tep', 'Gỡ ' || case when t.kieu = 'video' then 'video ' else 'ảnh ' end || t.duong_dan, p_nguoi, p_nguoi_id);
   return t.duong_dan;
 end $$;
 
@@ -326,6 +327,55 @@ grant execute on function public.vh_dat_ma(text, text) to authenticated;
 grant execute on function public.vh__vai_ip(text, text) to service_role;
 grant execute on function public.vh__them_tep_sv(text, text, text, text, bigint, text, text) to service_role;
 grant execute on function public.vh__xoa_tep_sv(bigint, boolean, text, text) to service_role;
+
+-- ── Tự xoá VIDEO quá 90 ngày (anh chốt 09/12/2026: "90 ngày"). Ảnh giữ lại (nhẹ, ~300 KB). ─────────
+-- pg_cron 'vh-xoa-video-90n' 19:40 UTC = 2h40 sáng giờ VN, mỗi ngày → vh__goi_xoa_video() → Edge vh-api {viec:'don_video', khoa}
+-- → Edge xoá tệp ở bucket rồi gọi vh__xoa_video_sv (xoá dòng vh_tep + ghi nhật ký đơn). Khoá lấy từ Vault 'vh_cron_key'.
+create or replace function public.vh__video_het_han(p_ngay int default 90, p_lay int default 200) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'duong_dan', duong_dan)), '[]')
+  from (select id, duong_dan from vh_tep where kieu = 'video' and luc < now() - make_interval(days => p_ngay)
+        order by luc limit p_lay) x
+$$;
+create or replace function public.vh__xoa_video_sv(p_ids bigint[], p_ngay int default 90) returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  insert into vh_buoc (ma_dh, buoc, ghi_chu, nguoi, nguoi_id)
+  select ma_dh, 'tep', 'Tự xoá ' || count(*) || ' video quá ' || p_ngay || ' ngày (tiết kiệm dung lượng)', 'Hệ thống', 'he-thong'
+  from vh_tep where id = any(p_ids) and kieu = 'video' group by ma_dh;
+  delete from vh_tep where id = any(p_ids) and kieu = 'video';
+  get diagnostics n = row_count;
+  return n;
+end $$;
+create or replace function public.vh__khoa_cron() returns text
+language sql stable security definer set search_path = public, vault as $$
+  select decrypted_secret from vault.decrypted_secrets where name = 'vh_cron_key'
+$$;
+do $$ begin
+  if not exists (select 1 from vault.secrets where name = 'vh_cron_key') then
+    perform vault.create_secret(encode(extensions.gen_random_bytes(24), 'hex'), 'vh_cron_key', 'App Vận hành đơn: lịch tự xoá video gọi Edge vh-api');
+  end if;
+end $$;
+create or replace function public.vh__goi_xoa_video() returns bigint
+language plpgsql security definer set search_path = public, extensions, net as $$
+declare id bigint;
+begin
+  select net.http_post(url := 'https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api',
+    headers := jsonb_build_object('Content-Type', 'application/json'),
+    body := jsonb_build_object('viec', 'don_video', 'khoa', vh__khoa_cron()),
+    timeout_milliseconds := 60000) into id;
+  return id;
+end $$;
+revoke all on function public.vh__video_het_han(int, int) from public, anon, authenticated;
+revoke all on function public.vh__xoa_video_sv(bigint[], int) from public, anon, authenticated;
+revoke all on function public.vh__khoa_cron() from public, anon, authenticated;
+revoke all on function public.vh__goi_xoa_video() from public, anon, authenticated;
+grant execute on function public.vh__video_het_han(int, int) to service_role;
+grant execute on function public.vh__xoa_video_sv(bigint[], int) to service_role;
+grant execute on function public.vh__khoa_cron() to service_role;
+select cron.unschedule(jobname) from cron.job where jobname = 'vh-xoa-video-90n';
+select cron.schedule('vh-xoa-video-90n', '40 19 * * *', $$select public.vh__goi_xoa_video()$$);   -- 2h40 sáng giờ VN
 
 -- ── Storage: bucket riêng tư vh-don, 50 MB / tệp, chỉ ảnh + video. Không policy:
 --    chỉ Edge Function vh-api (service_role) cấp link ký để xem / tải lên.

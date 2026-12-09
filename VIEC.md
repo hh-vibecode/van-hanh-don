@@ -52,13 +52,12 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 ## 4. ĐANG CHỜ ANH
 1. Tài khoản API Nhất Tín + tài khoản partner Viettel Post của shop (mục 3b). Shop còn gửi hãng nào khác không?
 2. Mã XEM / KHO ban đầu nằm ở `vh-ma.local.txt` (máy anh, thư mục van-hanh-don). Muốn mã dễ nhớ hơn: đăng nhập tài khoản → "Mã truy cập" tự đặt.
-3. Có tự xoá video cũ sau N ngày không (dung lượng, mục 5)?
 
 ## 5. ĐANG NỢ
 - Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app — phiên MKT làm): bảng `vh_don/buoc/tep/ma/sai`, bucket `vh-don`,
-  Edge `vh-api`. Đọc `kiot_orders` qua hàm security definer (bảng này từ nay chỉ `authenticated` đọc — đã kiểm 09/12, không lộ cho anon).
+  Edge `vh-api`, lịch pg_cron `vh-xoa-video-90n` (2h40 sáng VN), secret Vault `vh_cron_key`. Đọc `kiot_orders` qua hàm security definer (bảng này từ nay chỉ `authenticated` đọc — đã kiểm 09/12, không lộ cho anon).
 - Nối API hãng (mục 3b) khi anh có tài khoản.
-- Dung lượng: theo dõi bucket `vh-don` (gói Pro 100 GB chung). Ước 1 đơn ~1 MB ảnh + 10–40 MB video.
+- Dung lượng: theo dõi bucket `vh-don` (gói Pro 100 GB chung). Ước 1 đơn ~1 MB ảnh + 10–40 MB video; video tự xoá sau 90 ngày.
 - Thử trên điện thoại thật (chụp / quay, tải video lớn qua 4G).
 
 ## 6. ĐÃ CHỐT
@@ -68,6 +67,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   "chỉ tài khoản mới thao tác", thay bằng mã XEM / mã KHO (mục 3). Tài khoản app MKT vẫn dùng được (anh / quản lý).
 - **09/12/2026 anh: "nếu được thì không API là tốt nhất"** → không được vì phải vượt captcha (mục 3b); đi API bằng tài khoản của shop.
 
+- **09/12/2026 anh: "90 ngày auke đấy"** → video tự xoá khi quá 90 ngày (pg_cron `vh-xoa-video-90n` 19:40 UTC = 2h40 sáng VN, gọi Edge `vh-api`
+  việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
+
 ## 7. NHẬT KÝ
 - **09/12/2026** — Lập thư mục repo `van-hanh-don` (CLAUDE.md, VIEC.md, .gitignore, git init). Kiểm Kiot: 0 mã vận đơn trên 839 hoá đơn T11–T12.
   Dò trang tra cứu Nhất Tín / Viettel Post: có captcha / chống bot → không cào, đi đường API đối tác.
@@ -76,3 +78,6 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   đặt mã XEM / KHO (`scripts/dat-ma.js`). Thử bằng khoá công khai: không mã / sai mã → không thấy gì; mã XEM xem được, không ghi được,
   không tải / gỡ ảnh được; mã KHO tải ảnh → gắn đơn → mã XEM xem ảnh → gỡ được. Dữ liệu thử đã xoá sạch (vh_tep / vh_don / bucket = 0).
   Lưu ý: ảnh đã gỡ vẫn mở được bằng link ký cũ tới khi link hết hạn (≤ 6 tiếng, do đệm CDN). Tạo repo + Pages, kiểm giao diện bằng dữ liệu giả trên trình duyệt (danh sách, chi tiết, vai Kho), sửa dạng giờ "09/12 10:20".
+- **09/12/2026** — Gỡ tài khoản thừa "x-access-token" khỏi Git Credential Manager (do em đẩy mã bằng URL chứa token → VS Code hỏi chọn tài khoản).
+- **09/12/2026** — Làm tự xoá video quá 90 ngày. Thử thật: tải 1 video + 1 ảnh thử, lùi ngày 91 hôm, gọi lịch → xoá đúng 1 video (tệp + dòng),
+  ảnh còn nguyên, khoá sai bị chặn 403. Dữ liệu thử đã dọn (vh_tep / vh_buoc / bucket = 0).
