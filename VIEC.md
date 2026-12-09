@@ -22,48 +22,57 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   - Đường đúng: API đối tác chính thức (tài khoản khách hàng của shop với hãng, có token, thường có webhook đẩy trạng thái)
     hoặc dịch vụ tổng hợp trả phí (TrackingMore / AfterShip có hỗ trợ cả Viettel Post lẫn Nhất Tín).
 
-## 3. Thiết kế (bản 1 đã viết xong 09/12 — `supabase-schema-vh.sql` + `index.html`)
+## 3. Thiết kế (đang chạy từ 09/12 — `supabase-schema-vh.sql`, `supabase/functions/vh-api`, `index.html`)
 - Bước: Sale lên đơn (tự lấy từ `kiot_orders`, không ai nhập lại) → Chờ đóng → Đã đóng → Đã gửi VC → Đã giao / Hoàn.
-  Đơn Kiot trạng thái Huỷ tự hiện "Đã huỷ (Kiot)". Bỏ bước "Đang giao" vì chưa có API hãng (sẽ thêm khi nối API).
-- Bảng: `vh_don` (trạng thái hiện tại / mã DH), `vh_buoc` (nhật ký từng lần cập nhật, ai, lúc nào), `vh_tep` (ảnh / video).
-  RLS bật, không policy — mọi đọc / ghi qua hàm: `vh_ds`, `vh_don_ct` (anon + đăng nhập; anon nhận bản che),
-  `vh_cap_nhat` (1 đơn hoặc tối đa 500 đơn / lần), `vh_them_tep`, `vh_xoa_tep` (người tải lên trong 30 phút / quản trị).
-- Bucket `vh-don` riêng tư, 50 MB / tệp, chỉ ảnh + video. Ảnh nén trên điện thoại (cạnh dài 1600px, ~300 KB). Xem bằng link ký 6 tiếng.
-- Mốc luồng `vh__moc()` = 09/12/2026 0h VN: đơn đặt trước mốc chưa có thao tác kho thì không hiện theo ngày (tìm theo mã vẫn ra).
-- Trang: danh sách (lọc ngày, tab theo bước có đếm, tìm mã DH / mã vận đơn), chi tiết đơn (hành trình, hàng trong đơn,
-  chụp ảnh / quay video ngay trên điện thoại, khai hãng + mã vận đơn), chọn nhiều đơn → cập nhật hàng loạt,
-  "Khai mã vận đơn hàng loạt" (dán mỗi dòng `DHxxx  MÃVĐ`), nút "Tra cứu trên web hãng" (chép mã + mở trang tra cứu công khai — KHÔNG cào).
+  Đơn Kiot trạng thái Huỷ tự hiện "Đã huỷ (Kiot)". Chưa có bước "Đang giao" (thêm khi nối API hãng).
+- Vào app: **mã XEM** (mọi người: danh sách, hành trình, hàng trong đơn, ảnh / video; không địa chỉ / SĐT / tiền),
+  **mã KHO** (thêm: cập nhật bước, mã vận đơn, tải / gỡ ảnh video, thấy địa chỉ giao; gõ tên 1 lần để nhật ký ghi tên),
+  **tài khoản app MKT** (nút "Tài khoản": thấy cả tiền, quản trị đổi mã ở nút "Mã truy cập"). Không mã → chỉ thấy ô nhập mã.
+  Mã chỉ lưu băm (`vh_ma`); sai 10 lần / 15 phút / IP → khoá IP 15 phút (`vh_sai`). Mã ban đầu: `vh-ma.local.txt` (gitignore).
+- Bảng: `vh_don`, `vh_buoc` (nhật ký từng lần cập nhật), `vh_tep` (ảnh / video), `vh_ma`, `vh_sai`. RLS bật, không policy.
+  Hàm cho trang: `vh_ds`, `vh_don_ct`, `vh_cap_nhat` (≤ 500 đơn / lần), `vh_dat_ma` (quản trị). Hàm `vh__*_sv` chỉ service_role.
+- Edge Function `vh-api` (verify_jwt tắt): ký link xem ảnh / video (6 tiếng), cấp link tải lên 1 lần, gắn tệp, gỡ tệp.
+  Bucket `vh-don` riêng tư, không policy, 50 MB / tệp, chỉ ảnh + video. Ảnh nén trên máy (1600px, ~300 KB).
+- Mốc luồng `vh__moc()` = 09/12/2026 0h VN: đơn đặt trước mốc chưa có thao tác kho thì không hiện theo ngày (tìm mã vẫn ra).
+- Cuối ngày: tick nhiều đơn → 1 nút; hoặc "Khai mã vận đơn hàng loạt" (dán mỗi dòng `DHxxx  MÃVĐ`).
+  Nút "Tra cứu trên web hãng": chép mã + mở trang tra cứu công khai (KHÔNG cào).
+
+## 3b. Lấy trạng thái từ hãng vận chuyển (nghiên cứu 09/12/2026)
+- Anh hỏi "không API, đưa mã rồi tự kéo về được không": trang tra cứu công khai của Viettel Post (lớp chống bot) và Nhất Tín
+  (captcha) chặn máy gọi tự động → muốn kéo thì phải vượt captcha / chống bot = KHÔNG làm (luật CLAUDE.md; dễ bị khoá IP, vỡ bất cứ lúc nào).
+- Đường được, KHÔNG cần ký hợp đồng riêng — dùng chính tài khoản khách hàng của shop với hãng:
+  - **Nhất Tín** (docs.ntlogistics.vn): `POST /v1/auth/sign-in` {username, password} → JWT; `GET /v3/bill/tracking?bill_code=` → trạng thái
+    (`bill_status_id`: 2 chờ lấy · 3 đã lấy · 15 đang vận chuyển · 13 đang giao · 4 đã giao · 11 sự cố · 7 không phát được · 9/10 hoàn)
+    + lịch sử `histories`. Có webhook đẩy trạng thái. Host thật `apiws.ntlogistics.vn`; tài khoản API do Nhất Tín cấp (hỏi sale / CSKH Nhất Tín).
+  - **Viettel Post**: tài khoản trên partner.viettelpost.vn (tài khoản gửi hàng của shop) → token dài hạn; webhook đẩy hành trình khi đổi trạng thái.
+  - Dịch vụ tổng hợp (TrackingMore / AfterShip) có cả 2 hãng nhưng trả phí theo đơn — chỉ dùng khi không xin được tài khoản API.
+- Khi có tài khoản: anh tự ghi vào `vh-keys.local.txt` (NT_USER / NT_PASS / VTP_USER / VTP_PASS) → Claude đẩy vào secret Supabase,
+  làm Edge Function `vh-hang-vc` kéo trạng thái 2 tiếng / lần cho đơn "Đã gửi VC" + nhận webhook → tự chuyển Đang giao / Đã giao / Hoàn.
 
 ## 4. ĐANG CHỜ ANH
-*(09/12 anh bảo "triển khai đi" mà chưa trả lời 4 câu → Claude áp phương án đề xuất, ghi ở mục 6; anh muốn khác thì nói.)*
-1. Shop gửi những hãng nào ngoài Viettel Post / Nhất Tín? Có tài khoản khách hàng / API với hãng chưa (để lấy trạng thái tự động)?
-2. Thủ kho đã có tài khoản app MKT / Sale chưa? Chưa thì tạo trong app MKT (mục Tài khoản) — app này dùng chung đăng nhập đó.
-3. Cho phép phiên Claude dùng khoá GitHub + Supabase (sbp_) để triển khai: tạo file `vh-keys.local.txt` ở thư mục repo này
-   (2 dòng `SUPABASE_ACCESS_TOKEN=...`, `GITHUB_TOKEN=...` — giống trong `mkt-sale-app/mkt-dev-env.local.txt`), hoặc bảo Claude chép sang.
-   09/12 bước Claude tự chép khoá từ repo MKT bị hệ thống chặn → chưa chạy SQL, chưa tạo repo GitHub.
+1. Tài khoản API Nhất Tín + tài khoản partner Viettel Post của shop (mục 3b). Shop còn gửi hãng nào khác không?
+2. Mã XEM / KHO ban đầu nằm ở `vh-ma.local.txt` (máy anh, thư mục van-hanh-don). Muốn mã dễ nhớ hơn: đăng nhập tài khoản → "Mã truy cập" tự đặt.
+3. Có tự xoá video cũ sau N ngày không (dung lượng, mục 5)?
 
 ## 5. ĐANG NỢ
-- Chạy `supabase-schema-vh.sql` lên Supabase + kiểm thử (anon chỉ thấy bản che, đăng nhập ghi được, tải ảnh / video) — chờ mục 4.3.
-- Tạo repo `hh-vibecode/van-hanh-don` (public) + bật GitHub Pages: `scripts/tao-repo.js` — chờ mục 4.3.
-- Kiểm `kiot_orders` còn mở cho anon đọc không (file schema gốc của MKT có policy `using (true)` → ai cầm khoá anon công khai đọc được
-  tên khách + địa chỉ giao). Nếu còn → báo anh để phiên MKT khoá lại (bảng của MKT, app này không sửa).
-- Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app): đổi "dự kiến / chưa tạo gì" thành danh sách bảng + bucket thật sau khi chạy SQL.
-- Dung lượng: theo dõi bucket `vh-don` (gói Pro 100 GB chung). Ước 1 đơn ~1 MB ảnh + 10–40 MB video. Tính tới việc tự xoá video sau N ngày — chờ anh.
+- Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app — phiên MKT làm): bảng `vh_don/buoc/tep/ma/sai`, bucket `vh-don`,
+  Edge `vh-api`. Đọc `kiot_orders` qua hàm security definer (bảng này từ nay chỉ `authenticated` đọc — đã kiểm 09/12, không lộ cho anon).
+- Nối API hãng (mục 3b) khi anh có tài khoản.
+- Dung lượng: theo dõi bucket `vh-don` (gói Pro 100 GB chung). Ước 1 đơn ~1 MB ảnh + 10–40 MB video.
+- Thử trên điện thoại thật (chụp / quay, tải video lớn qua 4G).
 
 ## 6. ĐÃ CHỐT
-- **09/12/2026 (anh: "triển khai đi" — Claude áp đề xuất mặc định, anh chưa nói khác):**
-  - Repo `hh-vibecode/van-hanh-don`, **public** để chạy GitHub Pages miễn phí (không có khoá nào trong repo).
-  - Link công khai: mã DH, tên khách đã che ("Nguyễn V. A."), Tỉnh / TP, Sale, chi nhánh, bước, hãng + mã vận đơn, số ảnh / video.
-    KHÔNG hiện SĐT, địa chỉ, tiền, ghi chú, hàng trong đơn, ảnh / video. (Lệch đề xuất cũ: ảnh / video chỉ cho người đăng nhập
-    xem, vì ảnh bàn giao thường chụp dính tem vận đơn có SĐT + địa chỉ khách.)
-  - Đăng nhập: dùng chung `dang-nhap` (tài khoản app MKT / Sale) thay cho mã truy cập riêng — đúng quy ước dùng chung mục 3.6.
-    Ai đăng nhập cũng cập nhật được (chưa tách quyền kho / Sale); mọi lần cập nhật ghi tên người vào `vh_buoc`.
-  - Mọi đơn đặt hàng Kiot từ 09/12 vào luồng, mọi chi nhánh; có ô "Chỉ đơn có địa chỉ giao" để lọc bỏ đơn lấy tại quầy.
-  - Hãng: Viettel Post, Nhất Tín, GHTK, GHN, J&T, VNPost, SPX, Nhà xe, Shop tự giao, Khác.
+- **09/12/2026:** repo `hh-vibecode/van-hanh-don` public + GitHub Pages; mọi đơn đặt hàng Kiot từ 09/12, mọi chi nhánh
+  (ô "Chỉ đơn có địa chỉ giao" để lọc đơn lấy tại quầy); hãng: Viettel Post, Nhất Tín, GHTK, GHN, J&T, VNPost, SPX, Nhà xe, Shop tự giao, Khác.
+- **09/12/2026 anh: "app này web mở public, cho mã đơn giản thôi để mn đều vào xem được"; anh dùng tài khoản** → bỏ cách
+  "chỉ tài khoản mới thao tác", thay bằng mã XEM / mã KHO (mục 3). Tài khoản app MKT vẫn dùng được (anh / quản lý).
+- **09/12/2026 anh: "nếu được thì không API là tốt nhất"** → không được vì phải vượt captcha (mục 3b); đi API bằng tài khoản của shop.
 
 ## 7. NHẬT KÝ
 - **09/12/2026** — Lập thư mục repo `van-hanh-don` (CLAUDE.md, VIEC.md, .gitignore, git init). Kiểm Kiot: 0 mã vận đơn trên 839 hoá đơn T11–T12.
   Dò trang tra cứu Nhất Tín / Viettel Post: có captcha / chống bot → không cào, đi đường API đối tác.
-- **09/12/2026** — Anh "triển khai đi". Viết bản 1: `supabase-schema-vh.sql`, `index.html`, `favicon.svg`, `scripts/` (khoa, sql, tao-repo).
-  Cú pháp JS đã kiểm. CHƯA chạy SQL, CHƯA tạo repo / Pages, CHƯA thử trên trình duyệt: bước chép khoá GitHub + Supabase từ repo MKT bị chặn (mục 4.3).
-  Link nút "Tra cứu" của J&T / GHN / GHTK gắn sẵn mã trên địa chỉ — chưa thử bấm thật.
+- **09/12/2026** — Anh "triển khai đi". Viết bản 1 (đăng nhập bằng tài khoản). Bước chép khoá từ repo MKT bị hệ thống chặn → dừng hỏi anh.
+- **09/12/2026** — Anh cho mượn khoá MKT + đổi sang mã đơn giản. Tạo `vh-keys.local.txt`. Chạy `supabase-schema-vh.sql`, triển khai Edge `vh-api`,
+  đặt mã XEM / KHO (`scripts/dat-ma.js`). Thử bằng khoá công khai: không mã / sai mã → không thấy gì; mã XEM xem được, không ghi được,
+  không tải / gỡ ảnh được; mã KHO tải ảnh → gắn đơn → mã XEM xem ảnh → gỡ được. Dữ liệu thử đã xoá sạch (vh_tep / vh_don / bucket = 0).
+  Lưu ý: ảnh đã gỡ vẫn mở được bằng link ký cũ tới khi link hết hạn (≤ 6 tiếng, do đệm CDN). Tạo repo + Pages.

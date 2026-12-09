@@ -86,10 +86,12 @@ textarea{min-height:140px;font-family:ui-monospace,Consolas,monospace;font-size:
 <body>
 <div class="dau">
   <h1 onclick="location.hash='#/'">Vận hành đơn</h1>
-  <span class="badge" id="nhanCK">Công khai</span>
+  <span class="badge an" id="nhanVai"></span>
   <span class="khoang"></span>
   <span id="toi" class="mo"></span>
-  <button class="nut nho" id="nutDN" onclick="moDangNhap()">Đăng nhập</button>
+  <button class="nut nho an" id="nutMaTC" onclick="moDoiMa()">Mã truy cập</button>
+  <button class="nut nho an" id="nutThoat" onclick="thoatMa()">Đổi mã</button>
+  <button class="nut nho nhe" id="nutDN" onclick="moDangNhap()">Tài khoản</button>
   <button class="nut nho an" id="nutDX" onclick="dangXuat()">Đăng xuất</button>
 </div>
 <div class="khung" id="trang"></div>
@@ -100,7 +102,7 @@ textarea{min-height:140px;font-family:ui-monospace,Consolas,monospace;font-size:
 <script>
 'use strict';
 const SUPABASE_URL = 'https://bcrpxfvvjsjpvbksqzls.supabase.co';
-// Khoá anon CÔNG KHAI (đã nằm sẵn trong mã nguồn app MKT) — một mình nó chỉ gọi được vh_ds / vh_don_ct bản che.
+// Khoá anon CÔNG KHAI (đã nằm sẵn trong mã nguồn app MKT). Dữ liệu chỉ trả về khi kèm mã XEM / KHO đúng hoặc thẻ phiên tài khoản.
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjcnB4ZnZ2anNqcHZia3NxemxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNzE0OTgsImV4cCI6MjEwMjg0NzQ5OH0.XGEUvHP1YBhxYKD9Xq1yH2gl95-V9VgaY5HfsAnFb2c';
 const BUCKET = 'vh-don', MAX_TEP = 50 * 1024 * 1024;
 const BUOC = { cho_dong: 'Chờ đóng', da_dong: 'Đã đóng', da_gui: 'Đã gửi VC', da_giao: 'Đã giao', hoan: 'Hoàn', huy: 'Đã huỷ (Kiot)' };
@@ -175,14 +177,79 @@ async function rpc(fn, args) {
   }
   return t ? JSON.parse(t) : null;
 }
+// ── mã truy cập (XEM / KHO) + tên người cập nhật ──────────────────────────────
+let maTC = localStorage.getItem('vh_ma') || '', tenKho = localStorage.getItem('vh_ten') || '', vaiHT = '';
+const ghiDuoc = () => vaiHT === 'kho' || vaiHT === 'nv';
+async function edge(viec, them) {
+  const tok = await theHienTai();
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/vh-api`, { method: 'POST',
+    headers: { apikey: ANON, Authorization: 'Bearer ' + (tok || ANON), 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.assign({ viec, ma: maTC, ten: tenKho }, them || {})) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.loi) throw new Error(j.loi || ('Lỗi ' + r.status));
+  return j;
+}
+function veNhapMa(loi) {
+  vaiHT = ''; veDau();
+  $('trang').innerHTML = `<div class="the" style="max-width:380px;margin:40px auto;text-align:center">
+    <h2 style="font-size:18px">Nhập mã để xem đơn</h2>
+    <input type="text" id="oMa" inputmode="numeric" autocomplete="off" placeholder="Mã truy cập" style="text-align:center;font-size:22px;letter-spacing:4px;margin:8px 0">
+    <div class="tai" id="maLoi" style="color:#b91c1c">${esc(loi && loi !== 'Nhập mã truy cập' ? loi : '')}</div>
+    <button class="nut dam to" style="width:100%" id="nutVao">Vào</button>
+    <div class="mo" style="margin-top:12px">Quản lý: bấm <b>Tài khoản</b> ở góc trên để đăng nhập tài khoản app MKT.</div></div>`;
+  const vao = () => khoa($('nutVao'), async () => {
+    const m = $('oMa').value.trim(); if (!m) return;
+    maTC = m; localStorage.setItem('vh_ma', m); chay();
+  });
+  $('nutVao').onclick = vao; $('oMa').onkeydown = e => { if (e.key === 'Enter') vao(); };
+  setTimeout(() => $('oMa') && $('oMa').focus(), 50);
+}
+function thoatMa() { maTC = ''; localStorage.removeItem('vh_ma'); chay(); }
+// Người vào bằng mã KHO gõ tên 1 lần (lưu trên máy) để nhật ký ghi rõ ai cập nhật.
+function canTen() {
+  if (vaiHT !== 'kho' || tenKho) return Promise.resolve();
+  return new Promise((res, rej) => {
+    hop(`<h2>Tên người cập nhật</h2><div class="mo">Gõ 1 lần, máy này sẽ nhớ. Nhật ký đơn ghi tên này.</div>
+      <input type="text" id="oTen" maxlength="40" placeholder="Vd: Hùng kho" style="margin-top:10px">
+      <div class="hang-nut"><button class="nut" id="tenHuy">Huỷ</button><button class="nut dam to" id="tenOk">Lưu</button></div>`);
+    $('tenHuy').onclick = () => { dongHop(); rej(new Error('Cần tên người cập nhật')); };
+    $('tenOk').onclick = () => { const t = $('oTen').value.trim(); if (!t) return;
+      tenKho = t; localStorage.setItem('vh_ten', t); dongHop(); veDau(); res(); };
+    setTimeout(() => $('oTen').focus(), 50);
+  });
+}
+async function capNhat(ds) {
+  await canTen();
+  const r = await rpc('vh_cap_nhat', { p_ma: maTC, p_ten: tenKho, p_ds: ds });
+  if (r && r.loi) throw new Error(r.loi);
+  return r;
+}
 function veDau() {
   const nv = !!phien;
-  $('nutDN').classList.toggle('an', nv); $('nutDX').classList.toggle('an', !nv);
-  $('toi').textContent = nv ? (phien.ten || '') : '';
-  $('nhanCK').textContent = nv ? 'Nội bộ' : 'Công khai';
+  $('nutDN').classList.toggle('an', nv); $('nutDX').classList.toggle('an', !nv); $('nutMaTC').classList.toggle('an', !nv);
+  $('nutThoat').classList.toggle('an', nv || !maTC || !vaiHT);
+  $('toi').innerHTML = nv ? esc(phien.ten || '') : (vaiHT === 'kho' && tenKho ? `${esc(tenKho)} <button class="nut nho nhe" onclick="doiTen()">✏</button>` : '');
+  const n = $('nhanVai'); n.classList.toggle('an', !vaiHT);
+  n.textContent = { nv: 'Quản lý', kho: 'Kho', xem: 'Xem' }[vaiHT] || '';
+}
+function doiTen() { tenKho = ''; localStorage.removeItem('vh_ten'); canTen().catch(() => null).then(veDau); }
+// Quản trị (tài khoản app MKT) đặt mã mới. Mã chỉ lưu dạng băm — quên thì đặt mã mới.
+function moDoiMa() {
+  hop(`<h2>Mã truy cập</h2><div class="mo">Mã XEM: mọi người xem đơn + ảnh. Mã KHO: thủ kho cập nhật, tải ảnh / video. Đặt mã mới thì mã cũ hết dùng.</div>
+    <label>Mã XEM mới</label><input type="text" id="maXem" placeholder="để trống = giữ nguyên" autocomplete="off">
+    <label>Mã KHO mới</label><input type="text" id="maKho" placeholder="để trống = giữ nguyên" autocomplete="off">
+    <div class="hang-nut"><button class="nut" onclick="dongHop()">Huỷ</button><button class="nut dam to" id="maLuu">Lưu</button></div>`);
+  $('maLuu').onclick = () => khoa($('maLuu'), async () => {
+    const x = $('maXem').value.trim(), k = $('maKho').value.trim();
+    if (!x && !k) return;
+    if (x && x === k) throw new Error('Mã XEM và mã KHO phải khác nhau');
+    if (x) await rpc('vh_dat_ma', { p_vai: 'xem', p_ma_moi: x });
+    if (k) await rpc('vh_dat_ma', { p_vai: 'kho', p_ma_moi: k });
+    dongHop(); bao('Đã đổi mã' + (x ? ' XEM' : '') + (k ? ' KHO' : '') + ' — báo mọi người mã mới');
+  });
 }
 function moDangNhap() {
-  const lop = hop(`<h2>Đăng nhập</h2><div class="mo">Dùng tài khoản app MKT / Sale.</div>
+  const lop = hop(`<h2>Đăng nhập tài khoản</h2><div class="mo">Tài khoản app MKT / Sale.</div>
     <label>Tên đăng nhập</label><input type="text" id="dnTk" autocomplete="username" autocapitalize="off">
     <label>Mật khẩu</label><input type="password" id="dnMk" autocomplete="current-password">
     <div class="tai" id="dnLoi" style="color:#b91c1c"></div>
@@ -221,16 +288,15 @@ const LAY = 50;
 let dsHienTai = [], chon = new Set(), henTim = null;
 
 async function veDanhSach() {
-  const nv = !!phien;
   $('trang').innerHTML = `
     <div class="loc">
-      <input type="search" class="tim" id="oTim" placeholder="Tìm mã DH / mã vận đơn${nv ? ' / tên khách / Sale' : ''}" value="${esc(loc.tim)}">
+      <input type="search" class="tim" id="oTim" placeholder="Tìm mã DH / mã vận đơn / tên khách / Sale" value="${esc(loc.tim)}">
       <input type="date" id="oTu" value="${loc.tu}"><input type="date" id="oDen" value="${loc.den}">
     </div>
     <div class="loc2">
       <label><input type="checkbox" id="oGiao" ${loc.chiGiao ? 'checked' : ''}> Chỉ đơn có địa chỉ giao</label>
       <span class="khoang" style="flex:1"></span>
-      ${nv ? '<button class="nut nho" onclick="moKhaiHangLoat()">Khai mã vận đơn hàng loạt</button>' : ''}
+      <span id="nutKhai"></span>
     </div>
     <div class="tabs" id="tabs"></div>
     <div class="ds" id="ds"><div class="trong">Đang tải…</div></div>
@@ -245,16 +311,19 @@ async function veDanhSach() {
 async function taiDanhSach() {
   let r;
   try {
-    r = await rpc('vh_ds', { p_tu: loc.tu, p_den: loc.den, p_buoc: loc.buoc, p_tim: loc.tim, p_chi_giao: loc.chiGiao, p_bo: loc.bo, p_lay: LAY });
-  } catch (e) { $('ds').innerHTML = `<div class="trong">Lỗi tải: ${esc(e.message)}</div>`; return; }
+    r = await rpc('vh_ds', { p_ma: maTC, p_tu: loc.tu, p_den: loc.den, p_buoc: loc.buoc, p_tim: loc.tim, p_chi_giao: loc.chiGiao, p_bo: loc.bo, p_lay: LAY });
+  } catch (e) { if ($('ds')) $('ds').innerHTML = `<div class="trong">Lỗi tải: ${esc(e.message)}</div>`; return; }
+  if (r && r.can_ma) { veNhapMa(r.loi); return; }
   if (!$('ds')) return;
+  vaiHT = r.vai; veDau();
+  $('nutKhai').innerHTML = ghiDuoc() ? '<button class="nut nho" onclick="moKhaiHangLoat()">Khai mã vận đơn hàng loạt</button>' : '';
   const dem = r.dem || {}, tongTat = Object.values(dem).reduce((a, b) => a + b, 0);
   const tabs = [['', 'Tất cả', tongTat], ['chua_xong', 'Chưa gửi', (dem.cho_dong || 0) + (dem.da_dong || 0)],
     ...['cho_dong', 'da_dong', 'da_gui', 'da_giao', 'hoan', 'huy'].map(b => [b, BUOC[b], dem[b] || 0])];
   $('tabs').innerHTML = tabs.map(([b, t, n]) => `<button class="tab ${loc.buoc === b ? 'chon' : ''}" data-b="${b}">${esc(t)}<span class="so">${n}</span></button>`).join('');
   $('tabs').querySelectorAll('.tab').forEach(x => x.onclick = () => { loc.buoc = x.dataset.b; loc.bo = 0; taiDanhSach(); });
   dsHienTai = r.dong || [];
-  const nv = !!r.nv;
+  const nv = ghiDuoc();
   $('ds').innerHTML = dsHienTai.length ? dsHienTai.map(d => `
     <div class="dong" data-ma="${esc(d.ma_dh)}">
       <div>${nv ? `<input type="checkbox" class="chk" data-ma="${esc(d.ma_dh)}" ${chon.has(d.ma_dh) ? 'checked' : ''}>` : ''}</div>
@@ -283,7 +352,7 @@ async function taiDanhSach() {
 }
 function veThanhChon() {
   const t = $('thanhChon'); if (!t) return;
-  if (!phien || !chon.size) { t.innerHTML = ''; return; }
+  if (!ghiDuoc() || !chon.size) { t.innerHTML = ''; return; }
   t.innerHTML = `<div class="thanh-chon">
     <b>Đã chọn ${chon.size}</b>
     <button class="nut nho" data-b="da_dong">✓ Đã đóng</button>
@@ -296,7 +365,7 @@ function veThanhChon() {
     const b = n.dataset.b, hang = $('tcHang').value;
     if (b === 'da_gui' && !hang) throw new Error('Chọn hãng vận chuyển trước khi đánh dấu Đã gửi');
     const ds = [...chon].map(ma => b === 'da_gui' ? { ma, buoc: b, hang_vc: hang } : { ma, buoc: b });
-    const r = await rpc('vh_cap_nhat', { p_ds: ds });
+    const r = await capNhat(ds);
     bao(`Đã cập nhật ${r.da_ghi} đơn → ${BUOC[b]}` + (r.khong_thay.length ? ` · không thấy: ${r.khong_thay.join(', ')}` : ''), r.khong_thay.length > 0);
     chon.clear(); taiDanhSach();
   }));
@@ -322,7 +391,7 @@ function moKhaiHangLoat() {
     if (!hang) throw new Error('Chọn hãng vận chuyển');
     if (!d.length) throw new Error('Chưa có dòng nào');
     if (d.some(x => !x.ma_van_don)) throw new Error('Có dòng thiếu mã vận đơn');
-    const r = await rpc('vh_cap_nhat', { p_ds: d.map(x => ({ ma: x.ma, buoc: 'da_gui', hang_vc: hang, ma_van_don: x.ma_van_don })) });
+    const r = await capNhat(d.map(x => ({ ma: x.ma, buoc: 'da_gui', hang_vc: hang, ma_van_don: x.ma_van_don })));
     dongHop();
     bao(`Đã khai ${r.da_ghi} đơn` + (r.khong_thay.length ? ` · KHÔNG thấy trên Kiot: ${r.khong_thay.join(', ')}` : ''), r.khong_thay.length > 0);
     taiDanhSach();
@@ -335,13 +404,15 @@ async function veChiTiet(ma) {
   ctMa = ma;
   $('trang').innerHTML = '<div class="trong">Đang tải…</div>';
   let r;
-  try { r = await rpc('vh_don_ct', { p_ma: ma }); } catch (e) { $('trang').innerHTML = `<div class="trong">Lỗi tải: ${esc(e.message)}</div>`; return; }
+  try { r = await rpc('vh_don_ct', { p_ma: maTC, p_ma_dh: ma }); } catch (e) { $('trang').innerHTML = `<div class="trong">Lỗi tải: ${esc(e.message)}</div>`; return; }
   if (ctMa !== ma) return;
-  if (!r) { $('trang').innerHTML = `<div class="the"><a href="#/">◀ Danh sách</a><div class="trong">Không thấy đơn ${esc(ma)} trên Kiot.</div></div>`; return; }
+  if (r && r.can_ma) { veNhapMa(r.loi); return; }
+  vaiHT = r.vai; veDau();
+  if (r.khong_thay) { $('trang').innerHTML = `<div class="the"><a href="#/">◀ Danh sách</a><div class="trong">Không thấy đơn ${esc(ma)} trên Kiot.</div></div>`; return; }
   ctDuLieu = r;
-  const d = r.don, nv = !!r.nv;
-  if (nv && r.tep.length) await kyUrl(r.tep.map(t => t.duong_dan));
-  const hangSp = nv && Array.isArray(d.hang) ? d.hang : [];
+  const d = r.don, nv = vaiHT === 'nv', ghi = ghiDuoc();
+  if (r.tep.length) await kyUrl(r.tep.map(t => t.duong_dan)).catch(e => bao('Không lấy được link ảnh: ' + e.message, true));
+  const hangSp = Array.isArray(d.hang) ? d.hang : [];
   const tra = d.hang_vc && d.ma_van_don ? `<button class="nut nho" id="nutTra">Tra cứu trên web ${esc(tenHang(d.hang_vc))} ▶</button>` : '';
   const moc = [{ buoc: 'sale', nhan: 'Sale lên đơn', nguoi: d.sale, luc: d.ngay }].concat(r.buoc.map(b => ({ ...b, nhan: BUOC[b.buoc] || b.buoc })));
   $('trang').innerHTML = `
@@ -354,24 +425,26 @@ async function veChiTiet(ma) {
       <div class="tt">
         <span class="k">Ngày đặt</span><span>${gio(d.ngay)}</span>
         <span class="k">Khách</span><span>${esc(d.khach)}${nv && d.ma_kh ? ' <span class="mo">(' + esc(d.ma_kh) + ')</span>' : ''}</span>
-        ${nv ? `<span class="k">Giao tới</span><span>${esc([d.dia_chi, d.khu_vuc].filter(Boolean).join(' — ') || '—')}</span>`
+        ${ghi ? `<span class="k">Giao tới</span><span>${esc([d.dia_chi, d.khu_vuc].filter(Boolean).join(' — ') || '—')}</span>`
              : (d.khu_vuc ? `<span class="k">Tỉnh / TP</span><span>${esc(d.khu_vuc)}</span>` : '')}
         <span class="k">Sale</span><span>${esc(d.sale || '—')}${d.chi_nhanh ? ' · ' + esc(d.chi_nhanh) : ''}</span>
         ${nv && d.tong != null ? `<span class="k">Tổng tiền</span><span class="so">${tien(d.tong)}</span>` : ''}
         ${d.hang_vc ? `<span class="k">Vận chuyển</span><span>${esc(tenHang(d.hang_vc))}${d.ma_van_don ? ' · <b>' + esc(d.ma_van_don) + '</b>' : ''}</span>` : ''}
-        ${nv && d.ghi_chu ? `<span class="k">Ghi chú</span><span>${esc(d.ghi_chu)}</span>` : ''}
+        ${d.ghi_chu ? `<span class="k">Ghi chú</span><span>${esc(d.ghi_chu)}</span>` : ''}
       </div>
       ${tra ? `<div class="hang-nut">${tra}</div>` : ''}
     </div>
     ${hangSp.length ? `<div class="the"><h2>Hàng trong đơn</h2><table class="hang-sp">${hangSp.map(h =>
-      `<tr><td>${esc(h.productName || h.product_name || h.ten || h.name || h.productCode || '')}</td><td class="sl so">${esc(h.quantity ?? h.sl ?? '')}</td></tr>`).join('')}</table></div>` : ''}
+      `<tr><td>${esc(h.name || h.productName || h.code || '')}${h.code ? ' <span class="mo">' + esc(h.code) + '</span>' : ''}</td><td class="sl so">${esc(h.qty ?? h.quantity ?? '')}</td></tr>`).join('')}</table></div>` : ''}
     <div class="the"><h2>Hành trình</h2><div class="moc">${moc.map((m, i) => `
       <div class="m ${i === moc.length - 1 ? 'cuoi' : ''}"><b>${esc(m.nhan)}</b>
         ${m.hang_vc || m.ma_van_don ? ` · ${esc(tenHang(m.hang_vc))} ${esc(m.ma_van_don || '')}` : ''}
         <div class="gio">${gio(m.luc)}${m.nguoi ? ' · ' + esc(m.nguoi) : ''}${m.ghi_chu ? ' · ' + esc(m.ghi_chu) : ''}</div></div>`).join('')}</div></div>
-    ${nv ? veKhuKho(r) : `<div class="the mo">${r.so_anh || 0} ảnh · ${r.so_video || 0} video đóng gói / bàn giao — đăng nhập để xem.</div>`}`;
+    ${ghi ? veKhuKho(r) : `<div class="the"><h2>Ảnh / video đóng hàng</h2>${luoiTep(r.tep, 'dong')}</div>
+      <div class="the"><h2>Ảnh / video bàn giao vận chuyển</h2>${luoiTep(r.tep, 'gui')}</div>`}`;
   if ($('nutTra')) $('nutTra').onclick = () => moTraCuu(d.hang_vc, d.ma_van_don);
-  if (nv) ganKhuKho(r);
+  $('trang').querySelectorAll('.o-tep').forEach(o => o.onclick = e => { if (e.target.dataset.xoa) return; xemTep(+o.dataset.id); });
+  if (ghi) ganKhuKho(r);
 }
 function moTraCuu(hang, ma) {
   const h = HANG.find(x => x[0] === hang); const url = h && h[2];
@@ -385,7 +458,7 @@ function luoiTep(tep, giaiDoan) {
   if (!ds.length) return '<div class="mo">Chưa có ảnh / video.</div>';
   return `<div class="luoi">${ds.map(t => `<div class="o-tep" data-id="${t.id}" title="${esc(t.nguoi || '')} · ${gio(t.luc)} · ${coDung(t.kich_thuoc || 0)}">
       ${t.kieu === 'anh' ? `<img loading="lazy" src="${esc(urlKy[t.duong_dan] || '')}" alt="">` : '<div class="vid">▶</div>'}
-      ${t.cua_toi ? `<button class="xoa" data-xoa="${t.id}" title="Gỡ tệp (trong 30 phút sau khi tải)">✕</button>` : ''}</div>`).join('')}</div>`;
+      ${t.xoa_duoc && ghiDuoc() ? `<button class="xoa" data-xoa="${t.id}" title="Gỡ tệp (trong 30 phút sau khi tải)">✕</button>` : ''}</div>`).join('')}</div>`;
 }
 function veKhuKho(r) {
   const d = r.don, giu = $('ctGhiChu') ? $('ctGhiChu').value : '';
@@ -425,7 +498,7 @@ function ganKhuKho(r) {
       if (!e.ma_van_don && !['nhaxe', 'tugiao', 'khac'].includes(e.hang_vc)) throw new Error('Nhập mã vận đơn');
     }
     if (b === 'da_dong' && !r.tep.some(t => t.giai_doan === 'dong') && !confirm('Chưa có ảnh / video đóng hàng. Vẫn xác nhận đã đóng?')) return;
-    const kq = await rpc('vh_cap_nhat', { p_ds: [e] });
+    const kq = await capNhat([e]);
     if (!kq.da_ghi) throw new Error('Không ghi được (không thấy đơn trên Kiot)');
     $('ctGhiChu').value = '';
     bao('Đã cập nhật → ' + BUOC[b]); veChiTiet(ctMa);
@@ -441,14 +514,10 @@ function ganKhuKho(r) {
 
 // ── ảnh / video ─────────────────────────────────────────────────────────────
 async function kyUrl(paths) {
-  const can = paths.filter(p => !urlKy[p]); if (!can.length) return;
-  const tok = await theHienTai(); if (!tok) return;
-  for (let i = 0; i < can.length; i += 100) {
-    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${BUCKET}`, { method: 'POST',
-      headers: { apikey: ANON, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ expiresIn: 6 * 3600, paths: can.slice(i, i + 100) }) });
-    if (!r.ok) continue;
-    for (const x of await r.json()) if (x.signedURL) urlKy[x.path] = SUPABASE_URL + '/storage/v1' + x.signedURL;
+  const can = paths.filter(p => !urlKy[p]);
+  for (let i = 0; i < can.length; i += 200) {
+    const j = await edge('ky', { paths: can.slice(i, i + 200) });
+    for (const x of j.ds || []) urlKy[x.path] = x.url;
   }
 }
 function xemTep(id) {
@@ -462,10 +531,7 @@ function xemTep(id) {
 async function xoaTep(id, nut) {
   if (!confirm('Gỡ tệp này khỏi đơn?')) return;
   await khoa(nut, async () => {
-    const duong = await rpc('vh_xoa_tep', { p_id: id });
-    const tok = await theHienTai();
-    await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${duong.split('/').map(encodeURIComponent).join('/')}`,
-      { method: 'DELETE', headers: { apikey: ANON, Authorization: 'Bearer ' + tok } }).catch(() => null);
+    await edge('xoa', { id });
     bao('Đã gỡ tệp'); veChiTiet(ctMa);
   });
 }
@@ -480,12 +546,13 @@ async function nenAnh(f) {
     return b && b.size < f.size ? b : f;
   } catch (_) { return f; }
 }
-function guiTep(duong, blob, kieuND, tok, tienDo) {
+// Tải lên bằng link ký 1 lần do vh-api cấp (người vào bằng mã không có thẻ phiên Supabase).
+function guiTep(url, blob, kieuND, tienDo) {
   return new Promise((res, rej) => {
     const x = new XMLHttpRequest();
-    x.open('POST', `${SUPABASE_URL}/storage/v1/object/${BUCKET}/${duong.split('/').map(encodeURIComponent).join('/')}`);
-    x.setRequestHeader('apikey', ANON); x.setRequestHeader('Authorization', 'Bearer ' + tok);
-    x.setRequestHeader('Content-Type', kieuND); x.setRequestHeader('x-upsert', 'false'); x.setRequestHeader('cache-control', '86400');
+    x.open('PUT', url);
+    x.setRequestHeader('apikey', ANON);
+    x.setRequestHeader('Content-Type', kieuND); x.setRequestHeader('x-upsert', 'false'); x.setRequestHeader('cache-control', '3600');
     x.upload.onprogress = e => { if (e.lengthComputable) tienDo(e.loaded / e.total); };
     x.onload = () => x.status < 300 ? res() : rej(new Error('Tải lên lỗi ' + x.status + ': ' + (x.responseText || '').slice(0, 160)));
     x.onerror = () => rej(new Error('Mất mạng khi tải lên — thử lại'));
@@ -495,6 +562,7 @@ function guiTep(duong, blob, kieuND, tok, tienDo) {
 let dangTai = false;
 async function taiLen(giaiDoan, files) {
   if (dangTai) { bao('Đang tải tệp khác, đợi xong đã', true); return; }
+  try { await canTen(); } catch (e) { bao(e.message, true); return; }
   dangTai = true;
   const ma = ctMa, o = () => $('tai-' + giaiDoan);
   const nutTai = [...document.querySelectorAll('[data-tai^="' + giaiDoan + ':"]')]; nutTai.forEach(n => n.disabled = true);
@@ -508,11 +576,9 @@ async function taiLen(giaiDoan, files) {
       if (blob.size > MAX_TEP) { bao(`${f.name}: ${coDung(blob.size)} — quá 50 MB. Quay ngắn lại (dưới ~30 giây) rồi tải lại.`, true); continue; }
       const duoi = laVideo ? ((f.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4') : (blob === f ? ((f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg') : 'jpg');
       const kieuND = blob.type || (laVideo ? 'video/mp4' : 'image/jpeg');
-      const dau = new Date(Date.now() + 7 * 3600e3).toISOString().replace(/[-:T]/g, '').slice(0, 14);
-      const duong = `${ma}/${giaiDoan}-${dau}-${Math.random().toString(36).slice(2, 8)}.${duoi}`;
-      const tok = await theHienTai(); if (!tok) throw new Error('Cần đăng nhập lại');
-      await guiTep(duong, blob, kieuND, tok, p => { if (o()) o().textContent = `${nhan} — đang tải ${Math.round(p * 100)}% (${coDung(blob.size)})`; });
-      await rpc('vh_them_tep', { p_ma: ma, p_giai_doan: giaiDoan, p_kieu: laVideo ? 'video' : 'anh', p_duong_dan: duong, p_kich_thuoc: blob.size });
+      const cap = await edge('tai', { ma_dh: ma, giai_doan: giaiDoan, duoi });
+      await guiTep(cap.url, blob, kieuND, p => { if (o()) o().textContent = `${nhan} — đang tải ${Math.round(p * 100)}% (${coDung(blob.size)})`; });
+      await edge('gan', { ma_dh: ma, giai_doan: giaiDoan, kieu: laVideo ? 'video' : 'anh', path: cap.path, kich_thuoc: blob.size });
       ok++;
     }
     if (ok) bao(`Đã tải ${ok} tệp`);
