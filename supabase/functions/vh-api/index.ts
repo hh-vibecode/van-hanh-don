@@ -34,7 +34,7 @@ async function layVai(req: Request, ma: string, ten: string): Promise<Vai | stri
   const v = await rpc('vh__vai_ip', { p_ma: ma || '', p_ip: ip });
   if (v === 'khoa') return 'Nhập sai mã quá nhiều lần — thử lại sau 15 phút';
   if (v !== 'xem' && v !== 'kho') return 'Sai mã truy cập';
-  return { vai: v, ten: 'Kho' + (ten ? ' · ' + String(ten).trim().slice(0, 40) : ''), id: v, quanTri: false };
+  return { vai: v, ten: String(ten || '').trim().slice(0, 40) || 'Nhân sự', id: v, quanTri: false };
 }
 const MA_DH = /^[A-Z0-9_.-]{2,40}$/;
 const gioVN = () => new Date(Date.now() + 7 * 3600e3).toISOString().replace(/[-:T]/g, '').slice(0, 14);

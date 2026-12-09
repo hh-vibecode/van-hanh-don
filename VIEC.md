@@ -25,10 +25,11 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 ## 3. Thiết kế (đang chạy từ 09/12 — `supabase-schema-vh.sql`, `supabase/functions/vh-api`, `index.html`)
 - Bước: Sale lên đơn (tự lấy từ `kiot_orders`, không ai nhập lại) → Chờ đóng → Đã đóng → Đã gửi VC → Đã giao / Hoàn.
   Đơn Kiot trạng thái Huỷ tự hiện "Đã huỷ (Kiot)". Chưa có bước "Đang giao" (thêm khi nối API hãng).
-- Vào app: **mã XEM** (mọi người: danh sách, hành trình, hàng trong đơn, ảnh / video; không địa chỉ / SĐT / tiền),
-  **mã KHO** (thêm: cập nhật bước, mã vận đơn, tải / gỡ ảnh video, thấy địa chỉ giao; gõ tên 1 lần để nhật ký ghi tên),
-  **tài khoản app MKT** (nút "Tài khoản": thấy cả tiền, quản trị đổi mã ở nút "Mã truy cập"). Không mã → chỉ thấy ô nhập mã.
-  Mã chỉ lưu băm (`vh_ma`); sai 10 lần / 15 phút / IP → khoá IP 15 phút (`vh_sai`). Mã ban đầu: `vh-ma.local.txt` (gitignore).
+- Vào app (từ 09/12 chiều): **1 mã chung** cho mọi nhân sự (vh_ma chỉ còn dòng vai `kho`): xem + cập nhật bước, mã vận đơn, tải ảnh / video
+  (gỡ được trong 30 phút), thấy địa chỉ giao (không SĐT, không tiền); gõ tên 1 lần trên máy để nhật ký ghi tên.
+  **Tài khoản app MKT** (nút "Tài khoản", nhãn "Quản lý"): thêm tên khách đầy đủ, mã KH, tiền đơn; nhật ký ghi tên tài khoản;
+  quản trị thì đổi mã chung (nút "Mã chung") + gỡ ảnh / video quá 30 phút. Không mã → chỉ thấy ô nhập mã.
+  Mã chỉ lưu băm (`vh_ma`); sai 10 lần / 15 phút / IP → khoá IP 15 phút (`vh_sai`). Mã: `vh-ma.local.txt` (gitignore), đặt bằng `scripts/dat-ma.js`.
 - Bảng: `vh_don`, `vh_buoc` (nhật ký từng lần cập nhật), `vh_tep` (ảnh / video), `vh_ma`, `vh_sai`. RLS bật, không policy.
   Hàm cho trang: `vh_ds`, `vh_don_ct`, `vh_cap_nhat` (≤ 500 đơn / lần), `vh_dat_ma` (quản trị). Hàm `vh__*_sv` chỉ service_role.
 - Edge Function `vh-api` (verify_jwt tắt): ký link xem ảnh / video (6 tiếng), cấp link tải lên 1 lần, gắn tệp, gỡ tệp.
@@ -51,7 +52,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 
 ## 4. ĐANG CHỜ ANH
 1. Tài khoản API Nhất Tín + tài khoản partner Viettel Post của shop (mục 3b). Shop còn gửi hãng nào khác không?
-2. Mã XEM / KHO ban đầu nằm ở `vh-ma.local.txt` (máy anh, thư mục van-hanh-don). Muốn mã dễ nhớ hơn: đăng nhập tài khoản → "Mã truy cập" tự đặt.
+2. Giữ hay bỏ nút "Tài khoản" (vai Quản lý) trên trang — em đã giải thích tác dụng 09/12, chờ anh chốt.
 
 ## 5. ĐANG NỢ
 - Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app — phiên MKT làm): bảng `vh_don/buoc/tep/ma/sai`, bucket `vh-don`,
@@ -67,6 +68,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   "chỉ tài khoản mới thao tác", thay bằng mã XEM / mã KHO (mục 3). Tài khoản app MKT vẫn dùng được (anh / quản lý).
 - **09/12/2026 anh: "nếu được thì không API là tốt nhất"** → không được vì phải vượt captcha (mục 3b); đi API bằng tài khoản của shop.
 
+- **09/12/2026 anh: "mã là [mã chung], mã dùng chung hết cho nhân sự, để kiểm soát đơn thôi, không có kho hay gì cả, 1 vị trí chung"** →
+  bỏ mã XEM, 1 mã chung = quyền cũ của mã KHO (SQL `supabase-schema-vh-1ma.sql`). Mã không ghi vào repo (repo public).
 - **09/12/2026 anh: "90 ngày auke đấy"** → video tự xoá khi quá 90 ngày (pg_cron `vh-xoa-video-90n` 19:40 UTC = 2h40 sáng VN, gọi Edge `vh-api`
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
@@ -81,3 +84,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **09/12/2026** — Gỡ tài khoản thừa "x-access-token" khỏi Git Credential Manager (do em đẩy mã bằng URL chứa token → VS Code hỏi chọn tài khoản).
 - **09/12/2026** — Làm tự xoá video quá 90 ngày. Thử thật: tải 1 video + 1 ảnh thử, lùi ngày 91 hôm, gọi lịch → xoá đúng 1 video (tệp + dòng),
   ảnh còn nguyên, khoá sai bị chặn 403. Dữ liệu thử đã dọn (vh_tep / vh_buoc / bucket = 0).
+- **09/12/2026** — Gộp về 1 mã chung: chạy `supabase-schema-vh-1ma.sql`, `dat-ma.js` (xoá mã XEM), triển khai lại Edge `vh-api` (nhật ký ghi tên người,
+  bỏ chữ "Kho ·"), trang: ô mã nhận chữ, bỏ nhãn Kho / Xem, nút "Mã chung". Thử bằng khoá công khai: mã chung (cả viết hoa, có dấu cách) vào được,
+  mã sai bị chặn, Edge mã sai 403, khoá công khai gọi đổi mã bị từ chối. Chưa thử ghi (cập nhật bước) bằng mã chung để khỏi ghi đơn thật.
+- **09/12/2026** — Đọc lại docs.ntlogistics.vn (13 trang): có sandbox `apisandbox.ntlogistics.vn` (portal bodev.ntlogistics.vn), token có
+  `refresh_token` (`POST /v1/auth/refresh-token`), webhook cài trên portal, xác thực bằng token mình tự đặt trong header Authorization,
+  payload `bill_no / status_id / status_name / status_time`. Tài liệu KHÔNG ghi: liên hệ xin tài khoản, phí, giới hạn gọi, tra đơn không tạo qua API được không.
