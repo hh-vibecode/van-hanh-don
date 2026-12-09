@@ -16,9 +16,12 @@ const gh = async (method, url, body) => {
     console.log('tạo repo:', r.st, r.st < 300 ? r.j.html_url : JSON.stringify(r.j).slice(0, 300));
     if (r.st >= 300) process.exit(1);
   } else console.log('repo đã có:', r.st);
-  // đẩy main bằng token tạm trong URL (không lưu vào .git/config)
+  // đẩy main: khoá đi qua header, TẮT credential helper cho lệnh này. KHÔNG để token / tên "x-access-token" trong URL:
+  // 09/12 làm vậy → Git Credential Manager lưu thêm tài khoản "x-access-token" → VS Code hỏi anh chọn tài khoản mỗi lần đồng bộ.
   const goc = path.join(__dirname, '..');
-  execFileSync('git', ['-C', goc, 'push', `https://x-access-token:${TOK}@github.com/${OWNER}/${REPO}.git`, 'main:main'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const basic = Buffer.from('x-access-token:' + TOK).toString('base64');
+  execFileSync('git', ['-C', goc, '-c', 'credential.helper=', '-c', `http.https://github.com/.extraheader=Authorization: Basic ${basic}`,
+    'push', `https://github.com/${OWNER}/${REPO}.git`, 'main:main'], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, GCM_INTERACTIVE: 'never', GIT_TERMINAL_PROMPT: '0' } });
   console.log('đã đẩy main');
   r = await gh('GET', `/repos/${OWNER}/${REPO}/pages`);
   if (r.st === 404) {

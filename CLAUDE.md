@@ -45,3 +45,6 @@ Khoá cục bộ: `vh-keys.local.txt` (`SUPABASE_ACCESS_TOKEN`, `GITHUB_TOKEN`) 
 Chạy SQL: `scripts/sql.js <file.sql>` · Edge: `scripts/trien-khai-edge.js vh-api` · đặt lại mã XEM / KHO: `scripts/dat-ma.js [xem|kho]`
 (mã lưu `vh-ma.local.txt`, không in, không dán chat) · tạo repo + Pages + đẩy main: `scripts/tao-repo.js`. Web: https://hh-vibecode.github.io/van-hanh-don/
 Phân quyền: mã XEM / mã KHO / tài khoản app MKT — chi tiết `VIEC.md` mục 3.
+**Đẩy mã: `git push` thường** (Git Credential Manager đã có tài khoản `hh-vibecode`). KHÔNG BAO GIỜ đẩy bằng URL chứa token
+(`https://x-access-token:...@github.com`): 09/12 làm vậy → GCM lưu thêm tài khoản "x-access-token" → VS Code bật hộp
+"Select an account" mỗi lần đồng bộ. Lỡ bị thì gỡ: `git credential-manager github logout x-access-token`.
