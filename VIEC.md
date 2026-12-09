@@ -56,7 +56,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   làm Edge Function `vh-hang-vc` kéo trạng thái 2 tiếng / lần cho đơn "Đã gửi VC" + nhận webhook → tự chuyển Đang giao / Đã giao / Hoàn.
 
 ## 4. ĐANG CHỜ ANH
-1. Tài khoản API Nhất Tín + tài khoản partner Viettel Post của shop (mục 3b). Shop còn gửi hãng nào khác không?
+1. Nhất Tín: ĐÃ CÓ tài khoản API (anh đưa 09/12, lưu `vh-keys.local.txt` NT_USER / NT_PASS; trang Nhất Tín báo "đang chờ duyệt").
+   Cần anh: 1–2 mã vận đơn Nhất Tín thật (gửi gần đây) để thử tra. Viettel Post: mục Cấu hình webhook trên partner đang trống hay có URL?
+   Shop còn gửi hãng nào khác không?
 2. Giữ hay bỏ nút "Tài khoản" (vai Quản lý) trên trang — em đã giải thích tác dụng 09/12, chờ anh chốt.
 
 ## 5. ĐANG NỢ
@@ -92,6 +94,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **09/12/2026** — Gộp về 1 mã chung: chạy `supabase-schema-vh-1ma.sql`, `dat-ma.js` (xoá mã XEM), triển khai lại Edge `vh-api` (nhật ký ghi tên người,
   bỏ chữ "Kho ·"), trang: ô mã nhận chữ, bỏ nhãn Kho / Xem, nút "Mã chung". Thử bằng khoá công khai: mã chung (cả viết hoa, có dấu cách) vào được,
   mã sai bị chặn, Edge mã sai 403, khoá công khai gọi đổi mã bị từ chối. Chưa thử ghi (cập nhật bước) bằng mã chung để khỏi ghi đơn thật.
+- **09/12/2026** — Lưu tài khoản API Nhất Tín (từ ảnh anh chép, ảnh đã xoá). Thử: máy chủ thật `apiws` đăng nhập ĐƯỢC (thẻ 24h, refresh 7 ngày),
+  sandbox báo lỗi E003 (tài khoản là của môi trường thật). Gọi `/v3/bill/tracking` mã giả → success, data rỗng → API tra đã dùng được dù "chờ duyệt".
 - **09/12/2026** — Đọc lại docs.ntlogistics.vn (13 trang): có sandbox `apisandbox.ntlogistics.vn` (portal bodev.ntlogistics.vn), token có
   `refresh_token` (`POST /v1/auth/refresh-token`), webhook cài trên portal, xác thực bằng token mình tự đặt trong header Authorization,
   payload `bill_no / status_id / status_name / status_time`. Tài liệu KHÔNG ghi: liên hệ xin tài khoản, phí, giới hạn gọi, tra đơn không tạo qua API được không.
