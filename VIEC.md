@@ -45,7 +45,12 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   - **Nhất Tín** (docs.ntlogistics.vn): `POST /v1/auth/sign-in` {username, password} → JWT; `GET /v3/bill/tracking?bill_code=` → trạng thái
     (`bill_status_id`: 2 chờ lấy · 3 đã lấy · 15 đang vận chuyển · 13 đang giao · 4 đã giao · 11 sự cố · 7 không phát được · 9/10 hoàn)
     + lịch sử `histories`. Có webhook đẩy trạng thái. Host thật `apiws.ntlogistics.vn`; tài khoản API do Nhất Tín cấp (hỏi sale / CSKH Nhất Tín).
-  - **Viettel Post**: tài khoản trên partner.viettelpost.vn (tài khoản gửi hàng của shop) → token dài hạn; webhook đẩy hành trình khi đổi trạng thái.
+  - **Viettel Post** (dò lại 09/12 chiều — trang tài liệu chính thức document.viettelpost.vn KHÔNG mở được, tin dưới đây từ nguồn phụ: plugin DevVN, mã nguồn bên thứ 3):
+    nhiều khả năng KHÔNG có API tra mã vận đơn → trạng thái chỉ về qua **webhook**. Webhook shop tự cài: partner.viettelpost.vn → Bảng điều khiển →
+    Thông tin tài khoản → Cấu hình webhook (dán URL + mã bí mật → "Kiểm tra kết nối"). **Mỗi tài khoản chỉ 1 URL** — cài mới là đè cái cũ.
+    Gói tin `{DATA: {ORDER_NUMBER, ORDER_STATUS, ORDER_REFERENCE, MONEY_COLLECTION…}, TOKEN}` (TOKEN = mã bí mật mình đặt). Mã: 501 phát thành công,
+    504 chuyển hoàn, 101/107/201/503 huỷ, 100–104 chờ lấy, 105 đã lấy, 200–550 còn lại đang vận chuyển. Webhook chỉ cần URL + mã bí mật, không cần mật khẩu.
+    CHƯA RÕ: đơn tạo trên web partner / gửi ở bưu cục có đẩy webhook không (tài liệu phụ không nói) → thử 1 đơn thật.
   - Dịch vụ tổng hợp (TrackingMore / AfterShip) có cả 2 hãng nhưng trả phí theo đơn — chỉ dùng khi không xin được tài khoản API.
 - Khi có tài khoản: anh tự ghi vào `vh-keys.local.txt` (NT_USER / NT_PASS / VTP_USER / VTP_PASS) → Claude đẩy vào secret Supabase,
   làm Edge Function `vh-hang-vc` kéo trạng thái 2 tiếng / lần cho đơn "Đã gửi VC" + nhận webhook → tự chuyển Đang giao / Đã giao / Hoàn.
