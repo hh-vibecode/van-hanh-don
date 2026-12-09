@@ -1,0 +1,5 @@
+*.local.txt
+*.local.json
+.env
+node_modules/
+*.code-workspace
