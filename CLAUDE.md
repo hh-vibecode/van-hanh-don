@@ -41,3 +41,5 @@ Mỗi đơn gắn với **mã đơn đặt hàng Kiot** (DHxxxxx). Thủ kho đ�
 
 ## Chạy công cụ trên máy anh
 Máy anh không có node / gh: `ELECTRON_RUN_AS_NODE=1 "D:/Microsoft VS Code/Code.exe" scripts/<file>.js`.
+Khoá cục bộ: `vh-keys.local.txt` (`SUPABASE_ACCESS_TOKEN`, `GITHUB_TOKEN`) — `scripts/khoa.js` đọc, không in.
+Chạy SQL: `scripts/sql.js <file.sql>` · tạo repo + Pages + đẩy main: `scripts/tao-repo.js`. Web: https://hh-vibecode.github.io/van-hanh-don/
