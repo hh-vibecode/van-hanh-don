@@ -71,6 +71,7 @@ returns jsonb language sql stable security definer set search_path = public as $
                    when p_ma_van_don is not null then v.ma_van_don = upper(trim(p_ma_van_don))
                                                  and (v.vc_kiem is null or v.vc_kiem < now() - interval '1 minute')
                    else coalesce(v.vc_tt_id, 0) not in (4, 6, 10) and v.tao_luc > now() - interval '45 days'
+                        and (v.vc_luc is null or v.vc_luc > now() - interval '30 days')   -- vận đơn cũ đứng im > 30 ngày (nhập từ Excel) thì thôi hỏi
                         and (v.vc_kiem is null or v.vc_kiem < now() - interval '50 minutes') end
         order by v.vc_kiem nulls first limit least(greatest(p_lay, 1), 500)) x
 $$;
@@ -98,6 +99,12 @@ begin
   where ma_van_don = v.ma_van_don returning * into v;
   moi := case when v.vc_tt_id = 4 then 'da_giao' when v.vc_tt_id in (9, 10, 16) then 'hoan'
               when v.vc_tt_id in (3, 7, 11, 13, 15) then 'dang_giao' end;
+  -- Mã tham chiếu trên vận đơn CỦA SHOP trùng 1 mã DH Kiot → gắn mã DH (chỉ để xem; không đổi bước đơn Kiot).
+  -- (vận đơn vào vh_vd đều là của shop: kho khai / dán từ danh sách Nhất Tín của shop / webhook tài khoản shop)
+  if v.ma_dh is null and v.ref_code is not null
+     and exists (select 1 from kiot_orders where code = upper(v.ref_code) and kiot_da_xoa is null) then
+    update vh_vd set ma_dh = upper(v.ref_code) where ma_van_don = v.ma_van_don;
+  end if;
   for d in select * from vh_don where ma_van_don = v.ma_van_don and hang_vc = 'nhattin' for update loop
     update vh_don set vc_kiem = now(), vc_loi = null, vc_tt_id = v.vc_tt_id, vc_tt = v.vc_tt, vc_du_kien = v.vc_du_kien,
                       vc_ls = v.vc_ls, vc_luc = v.vc_luc where ma_dh = d.ma_dh;
@@ -133,8 +140,14 @@ begin
     update vh_vd set ma_dh = v_ref where ma_van_don = upper(trim(p_ma_van_don)) and ma_dh is null;
   end if;
 end $$;
+-- Nhập hàng loạt: trong danh sách mã, mã nào đang theo dõi và chưa kiểm trong 1 phút (để Edge hỏi Nhất Tín theo lô).
+create or replace function public.vh__vd_loc_sv(p_ds text[]) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(ma_van_don), '[]') from vh_vd
+  where ma_van_don = any (select upper(trim(m)) from unnest(p_ds) m) and (vc_kiem is null or vc_kiem < now() - interval '1 minute')
+$$;
 do $$ declare f text; begin
-  foreach f in array array['vh__vc_can_keo_sv(text, text, int)',
+  foreach f in array array['vh__vd_loc_sv(text[])', 'vh__vc_can_keo_sv(text, text, int)',
     'vh__vc_ghi_sv(text, int, text, timestamptz, jsonb, text, text, timestamptz, text, timestamptz)',
     'vh__vd_them_sv(text[], text)', 'vh__vd_webhook_sv(text, text)', 'vh__vd_tu_don()'] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);

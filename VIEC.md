@@ -107,6 +107,10 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **14/12/2026** — Anh: "kéo các đơn đã có từ trước tới giờ năm 2026". Không API liệt kê → nhập từ Excel xuất trên web Nhất Tín: ô dán nhận 3.000 mã,
+  hỏi Nhất Tín theo lô 40 (Edge vd_keo_lo, 3 song song) có thanh tiến độ; mã tham chiếu trùng mã DH Kiot → tự gắn đơn (chỉ xem). Vận đơn đứng im > 30 ngày thôi hỏi.
+  Thử 25 mã (1 thật + 24 giả): 1 giây, đúng nhóm; đã xoá. Lỗi gặp + đã sửa: $ trong SQL bị JS thay thành $ khi ghép → SQL lỗi cú pháp, chạy lại được.
+  Kiot có SĐT khách cho 1.236 / 1.508 đơn 2026 (kiot_customers.phone qua customer_code) → đề xuất ghép vận đơn ↔ đơn Kiot theo SĐT + ngày + tiền COD (chờ anh).
 - **14/12/2026** — Anh đã cài webhook trên portal Nhất Tín (em chép mã bí mật vào clipboard cho anh, không in ra). Lúc cài Nhất Tín chưa gọi sang lần nào
   (nhật ký Edge chỉ có lượt em thử + 1 lượt mở bằng trình duyệt 09:39 bị 403). Thêm: gọi thử đúng mã không kèm vận đơn → 200; cột vh_vd.wh_luc / wh_so (lần nhận webhook).
   Kiểm: `select ma_van_don, nguon, wh_so, wh_luc from vh_vd where wh_so > 0`. Thử giả 2 lần → wh_so = 2, đã xoá.

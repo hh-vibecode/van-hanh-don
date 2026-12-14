@@ -163,14 +163,22 @@ Deno.serve(async (req) => {
     if (b.viec === 'vd_them') {
       const ds = [...new Set((Array.isArray(b.ds) ? b.ds : []).map((x: unknown) => String(x || '').trim().toUpperCase()).filter(Boolean))] as string[];
       if (!ds.length) return traJ({ loi: 'Chưa có mã nào' }, 400);
-      if (ds.length > 100) return traJ({ loi: 'Tối đa 100 mã / lần' }, 400);
+      if (ds.length > 3000) return traJ({ loi: 'Tối đa 3.000 mã / lần' }, 400);
       const sai = ds.filter(m => !/^[A-Z0-9-]{4,40}$/.test(m));
       if (sai.length) return traJ({ loi: 'Mã không hợp lệ: ' + sai.slice(0, 5).join(', ') }, 400);
       const moi: string[] = await rpc('vh__vd_them_sv', { p_ds: ds, p_nguoi: v.ten });
       const kq: any[] = [];
-      const ngay = moi.slice(0, 20);   // hỏi ngay 20 mã đầu (giới hạn giờ chạy Edge); còn lại lịch mỗi giờ kéo
-      for (let i = 0; i < ngay.length; i += 4) kq.push(...await Promise.all(ngay.slice(i, i + 4).map(m => ntKeo(m))));
-      return traJ({ them: moi.length, da_co: ds.length - moi.length, chua_thay: kq.filter(x => x.loi).map(x => x.ma_van_don) });
+      // ≤ 20 mã: hỏi Nhất Tín luôn. Nhiều hơn: trang tự gọi vd_keo_lo từng lô 40 mã (có thanh tiến độ).
+      if (moi.length <= 20) for (let i = 0; i < moi.length; i += 4) kq.push(...await Promise.all(moi.slice(i, i + 4).map(m => ntKeo(m))));
+      return traJ({ them: moi.length, da_co: ds.length - moi.length, moi: moi.length > 20 ? moi : [], chua_thay: kq.filter(x => x.loi).map(x => x.ma_van_don) });
+    }
+    // Hỏi Nhất Tín 1 lô ≤ 40 vận đơn đang theo dõi (3 mã song song — không dồn dập máy chủ Nhất Tín).
+    if (b.viec === 'vd_keo_lo') {
+      const ds = (Array.isArray(b.ds) ? b.ds : []).map((x: unknown) => String(x || '').trim().toUpperCase()).filter((m: string) => /^[A-Z0-9-]{4,40}$/.test(m)).slice(0, 40);
+      const co: string[] = ds.length ? await rpc('vh__vd_loc_sv', { p_ds: ds }) : [];
+      const kq: any[] = [];
+      for (let i = 0; i < co.length; i += 3) kq.push(...await Promise.all(co.slice(i, i + 3).map(m => ntKeo(m))));
+      return traJ({ da_hoi: kq.length, chua_thay: kq.filter(x => x.loi).map(x => x.ma_van_don) });
     }
 
     if (b.viec === 'tai') {

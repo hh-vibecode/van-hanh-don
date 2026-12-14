@@ -718,28 +718,38 @@ async function taiNhatTin() {
 // Dán mã: dòng "MÃ_VĐ" (chỉ theo dõi) hoặc "MÃ_VĐ  DHxxx" / "DHxxx  MÃ_VĐ" (gắn đơn Kiot → đơn sang Đã gửi VC như khai ở kho).
 function moThemVanDon() {
   hop(`<h2>Thêm mã vận đơn Nhất Tín</h2>
-    <div class="mo">Mỗi dòng 1 mã vận đơn. Muốn gắn đơn Kiot thì thêm mã DH cùng dòng — đơn đó chuyển sang <b>Đã gửi VC</b>.</div>
+    <div class="mo">Mỗi dòng 1 mã vận đơn (chép cả cột "Mã vận đơn" từ file Excel xuất trên web Nhất Tín được, tối đa 3.000 mã).
+      Muốn gắn đơn Kiot thì thêm mã DH cùng dòng — đơn đó chuyển sang <b>Đã gửi VC</b>.</div>
     <textarea id="vdDs" placeholder="CP13166377715&#10;CP13166377716  DH045210"></textarea>
     <div class="tai" id="vdXem"></div>
     <div class="hang-nut"><button class="nut" onclick="dongHop()">Huỷ</button><button class="nut dam to" id="vdNut">Thêm & hỏi Nhất Tín</button></div>`);
+  // Mỗi dòng: lấy ô giống mã vận đơn (vd CP13166377715, CP16658276R); bỏ dòng tiêu đề / dòng không có mã.
   const doc = () => $('vdDs').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
     const p = l.split(/[\s,;\t]+/).filter(Boolean).map(x => x.toUpperCase()), dh = p.find(x => /^DH\d+$/.test(x));
-    return { mvd: p.find(x => x !== dh) || '', dh: dh || '' };
-  });
+    return { mvd: p.find(x => x !== dh && /^[A-Z]{0,4}\d{6,}[A-Z]{0,2}$/.test(x)) || '', dh: dh || '' };
+  }).filter(x => x.mvd);
   $('vdDs').oninput = () => { const d = doc(); $('vdXem').textContent = d.length ? `${d.length} mã · ${d.filter(x => x.dh).length} gắn đơn Kiot` : ''; };
   $('vdNut').onclick = () => khoa($('vdNut'), async () => {
     const d = doc().filter(x => x.mvd);
     if (!d.length) throw new Error('Chưa có mã nào');
-    if (d.length > 100) throw new Error('Tối đa 100 mã / lần');
+    if (d.length > 3000) throw new Error('Tối đa 3.000 mã / lần');
     const gan = d.filter(x => x.dh);
     let khong = [];
     if (gan.length) { const r = await capNhat(gan.map(x => ({ ma: x.dh, buoc: 'da_gui', hang_vc: 'nhattin', ma_van_don: x.mvd }))); khong = r.khong_thay || []; }
     const r = await edge('vd_them', { ds: d.map(x => x.mvd) });
+    // Nhiều mã: hỏi Nhất Tín từng lô 40, hiện tiến độ (đóng hộp vẫn chạy tiếp tới hết lô đang gọi).
+    const moi = r.moi || [], thieu = [...(r.chua_thay || [])];
+    for (let i = 0; i < moi.length; i += 40) {
+      if ($('vdXem')) $('vdXem').textContent = `Đang hỏi Nhất Tín ${i}/${moi.length} mã…`;
+      try { const k = await edge('vd_keo_lo', { ds: moi.slice(i, i + 40) }); thieu.push(...(k.chua_thay || [])); }
+      catch (e) { bao('Lỗi hỏi Nhất Tín: ' + e.message + ' — mã còn lại lịch mỗi giờ sẽ hỏi', true); break; }
+    }
+    r.chua_thay = thieu;
     dongHop();
-    bao(`Thêm ${r.them} mã${r.da_co ? ` · ${r.da_co} mã đã có` : ''}${r.chua_thay && r.chua_thay.length ? ` · Nhất Tín chưa thấy: ${r.chua_thay.join(', ')}` : ''}`
+    bao(`Thêm ${r.them} mã${r.da_co ? ` · ${r.da_co} mã đã có` : ''}${r.chua_thay && r.chua_thay.length ? ` · Nhất Tín chưa thấy ${r.chua_thay.length} mã: ${r.chua_thay.slice(0, 5).join(', ')}${r.chua_thay.length > 5 ? '…' : ''}` : ''}`
       + (khong.length ? ` · KHÔNG thấy đơn Kiot: ${khong.join(', ')}` : ''), (r.chua_thay && r.chua_thay.length) || khong.length);
     if (gan.length) await keoNen(gan.map(x => ({ ma: x.dh, hang_vc: 'nhattin', ma_van_don: x.mvd })));
-    locNT.nhom = 'dang_xl'; locNT.bo = 0; taiNhatTin();
+    locNT.nhom = moi.length ? '' : 'dang_xl'; locNT.bo = 0; taiNhatTin();
   });
   setTimeout(() => $('vdDs').focus(), 50);
 }
