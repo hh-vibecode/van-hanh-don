@@ -31,7 +31,13 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **Giao diện (14/12 chiều, anh: "giao diện hơi khó, xử lý lại"):** 2 trang trên đầu (bỏ trang Việc kho 14/12 tối, mục 6) — **Đơn hàng** (theo dõi: ô tìm / quét, chip Tất cả · Cần chú ý ·
   Chưa gửi · Đang giao · Đã giao · Hoàn / huỷ, chọn kỳ Hôm nay / 7 ngày / 30 ngày / Tháng này / Tuỳ chọn; chip "Chưa gửi" có nút "Dán danh sách mã vận đơn"
   cho người cập nhật được) · **Vận đơn** (mọi vận đơn Nhất Tín, chip theo trạng thái hãng + "Chưa gắn đơn"). "Cần chú ý" = hãng báo sự cố /
-  không phát được / huỷ / lỗi lấy, hoặc chưa gửi quá 1 ngày. Menu ☰ góc phải.
+  không phát được / huỷ / lỗi lấy, hoặc chưa gửi quá 1 ngày.
+- **Khung app kiểu trang quản lý đơn của hãng VC (14/12 tối, anh gửi ảnh mẫu GHN: "giao diện về nang như này"):** máy tính = **menu dọc trái** xanh lá
+  (logo, người dùng + vai, Quản lý đơn hàng · Vận đơn Nhất Tín, Tài khoản & mã chung (quản trị), Đổi mật khẩu / đổi tên, Đăng xuất; ☰ thu về cột biểu tượng,
+  màn 1000–1499px mở đơn thì tự thu) + **thanh trên** (tên trang, ô tìm / quét dùng chung, nút vàng "Dán mã vận đơn" / "+ Thêm mã vận đơn") + 1 thẻ trắng:
+  dải trạng thái có số đếm → hàng **Bộ lọc** (Thời gian, Từ / Đến ngày luôn hiện, Chỉ đơn giao đi, "Hiển thị x/y") → **bảng** (STT, mã + bước, khách, Sale,
+  vận chuyển, ảnh / video, tiền cho Quản lý, nút Tra cứu / Xử lý). Cột danh sách hẹp (chia đôi) thì bỏ bớt cột, hẹp nữa thành thẻ (`@container trai`).
+  Điện thoại = thanh xanh trên + **thanh dưới đáy** (Đơn hàng · Vận đơn · tên người → menu). Màu vẫn theo logo THT, không lấy màu GHN.
 - **Phiếu đơn (14/12 tối, anh: "đi từng bước giống phiếu thu kế toán")** — trang 1 đơn = PHIẾU 5 bước, khung như phiếu thu / chi app kế toán: cột mốc bên trái
   (BƯỚC n, tên, trạng thái: xanh lá = xong, vàng = đang làm, đỏ = huỷ, xám = chưa tới) + ô xử lý bên phải, cột "Hoạt động" (nhật ký) bên phải trên máy tính.
   1 Lên đơn (Kiot, hàng) → 2 Đóng hàng (ảnh / video + "✓ Xác nhận đã đóng") → 3 Gửi vận chuyển (hãng + mã + ảnh bàn giao + "✓ Xác nhận đã gửi") →
@@ -136,6 +142,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Thử trên điện thoại thật (chụp / quay, tải video lớn qua 4G).
 
 ## 6. ĐÃ CHỐT
+- **14/12/2026 tối anh gửi ảnh trang quản lý đơn GHN: "giao diện về nang như này đi"** → khung menu trái + thanh tìm + bảng (mục 3). Nút "Dán mã vận đơn"
+  lên thanh trên, hiện ở mọi chip (trước chỉ ở chip "Chưa gửi").
 - **14/12/2026 tối anh: "cái việc kho cần thiết gì đâu nhỉ" → "bỏ đi"** → bỏ trang Việc kho. Đóng / gửi làm trên phiếu đơn; ghép vận đơn ở trang Vận đơn
   → "Chưa gắn đơn"; dán mã hàng loạt (mọi hãng) chuyển về Đơn hàng → chip "Chưa gửi". Bỏ luôn tick nhiều đơn → "Đã đóng" (mỗi đơn đóng xác nhận trên phiếu,
   kèm ảnh; khai mã vận đơn là đơn sang Đã gửi luôn).
@@ -161,6 +169,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **14/12/2026 tối** — Khung app kiểu trang quản lý đơn GHN (mục 3). Chụp thử bằng Edge ẩn + dữ liệu giả (không gọi máy chủ thật): 1440px danh sách /
+  mở đơn / trang Vận đơn, 1920px mở đơn, 390px (khung nhúng — Edge ẩn không chụp hẹp hơn 492px) danh sách / phiếu. Lỗi gặp + đã sửa: chia đôi ở 1440px cột tiền
+  bị tràn; chữ "sự cố" trên dòng đơn không đỏ. CHƯA thử trên điện thoại thật, chưa bấm thử ghi thật (logic ghi giữ như cũ). Ảnh + hồ sơ tạm đã xoá.
 - **14/12/2026 tối** — Bỏ trang Việc kho (mục 6). Link cũ `#/kho` tự về Đơn hàng. Kiểm cú pháp JS được; CHƯA mở thử trên trình duyệt.
 - **14/12/2026 tối** — Chia đôi màn hình, khung xử lý mọc ra bên phải (mục 3). Thử bằng Edge ẩn + dữ liệu giả (không gọi máy chủ thật): 1920 / 1366 / 1000 / 390px,
   mở / đổi / đóng đơn, xác nhận đóng từ cả 2 bên, bấm nhanh 2 đơn, mở link thẳng, đăng xuất. CHƯA bấm ghi trên đơn thật, chưa thử điện thoại thật.

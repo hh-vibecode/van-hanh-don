@@ -13,16 +13,6 @@
 html,body{margin:0;background:var(--nen);color:var(--chu);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
-.dau{position:sticky;top:0;z-index:5;background:var(--trang);border-bottom:1px solid var(--vien);display:flex;align-items:center;gap:10px;padding:10px 14px}
-.dau h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.2px;cursor:pointer;white-space:nowrap}
-.dau .nut{white-space:nowrap}
-.dieu-huong{display:flex;gap:2px;background:#eef0f3;border-radius:999px;padding:2px}
-.dieu-huong a{text-decoration:none;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px;color:#374151;white-space:nowrap}
-.dieu-huong a.chon{background:#111;color:#fff}
-@media (max-width:480px){.dau h1 .chu{display:none}}
-#toi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
-@media (max-width:420px){.dau{gap:6px;padding:10px}.dau .nut.nho{padding:4px 8px}}
-.dau .khoang{flex:1}
 .badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eef0f3;color:#374151;white-space:nowrap}
 .b-cho_dong{background:#eef0f3;color:#374151}
 .b-da_dong{background:#e0ecff;color:#1e40af}
@@ -118,16 +108,124 @@ details.nk>summary{cursor:pointer;font-weight:800}
 .menu{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .bang-tk{width:100%;border-collapse:collapse;font-size:14px}.bang-tk td{padding:6px 4px;border-bottom:1px solid var(--vien);vertical-align:middle}
 .bang-tk td.phai{text-align:right}
-.ten-toi{display:inline-block;max-width:28vw;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
-@media (max-width:420px){.ten-toi{display:none}.dieu-huong a{padding:4px 8px}}
-/* ── Màu Tân Hưng Thịnh + thanh đầu (14/12) ── */
-.dau{background:var(--tht);border-bottom:3px solid var(--vang);color:#fff;padding:8px 14px}
-.dau h1{display:flex;align-items:center;gap:8px;color:var(--vang);font-size:17px}
-.dau .logo{width:34px;height:34px;flex:none}
-.dieu-huong{background:rgba(255,255,255,.1)}
-.dieu-huong a{color:#dfeee3}
-.dieu-huong a.chon{background:var(--vang);color:var(--tht)}
-.dau .nut{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+/* ── Khung app kiểu trang quản lý đơn (anh 14/12 gửi mẫu GHN): menu dọc trái + thanh tìm trên + bảng đơn; điện thoại: thanh dưới đáy ── */
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body{--sbw:232px}
+.sb{display:none}
+.dau{position:sticky;top:0;z-index:5;display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:8px 12px 10px;background:var(--tht);border-bottom:3px solid var(--vang);color:#fff}
+.dau h1{font-size:16px;margin:0;font-weight:800;white-space:nowrap;color:var(--vang);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dau .logo{width:32px;height:32px;flex:none;cursor:pointer}
+.dau .khoang{flex:1}
+.tim-o{display:block;position:relative;order:5;flex:1 1 100%;min-width:0}
+.tim-o .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--nhat);pointer-events:none}
+.tim-o input{padding-left:40px;border-radius:999px;border-color:transparent;background:#fff;min-height:42px;font-size:15px}
+.nut-icon{border:0;background:transparent;color:inherit;width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.nut-icon:hover{background:rgba(15,77,44,.08)}
+.nut.vang{background:var(--vang);border-color:var(--vang);color:var(--tht)}
+.nut.vang:hover{background:#f6cf52}
+.dau .nut.vang{min-height:36px;padding:5px 12px;font-size:14px;white-space:nowrap}
+body.co-ct .tim-o{display:none}
+@media (max-width:999px){.v-rong{display:none!important}}
+/* thanh dưới đáy (điện thoại), như app giao hàng */
+.day-duoi{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#fff;border-top:1px solid var(--vien);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 14px -10px rgba(0,0,0,.3)}
+.day-duoi>*{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 7px;border:0;background:none;text-decoration:none;font-size:11.5px;font-weight:700;color:var(--nhat);cursor:pointer;position:relative;min-width:0}
+.day-duoi>* span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day-duoi .ic{width:23px;height:23px}
+.day-duoi a.chon{color:var(--tht)}
+.day-duoi a.chon:before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--vang)}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.bao{bottom:calc(78px + env(safe-area-inset-bottom))}
+body:not(.co-vai) .can-vai{visibility:hidden}
+body.chua-vao :is(.sb,.dau,.day-duoi){display:none!important}
+body.chua-vao{padding-bottom:0}
+/* menu dọc trái (máy tính) */
+.sb{flex-direction:column;background:var(--tht);color:#d7e8dc;overflow:hidden auto;min-height:0;white-space:nowrap}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:12px 18px;min-height:63px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-logo .logo{width:36px;height:36px;flex:none}
+.sb-logo .chu{color:var(--vang);font-weight:800;font-size:17px}
+.sb-nguoi{display:flex;align-items:center;gap:10px;padding:14px 18px 10px}
+.sb-nguoi i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--vang);color:var(--tht);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:16px}
+.sb-nguoi .chu{display:flex;flex-direction:column;min-width:0}
+.sb-nguoi b{color:#fff;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.sb-nguoi span{font-size:12px;color:#a9c9b3}
+.sb-nav{display:flex;flex-direction:column;gap:2px;padding:6px 10px}
+.sb-nav a,.sb-nav button,.sb-duoi button{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:10px;border:0;background:none;color:inherit;text-decoration:none;font-weight:700;font-size:14px;cursor:pointer;text-align:left;width:100%;min-height:42px}
+.sb-nav a:hover,.sb-nav button:hover,.sb-duoi button:hover{background:rgba(255,255,255,.08);color:#fff}
+.sb-nav a.chon{background:var(--vang);color:var(--tht);box-shadow:0 3px 10px -4px rgba(0,0,0,.45)}
+.sb-nhom{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#86ad93;padding:16px 16px 4px}
+.sb-duoi{margin-top:auto;padding:10px;border-top:1px solid rgba(255,255,255,.1)}
+.sb-ky{font-size:11px;color:#86ad93;padding:6px 16px 2px}
+body.sb-thu{--sbw:72px}
+body.sb-thu .sb .chu{display:none}
+/* danh sách: 1 thẻ trắng = dải trạng thái + bộ lọc + bảng */
+.o-trai{container:trai/inline-size}
+.the-ds{background:#fff;border:1px solid var(--vien);border-radius:14px;overflow:clip;box-shadow:0 1px 3px rgba(16,40,24,.06)}
+.tab-tt{display:flex;gap:6px;overflow-x:auto;padding:12px 14px 10px;border-bottom:1px solid var(--vien);-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tab-tt .chip{border:1px solid transparent;background:#f1f4ef;color:#3d4a42;border-radius:999px;padding:5px 6px 5px 13px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.tab-tt .chip .so{opacity:1;margin:0;min-width:24px;padding:1px 7px;border-radius:999px;background:#fff;color:var(--nhat);font-size:12px;text-align:center}
+.tab-tt .chip:hover{border-color:#cfd8cc}
+.tab-tt .chip.chon{background:var(--tht);color:#fff;border-color:var(--tht)}
+.tab-tt .chip.chon .so{background:var(--vang);color:var(--tht)}
+.tab-tt .chip.do{color:#b91c1c;background:#fdeceb;border-color:transparent}
+.tab-tt .chip.do .so{background:#b91c1c;color:#fff}
+.tab-tt .chip.do.chon{background:#b91c1c;color:#fff}
+.tab-tt .chip.do.chon .so{background:#fff;color:#b91c1c}
+.bo-loc{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;padding:10px 14px 12px;border-bottom:1px solid var(--vien);font-size:14px}
+.bl-nhan{align-self:center;font-weight:800;color:var(--tht)}
+.bl-o{display:flex;flex-direction:column;gap:2px}
+.bl-o>span{font-size:12px;color:var(--nhat);font-weight:600}
+.bl-o :is(select,input){width:auto;min-height:38px;padding:6px 10px}
+.bl-chk{display:flex;align-items:center;gap:6px;min-height:38px;font-weight:600;cursor:pointer}
+.bl-chk input{width:18px;height:18px;accent-color:var(--tht)}
+.bl-dem{margin-left:auto;align-self:center;color:var(--nhat);white-space:nowrap}
+.bl-dem b{color:var(--tht)}
+.the-ds .ds{border:0;border-radius:0;overflow:visible}
+.trang-sau{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--vien)}
+.trang-sau:empty{display:none}
+/* bảng: đủ cột khi rộng, gọn dần khi hẹp (theo bề rộng cột danh sách, không theo màn hình) */
+.ds.bang{--cot:40px 128px minmax(150px,1.3fr) minmax(90px,.8fr) minmax(180px,1.6fr) 86px var(--ctien,) 128px}
+.ds.bang.co-tien{--ctien:112px}
+.ds.bang.vd{--cot:40px 150px 128px minmax(150px,1.1fr) minmax(200px,1.7fr) 112px 84px}
+.ds.bang .dong{display:grid;grid-template-columns:var(--cot);gap:0 14px;align-items:center;padding:11px 14px;font-size:14px}
+.ds.bang .dong>div{min-width:0}
+.ds.bang .dong:not(.dau-bang):hover{background:#f7faf5}
+.dong.dau-bang{background:#f6f8f4;color:var(--nhat);font-size:12px!important;font-weight:700;cursor:default;padding-top:9px!important;padding-bottom:9px!important}
+.c-stt{color:var(--nhat);text-align:right}
+.c-ma{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.c-ma .ma{color:var(--tht);font-size:15px}
+.c-tt{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}
+.c-tt .tre{margin:0}
+.dong .dam{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dong .canh{color:#b91c1c}
+.c-tien{text-align:right;font-weight:700;white-space:nowrap}
+.c-nut{display:flex;gap:6px;justify-content:flex-end}
+.nut-o{border:1px solid var(--vien);background:#f6f8f4;border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:700;color:#3d4a42;cursor:pointer;white-space:nowrap}
+.nut-o:hover{border-color:var(--tht2);color:var(--tht)}
+.nut-o.chinh{background:var(--tht);color:#fff;border-color:var(--tht)}
+.sale-hep{display:none}
+@container trai (max-width:900px){
+  .ds.bang{--cot:108px minmax(110px,1.2fr) minmax(120px,1.4fr) 62px var(--ctien,)}
+  .ds.bang.co-tien{--ctien:104px}
+  .ds.bang.vd{--cot:140px 112px minmax(110px,1fr) minmax(150px,1.5fr)}
+  .ds.bang .dong{gap:0 12px;padding-left:12px;padding-right:12px}
+  .ds.bang :is(.c-stt,.c-sale,.c-nut,.c-nguon){display:none}
+  .sale-hep{display:inline}
+}
+@container trai (max-width:600px){
+  .bo-loc{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:10px 12px}
+  .bl-nhan{display:none}
+  .bl-o :is(select,input){width:100%}
+  .bl-dem{grid-column:1/-1;margin:0;text-align:right;font-size:13px}
+}
+@container trai (max-width:600px){
+  .ds.bang .dau-bang{display:none}
+  .ds.bang .dong{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ma ph" "kh ph2" "vc vc";gap:3px 10px;padding:11px 12px}
+  .c-ma{grid-area:ma;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px}
+  .c-kh{grid-area:kh}.c-vc{grid-area:vc}
+  .c-tien,.c-dh{grid-area:ph;text-align:right}
+  .c-tep{grid-area:ph2;text-align:right}
+  .dong .dam{white-space:normal}
+}
 .nut.dam{background:var(--tht);border-color:var(--tht);color:#fff}
 .nut.dam:hover{background:var(--tht2)}
 .chip.chon{background:var(--tht);border-color:var(--tht)}
@@ -190,21 +288,36 @@ body.co-ct .o-ben{display:block}
 #ben.moc-vao :is(.pc-buoc,.ben-vd>*):nth-child(5){animation-delay:.24s}
 #ben.moc-vao .pc-hd{animation-delay:.16s}
 @media (min-width:1000px){
-  .rong{display:inline}.hep{display:none}
-  body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  .rong{display:inline}.hep,.v-hep{display:none!important}
+  body{height:100dvh;overflow:hidden;padding-bottom:0}
+  .day-duoi{display:none}
+  .bao{bottom:18px}
+  .app{display:grid;grid-template-columns:var(--sbw) minmax(0,1fr);height:100%;transition:grid-template-columns .3s cubic-bezier(.45,.05,.2,1)}
+  .sb{display:flex}
+  .chinh{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .dau{position:relative;background:#fff;color:var(--chu);border-bottom:1px solid var(--vien);flex-wrap:nowrap;padding:10px 18px 10px 10px;min-height:63px;gap:10px}
+  .dau h1{color:var(--tht);font-size:18px}
+  .tim-o{order:0;flex:0 1 520px;margin-left:14px}
+  .tim-o input{background:#f3f5f1;border-color:var(--vien)}
+  body.co-ct .tim-o{display:block}
+  .o-trai .khung{max-width:1480px;padding:16px 18px}
+  .dong.dau-bang{position:sticky;top:0;z-index:2}
   .hai{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0fr);grid-template-rows:minmax(0,1fr);transition:grid-template-columns .46s cubic-bezier(.45,.05,.2,1)}
   body.co-ct .hai{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .hai .o-trai,body.co-ct .o-trai{display:block;overflow-y:auto;min-width:0}
   .hai .o-ben,body.co-ct .o-ben{display:block;overflow:hidden;min-width:0;background:#e9eee7;box-shadow:-10px 0 22px -16px rgba(15,77,44,.55)}
   /* nội dung bên phải giữ nguyên nửa màn hình trong lúc khung mở ra → chữ không nhảy dòng */
-  #ben{width:50vw;height:100%;max-width:none;margin:0;padding:12px 14px;overflow-y:auto}
+  #ben{width:calc((100vw - var(--sbw)) / 2);height:100%;max-width:none;margin:0;padding:12px 14px;overflow-y:auto}
   .phieu-dau{position:sticky;top:0;z-index:3;box-shadow:0 -6px 0 2px #e9eee7,0 -12px 0 2px #e9eee7,0 4px 10px -6px rgba(0,0,0,.25)}
   .pc-hd{top:76px}
   .pc-buoc{scroll-margin:84px 0 12px}
   .dong{transition:background .2s,box-shadow .2s}
-  .dong.mo-ben{background:#fdf6d8;box-shadow:inset 4px 0 0 var(--tht)}
+  .dong.mo-ben,.ds.bang .dong.mo-ben:hover{background:#fdf6d8;box-shadow:inset 4px 0 0 var(--tht)}
 }
-@media (prefers-reduced-motion:reduce){.hai,#ben,.dong{transition:none!important}#ben.moc-vao *{animation:none!important}}
+/* màn 1000–1499px: mở đơn thì menu trái tự thu về cột biểu tượng, nhường chỗ cho 2 khung */
+@media (min-width:1000px) and (max-width:1499px){body.co-ct{--sbw:72px}body.co-ct .sb .chu{display:none}}
+@media (prefers-reduced-motion:reduce){.hai,#ben,.dong,.app{transition:none!important}#ben.moc-vao *{animation:none!important}}
+body.chua-vao .app{grid-template-columns:minmax(0,1fr)}
 body.chua-vao .hai{display:block;overflow-y:auto}
 body.chua-vao .o-trai{display:block}
 body.chua-vao .o-ben{display:none}
@@ -212,13 +325,46 @@ body.chua-vao .o-ben{display:none}
 </style>
 </head>
 <body>
-<div class="dau">
-  <h1 onclick="location.hash='#/'"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lgV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4c534"/><stop offset="1" stop-color="#e8912a"/></linearGradient><linearGradient id="lgL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fb04a"/><stop offset="1" stop-color="#1f7a3a"/></linearGradient></defs><circle cx="20" cy="20" r="18.5" fill="#0f4d2c" stroke="#f2c230" stroke-width="1.6"/><path d="M20 7.5l5.6 8.3L20 24.2l-5.6-8.4z" fill="url(#lgV)"/><path d="M13.6 17.4l6.8 9.6 4.3 5.4H8.2z" fill="url(#lgL)"/><path d="M26.4 17.4l5.4 15H23l-1.3-1.8z" fill="#2f7fa3"/></svg><span class="chu">Vận hành đơn</span></h1>
-  <nav class="dieu-huong an" id="dieuHuong"><a href="#/" data-k="don">Đơn hàng</a><a href="#/nt" data-k="nt">Vận đơn</a></nav>
-  <span class="khoang"></span>
-  <button class="nut nho an" id="nutToi" onclick="moMenu()"></button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4c534"/><stop offset="1" stop-color="#e8912a"/></linearGradient><linearGradient id="lgL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fb04a"/><stop offset="1" stop-color="#1f7a3a"/></linearGradient>
+  <symbol id="logoTHT" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5" fill="#0f4d2c" stroke="#f2c230" stroke-width="1.6"/><path d="M20 7.5l5.6 8.3L20 24.2l-5.6-8.4z" fill="url(#lgV)"/><path d="M13.6 17.4l6.8 9.6 4.3 5.4H8.2z" fill="url(#lgL)"/><path d="M26.4 17.4l5.4 15H23l-1.3-1.8z" fill="#2f7fa3"/></symbol>
+  <symbol id="icDon" viewBox="0 0 24 24"><path d="M9 3.5h6v3H9z"/><path d="M9 5H5.5v15.5h13V5H15"/><path d="M8.5 11h7M8.5 15h4.5"/></symbol>
+  <symbol id="icXe" viewBox="0 0 24 24"><path d="M2.5 6h11.5v10H2.5z"/><path d="M14 9h4l3.5 3.5V16H14"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17.5" cy="17.5" r="1.9"/></symbol>
+  <symbol id="icNhom" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><path d="M16 5a3 3 0 0 1 0 6M18 14.3c1.7.7 2.7 2.4 3 5.2"/></symbol>
+  <symbol id="icKhoa" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="3.6"/><path d="M10.6 13 19 4.5M16 7.5l2.5 2.5M13.8 9.8l1.8 1.8"/></symbol>
+  <symbol id="icNguoi" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-4 3.6-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/></symbol>
+  <symbol id="icRa" viewBox="0 0 24 24"><path d="M14 4h5.5v16H14"/><path d="M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="icMenu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol>
+  <symbol id="icTim" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol></defs></svg>
+<div class="app">
+<aside class="sb" id="sb">
+  <div class="sb-logo" onclick="location.hash='#/'"><svg class="logo"><use href="#logoTHT"/></svg><span class="chu">Vận hành đơn</span></div>
+  <div class="sb-nguoi can-vai"><i id="sbChu">M</i><div class="chu"><b id="sbTen"></b><span id="sbVai"></span></div></div>
+  <nav class="sb-nav can-vai">
+    <a href="#/" data-k="don" title="Quản lý đơn hàng"><svg class="ic"><use href="#icDon"/></svg><span class="chu">Quản lý đơn hàng</span></a>
+    <a href="#/nt" data-k="nt" title="Vận đơn Nhất Tín"><svg class="ic"><use href="#icXe"/></svg><span class="chu">Vận đơn Nhất Tín</span></a>
+    <div class="sb-nhom chu">Tài khoản</div>
+    <button id="sbQt" class="an" onclick="moQuanTri()" title="Tài khoản &amp; mã chung"><svg class="ic"><use href="#icNhom"/></svg><span class="chu">Tài khoản &amp; mã chung</span></button>
+    <button id="sbMk" onclick="laTK() ? moDoiMk() : doiTen()" title="Đổi mật khẩu"><svg class="ic"><use href="#icKhoa"/></svg><span class="chu" id="sbMkChu">Đổi mật khẩu</span></button>
+  </nav>
+  <div class="sb-duoi can-vai"><button onclick="thoat()" title="Đăng xuất"><svg class="ic"><use href="#icRa"/></svg><span class="chu" id="sbRa">Đăng xuất</span></button><div class="sb-ky chu">Monsieur Claude</div></div>
+</aside>
+<div class="chinh">
+  <div class="dau">
+    <button class="nut-icon v-rong" onclick="thuSb()" title="Thu gọn / mở menu"><svg class="ic"><use href="#icMenu"/></svg></button>
+    <svg class="logo v-hep" onclick="location.hash='#/'"><use href="#logoTHT"/></svg>
+    <h1 id="tieuDe">Quản lý đơn hàng</h1>
+    <label class="tim-o can-vai"><svg class="ic"><use href="#icTim"/></svg><input type="search" id="oTim" enterkeyhint="search" autocomplete="off"></label>
+    <span class="khoang"></span>
+    <span id="nutChinh"></span>
+  </div>
+  <div class="hai"><div class="o-trai"><div class="khung" id="trang"></div></div><div class="o-ben"><div class="khung" id="ben"></div></div></div>
 </div>
-<div class="hai"><div class="o-trai"><div class="khung" id="trang"></div></div><div class="o-ben"><div class="khung" id="ben"></div></div></div>
+</div>
+<nav class="day-duoi can-vai">
+  <a href="#/" data-k="don"><svg class="ic"><use href="#icDon"/></svg><span>Đơn hàng</span></a>
+  <a href="#/nt" data-k="nt"><svg class="ic"><use href="#icXe"/></svg><span>Vận đơn</span></a>
+  <button onclick="moMenu()"><svg class="ic"><use href="#icNguoi"/></svg><span id="ddTen">Tài khoản</span></button>
+</nav>
 <input type="file" id="chonAnh" accept="image/*" capture="environment" class="an">
 <input type="file" id="chonVideo" accept="video/*" capture="environment" class="an">
 <input type="file" id="chonTep" accept="image/*,video/*" multiple class="an">
@@ -361,12 +507,22 @@ async function capNhat(ds) {
   if (r && r.loi) throw new Error(r.loi);
   return r;
 }
+// Khung app: menu trái (máy tính) + thanh dưới (điện thoại) hiện người đang dùng.
 function veDau() {
   const ten = laTK() ? tk.ten : (vaiHT === 'kho' ? tenKho : '');
-  $('nutToi').classList.toggle('an', !vaiHT);
-  $('nutToi').innerHTML = `<span class="ten-toi">${esc(ten || (vaiHT ? 'Mã chung' : ''))}</span> ☰`;
-  $('dieuHuong').classList.toggle('an', !vaiHT);
+  document.body.classList.toggle('co-vai', !!vaiHT);
+  $('sbTen').textContent = ten || 'Mã chung';
+  $('sbVai').textContent = laTK() ? (VAI_TK[tk.vai] || '') : 'Vào bằng mã chung';
+  $('sbChu').textContent = (ten || 'M').trim().charAt(0).toUpperCase();
+  $('sbQt').classList.toggle('an', !laQT());
+  $('sbMkChu').textContent = laTK() ? 'Đổi mật khẩu' : 'Đổi tên người cập nhật';
+  $('sbRa').textContent = laTK() ? 'Đăng xuất' : 'Thoát mã chung';
+  $('ddTen').textContent = ten ? ten.trim().split(/\s+/).pop() : 'Tài khoản';
 }
+// ☰ trên máy tính: thu menu trái về cột biểu tượng (nhớ trên máy).
+function thuSb() { localStorage.setItem('vh_sb', document.body.classList.toggle('sb-thu') ? '1' : ''); }
+if (localStorage.getItem('vh_sb')) document.body.classList.add('sb-thu');
+function doiTen() { dongHop(); tenKho = ''; localStorage.removeItem('vh_ten'); canTen().catch(() => null).then(veDau); }
 // Menu người dùng: đổi tên / mật khẩu, quản trị tài khoản + mã chung, thoát.
 function moMenu() {
   hop(`<h2>${esc(laTK() ? tk.ten : 'Vào bằng mã chung')}</h2>
@@ -378,7 +534,7 @@ function moMenu() {
     </div>`);
   if ($('mTk')) $('mTk').onclick = moQuanTri;
   if ($('mMk')) $('mMk').onclick = moDoiMk;
-  if ($('mTen')) $('mTen').onclick = () => { dongHop(); tenKho = ''; localStorage.removeItem('vh_ten'); canTen().catch(() => null).then(veDau); };
+  if ($('mTen')) $('mTen').onclick = doiTen;
   $('mThoat').onclick = thoat;
 }
 function moDoiMk() {
@@ -488,52 +644,68 @@ async function keoNen(ds) {
   for (const x of can) { try { await edge('vc_keo', { ma_dh: x.ma }); } catch (_) { /* lịch mỗi giờ sẽ kéo lại */ } }
   return can.length;
 }
-// 1 dòng đơn: mã + giờ, khách · tỉnh, vận chuyển (hãng · mã · trạng thái hãng mới nhất).
-function dongDon(d, them) {
-  const tre = treNgay(d), lo = VC_LO.includes(d.vc_tt_id);
+// 1 dòng bảng đơn: STT · mã + bước · khách (tỉnh, giờ) · Sale · vận chuyển (hãng · mã · trạng thái hãng) · ảnh / video · [tiền] · nút.
+// Cột danh sách hẹp thì bỏ bớt cột, hẹp nữa thì thành thẻ (CSS @container trai).
+const dauBangDon = nv => `<div class="dong dau-bang"><div class="c-stt">STT</div><div class="c-ma">Mã đơn</div><div class="c-kh">Khách hàng</div>
+  <div class="c-sale">Sale</div><div class="c-vc">Vận chuyển</div><div class="c-tep">Ảnh / video</div>${nv ? '<div class="c-tien">Tổng tiền</div>' : ''}<div class="c-nut"></div></div>`;
+function dongDon(d, stt) {
+  const tre = treNgay(d), lo = VC_LO.includes(d.vc_tt_id), tinh = d.khu_vuc ? String(d.khu_vuc).split(' - ')[0] : '';
+  const tep = [d.so_anh ? d.so_anh + ' ảnh' : '', d.so_video ? d.so_video + ' video' : ''].filter(Boolean).join(' · ');
+  const lam = ghiDuoc() && ['cho_dong', 'da_dong'].includes(d.buoc);
   return `<div class="dong" data-ma="${esc(d.ma_dh)}">
-    <div class="giua">
-      <div><span class="ma">${esc(d.ma_dh)}</span> <span class="phu">${gio(d.ngay)}</span>${tre >= 1 ? `<span class="tre">quá ${tre} ngày</span>` : ''}</div>
-      <div class="phu">${esc(d.khach || '—')}${d.khu_vuc ? ' · ' + esc(String(d.khu_vuc).split(' - ')[0]) : ''} · Sale ${esc(d.sale || '—')}</div>
-      ${d.hang_vc || d.ma_van_don ? `<div class="phu">${esc(tenHang(d.hang_vc))}${d.ma_van_don ? ' · <b>' + esc(d.ma_van_don) + '</b>' : ''}${d.vc_tt ? ` · <span class="${lo ? 'canh' : ''}">${esc(d.vc_tt)}</span>` : ''}</div>` : ''}
-    </div>
-    <div class="phai">${badge(d.buoc)}
-      ${d.so_anh || d.so_video ? `<div class="phu so">${[d.so_anh ? d.so_anh + ' ảnh' : '', d.so_video ? d.so_video + ' video' : ''].filter(Boolean).join(' · ')}</div>` : ''}
-      ${vaiHT === 'nv' && d.tong != null ? `<div class="phu so tien">${tien(d.tong)}</div>` : ''}
-    </div>${them || ''}
+    <div class="c-stt so">${stt}</div>
+    <div class="c-ma"><span class="ma">${esc(d.ma_dh)}</span><span class="c-tt">${badge(d.buoc)}${tre >= 1 ? `<span class="tre">quá ${tre} ngày</span>` : ''}</span></div>
+    <div class="c-kh"><div class="dam">${esc(d.khach || '—')}</div><div class="phu">${[tinh, gio(d.ngay)].filter(Boolean).map(esc).join(' · ')}<span class="sale-hep"> · Sale ${esc(d.sale || '—')}</span></div></div>
+    <div class="c-sale">${esc(d.sale || '—')}</div>
+    <div class="c-vc">${d.hang_vc || d.ma_van_don ? `<div class="dam">${esc(d.ma_van_don || tenHang(d.hang_vc))}</div>
+      <div class="phu">${[d.ma_van_don ? esc(tenHang(d.hang_vc)) : '', d.vc_tt ? `<span class="${lo ? 'canh' : ''}">${esc(d.vc_tt)}</span>` : ''].filter(Boolean).join(' · ')}</div>` : ''}</div>
+    <div class="c-tep phu so">${tep}</div>
+    ${vaiHT === 'nv' ? `<div class="c-tien so">${d.tong != null ? tien(d.tong) : ''}</div>` : ''}
+    <div class="c-nut">${d.ma_van_don && d.hang_vc ? `<button class="nut-o" data-tra="${esc(d.hang_vc)}|${esc(d.ma_van_don)}">Tra cứu</button>` : ''}<button class="nut-o ${lam ? 'chinh' : ''}">${lam ? 'Xử lý' : 'Xem'}</button></div>
   </div>`;
+}
+// Nút "Tra cứu" trên dòng: mở trang hãng, không mở phiếu.
+function ganTra(khung) {
+  khung.querySelectorAll('[data-tra]').forEach(b => b.onclick = e => { e.stopPropagation(); const [h, m] = b.dataset.tra.split('|'); moTraCuu(h, m); });
+}
+// Ô tìm trên thanh đầu dùng chung cho cả 2 trang; mỗi trang gắn việc tìm của mình.
+function datTim(goiY, giaTri, tim, enter) {
+  const o = $('oTim'); o.placeholder = goiY; o.value = giaTri;
+  o.oninput = () => { clearTimeout(henTim); henTim = setTimeout(() => tim(o.value.trim()), 350); };
+  o.onkeydown = e => { if (e.key !== 'Enter') return; clearTimeout(henTim); enter(o.value.trim()); };
 }
 function phanTrang(id, bo, tong, nhan, di) {
   $(id).innerHTML = tong > LAY ? `
     <button class="nut nho" ${bo <= 0 ? 'disabled' : ''} data-di="-1">◀ Trước</button>
     <span class="mo so" style="align-self:center">${bo + 1}–${Math.min(bo + LAY, tong)} / ${tong}</span>
-    <button class="nut nho" ${bo + LAY >= tong ? 'disabled' : ''} data-di="1">Sau ▶</button>` : `<span class="mo so">${tong} ${nhan}</span>`;
+    <button class="nut nho" ${bo + LAY >= tong ? 'disabled' : ''} data-di="1">Sau ▶</button>` : '';
   $(id).querySelectorAll('[data-di]').forEach(n => n.onclick = () => di(+n.dataset.di));
 }
 async function veDanhSach() {
-  $('trang').innerHTML = `
-    <input type="search" class="tim-to" id="oTim" placeholder="Tìm / quét mã DH, mã vận đơn, tên khách, Sale" value="${esc(loc.tim)}" enterkeyhint="search">
-    <div class="chip-hang" id="tabs"></div>
-    <div class="loc2">
-      <select id="oKy" style="width:auto">${Object.entries(KY).map(([k, t]) => `<option value="${k}" ${loc.ky === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
-      <span id="oNgay" class="${loc.ky === 'tuy' ? '' : 'an'}" style="display:flex;gap:6px"><input type="date" id="oTu" value="${loc.tu}" style="width:auto"><input type="date" id="oDen" value="${loc.den}" style="width:auto"></span>
-      <label><input type="checkbox" id="oGiao" ${loc.chiGiao ? 'checked' : ''}> Chỉ đơn giao đi</label>
-      <span id="dsNut" style="margin-left:auto"></span>
+  $('nutChinh').innerHTML = '';
+  $('trang').innerHTML = `<div class="the-ds">
+    <div class="tab-tt" id="tabs"></div>
+    <div class="bo-loc">
+      <span class="bl-nhan">Bộ lọc</span>
+      <label class="bl-o"><span>Thời gian</span><select id="oKy">${Object.entries(KY).map(([k, t]) => `<option value="${k}" ${loc.ky === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="bl-o"><span>Từ ngày</span><input type="date" id="oTu" value="${loc.tu}"></label>
+      <label class="bl-o"><span>Đến ngày</span><input type="date" id="oDen" value="${loc.den}"></label>
+      <label class="bl-chk"><input type="checkbox" id="oGiao" ${loc.chiGiao ? 'checked' : ''}> Chỉ đơn giao đi</label>
+      <span class="bl-dem" id="dsDem"></span>
     </div>
-    <div class="ds" id="ds"><div class="trong">Đang tải…</div></div>
-    <div id="trangSau" class="hang-nut"></div>`;
-  $('oTim').oninput = e => { clearTimeout(henTim); henTim = setTimeout(() => { loc.tim = e.target.value.trim(); loc.bo = 0; taiDanhSach(); }, 350); };
+    <div class="ds bang" id="ds"><div class="trong">Đang tải…</div></div>
+    <div id="trangSau" class="trang-sau"></div></div>`;
   // Enter (máy quét mã vạch cũng gõ Enter): khớp đúng 1 mã DH / mã vận đơn → mở luôn đơn đó.
-  $('oTim').onkeydown = async e => {
-    if (e.key !== 'Enter') return;
-    clearTimeout(henTim); loc.tim = e.target.value.trim(); loc.bo = 0;
+  datTim('Tìm / quét mã DH, mã vận đơn, tên khách, Sale', loc.tim, v => { loc.tim = v; loc.bo = 0; taiDanhSach(); }, async v => {
+    loc.tim = v; loc.bo = 0;
     await taiDanhSach();
     const q = loc.tim.toUpperCase(), m = dsHienTai.filter(d => d.ma_dh === q || (d.ma_van_don || '').toUpperCase() === q);
     if (q && m.length === 1) location.hash = '#/don/' + encodeURIComponent(m[0].ma_dh);
-  };
-  $('oKy').onchange = e => { datKy(e.target.value); $('oNgay').classList.toggle('an', loc.ky !== 'tuy'); $('oTu').value = loc.tu; $('oDen').value = loc.den; loc.bo = 0; taiDanhSach(); };
-  $('oTu').onchange = e => { loc.tu = e.target.value || loc.tu; loc.bo = 0; taiDanhSach(); };
-  $('oDen').onchange = e => { loc.den = e.target.value || loc.den; loc.bo = 0; taiDanhSach(); };
+  });
+  $('oKy').onchange = e => { datKy(e.target.value); $('oTu').value = loc.tu; $('oDen').value = loc.den; loc.bo = 0; taiDanhSach(); };
+  // Chọn ngày tay → kỳ thành "Tuỳ chọn".
+  $('oTu').onchange = e => { loc.tu = e.target.value || loc.tu; loc.ky = 'tuy'; $('oKy').value = 'tuy'; loc.bo = 0; taiDanhSach(); };
+  $('oDen').onchange = e => { loc.den = e.target.value || loc.den; loc.ky = 'tuy'; $('oKy').value = 'tuy'; loc.bo = 0; taiDanhSach(); };
   $('oGiao').onchange = e => { loc.chiGiao = e.target.checked; loc.bo = 0; taiDanhSach(); };
   await taiDanhSach();
 }
@@ -551,12 +723,17 @@ async function taiDanhSach() {
     ['da_giao', 'Đã giao', n('da_giao')], ['xong_loi', 'Hoàn / huỷ', n('hoan', 'huy')]];
   $('tabs').innerHTML = chip.map(([b, t, so]) => `<button class="chip ${loc.buoc === b ? 'chon' : ''} ${b === 'chu_y' && so ? 'do' : ''}" data-b="${b}">${esc(t)} <span class="so">${so}</span></button>`).join('');
   $('tabs').querySelectorAll('.chip').forEach(x => x.onclick = () => { loc.buoc = x.dataset.b; loc.bo = 0; taiDanhSach(); });
-  // Bỏ trang Việc kho (anh 14/12): khai mã hàng loạt cuối ngày chuyển về đây, chỉ hiện ở chip "Chưa gửi".
-  $('dsNut').innerHTML = ghiDuoc() && loc.buoc === 'chua_xong' ? '<button class="nut nho" onclick="moKhaiHangLoat()">Dán danh sách mã vận đơn</button>' : '';
+  // Khai mã vận đơn hàng loạt cuối ngày: nút chính trên thanh đầu (như nút "Lên đơn" của trang hãng VC).
+  $('nutChinh').innerHTML = ghiDuoc() ? '<button class="nut vang" onclick="moKhaiHangLoat()" title="Dán danh sách mã DH + mã vận đơn">✏ Dán mã vận đơn</button>' : '';
   dsHienTai = r.dong || [];
-  $('ds').innerHTML = dsHienTai.length ? dsHienTai.map(d => dongDon(d)).join('')
+  const nv = vaiHT === 'nv';
+  $('ds').classList.toggle('co-tien', nv);
+  $('ds').innerHTML = dsHienTai.length ? dauBangDon(nv) + dsHienTai.map((d, i) => dongDon(d, loc.bo + i + 1)).join('')
     : `<div class="trong">Không có đơn nào${loc.tim ? ' khớp "' + esc(loc.tim) + '"' : ' trong khoảng ngày này'}.</div>`;
-  $('ds').querySelectorAll('.dong').forEach(x => x.onclick = () => { location.hash = '#/don/' + encodeURIComponent(x.dataset.ma); });
+  $('ds').querySelectorAll('.dong[data-ma]').forEach(x => x.onclick = () => { location.hash = '#/don/' + encodeURIComponent(x.dataset.ma); });
+  ganTra($('ds'));
+  const tong = r.tong || 0;
+  $('dsDem').innerHTML = `Hiển thị <b class="so">${dsHienTai.length}</b>/<span class="so">${tong}</span> đơn`;
   danhDau();
   phanTrang('trangSau', loc.bo, r.tong || 0, 'đơn', d => { loc.bo = Math.max(0, loc.bo + d * LAY); taiDanhSach(); });
 }
@@ -781,24 +958,19 @@ const NGUON = { kho: 'Kho khai', nhap: 'Dán mã', webhook: 'Nhất Tín đẩy 
 const badgeNhom = n => `<span class="badge b-${NHOM_MAU[n] || 'cho_dong'}">${esc(NHOM[n] || n)}</span>`;
 const DANG_XL = ['cho_lay', 'dang_di', 'dang_giao', 'su_co', 'chua_thay'];
 const locNT = { nhom: 'dang_xl', tim: '', bo: 0 };
-let henTimNT = null;
 
 async function veNhatTin() {
-  $('trang').innerHTML = `
-    <div class="loc" style="grid-template-columns:1fr auto">
-      <input type="search" id="ntTim" placeholder="Tìm mã vận đơn / mã DH" value="${esc(locNT.tim)}" enterkeyhint="search">
-      <span id="ntNut"></span>
-    </div>
-    <div class="chip-hang" id="ntThe"></div>
-    <div class="ds" id="ntDs"><div class="trong">Đang tải…</div></div>
-    <div id="ntTrang" class="hang-nut"></div>`;
-  $('ntTim').oninput = e => { clearTimeout(henTimNT); henTimNT = setTimeout(() => { locNT.tim = e.target.value.trim(); locNT.bo = 0; taiNhatTin(); }, 350); };
-  $('ntTim').onkeydown = async e => {
-    if (e.key !== 'Enter') return;
-    clearTimeout(henTimNT); locNT.tim = e.target.value.trim(); locNT.bo = 0;
+  $('nutChinh').innerHTML = '';
+  $('trang').innerHTML = `<div class="the-ds">
+    <div class="tab-tt" id="ntThe"></div>
+    <div class="bo-loc"><span class="bl-nhan">Vận đơn Nhất Tín của shop</span><span class="bl-dem" id="ntDem"></span></div>
+    <div class="ds bang vd" id="ntDs"><div class="trong">Đang tải…</div></div>
+    <div id="ntTrang" class="trang-sau"></div></div>`;
+  datTim('Tìm mã vận đơn / mã DH', locNT.tim, v => { locNT.tim = v; locNT.bo = 0; taiNhatTin(); }, async v => {
+    locNT.tim = v; locNT.bo = 0;
     const ds = await taiNhatTin(), q = locNT.tim.toUpperCase(), m = (ds || []).filter(d => d.ma_van_don === q || d.ma_dh === q);
     if (q && m.length === 1) location.hash = '#/vd/' + encodeURIComponent(m[0].ma_van_don);
-  };
+  });
   await taiNhatTin();
 }
 async function taiNhatTin() {
@@ -808,7 +980,7 @@ async function taiNhatTin() {
   if (r && r.can_ma) { veNhapMa(r.loi); return; }
   if (!$('ntDs')) return;
   vaiHT = r.vai; veDau();
-  $('ntNut').innerHTML = ghiDuoc() ? '<button class="nut" onclick="moThemVanDon()">+ Thêm mã vận đơn</button>' : '';
+  $('nutChinh').innerHTML = ghiDuoc() ? '<button class="nut vang" onclick="moThemVanDon()">+ Thêm mã vận đơn</button>' : '';
   const dem = r.dem || {}, tat = Object.values(dem).reduce((a, b) => a + b, 0), xl = DANG_XL.reduce((a, k) => a + (dem[k] || 0), 0);
   const the = [['dang_xl', 'Đang xử lý', xl, 'tat'], ['cho_lay', 'Chờ lấy', dem.cho_lay, 'da_gui'], ['dang_di', 'Đang vận chuyển', dem.dang_di, 'dang_giao'],
     ['dang_giao', 'Đang giao', dem.dang_giao, 'dang_giao'], ['su_co', 'Sự cố', dem.su_co, 'hoan'], ['chua_thay', 'Hãng chưa thấy', dem.chua_thay, 'cho_dong'],
@@ -817,28 +989,29 @@ async function taiNhatTin() {
     `<button class="chip ${locNT.nhom === k ? 'chon' : ''} ${['su_co', 'chua_gan'].includes(k) && n ? 'do' : ''}" data-k="${k}">${esc(t)} <span class="so">${n || 0}</span></button>`).join('');
   $('ntThe').querySelectorAll('.chip').forEach(x => x.onclick = () => { locNT.nhom = x.dataset.k; locNT.bo = 0; taiNhatTin(); });
   const ds = r.dong || [];
-  $('ntDs').innerHTML = ds.length ? ds.map(d => {
+  // Bảng vận đơn: STT · mã + nhóm · đơn Kiot · giao tới · hành trình mới nhất · nguồn · nút.
+  const dau = `<div class="dong dau-bang"><div class="c-stt">STT</div><div class="c-ma">Mã vận đơn</div><div class="c-dh">Đơn Kiot</div>
+    <div class="c-kh">Giao tới</div><div class="c-vc">Hành trình mới nhất</div><div class="c-nguon">Nguồn</div><div class="c-nut"></div></div>`;
+  $('ntDs').innerHTML = ds.length ? dau + ds.map((d, i) => {
     const tre = DANG_XL.includes(d.nhom) && d.vc_du_kien && Date.parse(d.vc_du_kien) < Date.now(), e = d.moi || {};
-    return `<div class="dong" data-vd="${esc(d.ma_van_don)}" style="grid-template-columns:1fr auto">
-      <div>
-        <div><span class="ma">${esc(d.ma_van_don)}</span>${d.ma_dh ? ` <span class="badge">${esc(d.ma_dh)}</span>` : d.goi_y ? ` <span class="badge b-da_gui">gợi ý ${esc(d.goi_y.dh)}</span>` : ' <span class="badge">chưa gắn đơn</span>'}${tre ? '<span class="tre">quá ngày dự kiến</span>' : ''}</div>
-        <div class="phu">${[d.tinh_nhan, d.khach, d.ngay_lay ? 'lấy ' + gio(d.ngay_lay) : '', d.ref_code && d.ref_code !== d.ma_dh ? 'TC ' + d.ref_code : ''].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</div>
-        <div class="phu">${e.tt ? `<span class="${d.nhom === 'su_co' ? 'canh' : ''}">${esc(e.tt)}</span>${e.noi ? ' · ' + esc(e.noi) : ''} · ${gio(e.luc)}`
-          : d.vc_loi ? `<span class="canh">${esc(d.vc_loi)}</span>` : d.vc_tt ? esc(d.vc_tt) + (d.vc_luc ? ' · ' + gio(d.vc_luc) : '') : 'Chưa kiểm'}</div>
-      </div>
-      <div class="phai">${badgeNhom(d.nhom)}
-        ${d.vc_du_kien && DANG_XL.includes(d.nhom) ? `<div class="phu so">dự kiến ${gio(d.vc_du_kien).slice(0, 5)}</div>` : ''}
-        <div class="phu">${esc(NGUON[d.nguon] || '')}</div></div>
+    return `<div class="dong" data-vd="${esc(d.ma_van_don)}">
+      <div class="c-stt so">${locNT.bo + i + 1}</div>
+      <div class="c-ma"><span class="ma">${esc(d.ma_van_don)}</span><span class="c-tt">${badgeNhom(d.nhom)}${tre ? '<span class="tre">quá ngày dự kiến</span>' : ''}</span></div>
+      <div class="c-dh">${d.ma_dh ? `<span class="badge">${esc(d.ma_dh)}</span>` : d.goi_y ? `<span class="badge b-da_gui">gợi ý ${esc(d.goi_y.dh)}</span>` : '<span class="badge b-hoan">chưa gắn đơn</span>'}</div>
+      <div class="c-kh"><div class="dam">${esc(d.tinh_nhan || '—')}</div><div class="phu">${[d.khach, d.ngay_lay ? 'lấy ' + gio(d.ngay_lay) : '', d.ref_code && d.ref_code !== d.ma_dh ? 'TC ' + d.ref_code : ''].filter(Boolean).map(esc).join(' · ')}</div></div>
+      <div class="c-vc">${e.tt ? `<div class="dam ${d.nhom === 'su_co' ? 'canh' : ''}">${esc(e.tt)}</div><div class="phu">${[e.noi, gio(e.luc)].filter(Boolean).map(esc).join(' · ')}</div>`
+          : d.vc_loi ? `<div class="canh">${esc(d.vc_loi)}</div>` : d.vc_tt ? `<div class="dam">${esc(d.vc_tt)}</div><div class="phu">${d.vc_luc ? gio(d.vc_luc) : ''}</div>` : '<div class="phu">Chưa kiểm</div>'}
+        ${d.vc_du_kien && DANG_XL.includes(d.nhom) ? `<div class="phu so">dự kiến giao ${gio(d.vc_du_kien).slice(0, 5)}</div>` : ''}</div>
+      <div class="c-nguon phu">${esc(NGUON[d.nguon] || '')}</div>
+      <div class="c-nut"><button class="nut-o" data-tra="nhattin|${esc(d.ma_van_don)}">Tra cứu</button></div>
     </div>`; }).join('')
     : `<div class="trong">${locNT.tim ? 'Không có vận đơn khớp "' + esc(locNT.tim) + '"' : 'Chưa có vận đơn nào ở nhóm này'}.</div>`;
   danhDau();
-  $('ntDs').querySelectorAll('.dong').forEach(x => x.onclick = () => { location.hash = '#/vd/' + encodeURIComponent(x.dataset.vd); });
+  $('ntDs').querySelectorAll('.dong[data-vd]').forEach(x => x.onclick = () => { location.hash = '#/vd/' + encodeURIComponent(x.dataset.vd); });
+  ganTra($('ntDs'));
   const tong = r.tong || 0;
-  $('ntTrang').innerHTML = tong > LAY ? `
-    <button class="nut nho" ${locNT.bo <= 0 ? 'disabled' : ''} id="ntTruoc">◀ Trước</button>
-    <span class="mo so" style="align-self:center">${locNT.bo + 1}–${Math.min(locNT.bo + LAY, tong)} / ${tong}</span>
-    <button class="nut nho" ${locNT.bo + LAY >= tong ? 'disabled' : ''} id="ntSau">Sau ▶</button>` : `<span class="mo so">${tong} vận đơn</span>`;
-  if ($('ntTruoc')) { $('ntTruoc').onclick = () => { locNT.bo = Math.max(0, locNT.bo - LAY); taiNhatTin(); }; $('ntSau').onclick = () => { locNT.bo += LAY; taiNhatTin(); }; }
+  $('ntDem').innerHTML = `Hiển thị <b class="so">${ds.length}</b>/<span class="so">${tong}</span> vận đơn`;
+  phanTrang('ntTrang', locNT.bo, tong, 'vận đơn', d => { locNT.bo = Math.max(0, locNT.bo + d * LAY); taiNhatTin(); });
   return ds;
 }
 // Dán mã: dòng "MÃ_VĐ" (chỉ theo dõi) hoặc "MÃ_VĐ  DHxxx" / "DHxxx  MÃ_VĐ" (gắn đơn Kiot → đơn sang Đã gửi VC như khai ở kho).
@@ -1072,7 +1245,8 @@ async function chay() {
   cl.remove('chua-vao');
   if (!don && !vd) trai = h === '#/nt' ? 'nt' : 'don';
   else if (!trai) trai = vd ? 'nt' : 'don';
-  document.querySelectorAll('.dieu-huong a').forEach(a => a.classList.toggle('chon', a.dataset.k === trai));
+  document.querySelectorAll('a[data-k]').forEach(a => a.classList.toggle('chon', a.dataset.k === trai));
+  $('tieuDe').textContent = trai === 'nt' ? 'Vận đơn Nhất Tín' : 'Quản lý đơn hàng';
   if (!dangMo && (don || vd)) cuonDs = scrollY;
   cl.toggle('co-ct', !!(don || vd));
   if (!don && !vd) {
