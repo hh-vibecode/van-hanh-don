@@ -113,10 +113,12 @@ Deno.serve(async (req) => {
       return traJ({ da_xoa: tong });
     }
     // Webhook Nhất Tín (cài trên khachhang.ntlogistics.vn): header Authorization = mã bí mật VH_NT_WEBHOOK; gói tin có bill_no + status_id.
+    const bmWh = Deno.env.get('VH_NT_WEBHOOK') || '';
+    const tokWh = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
+    // Nhất Tín gọi thử (đúng mã bí mật, không kèm vận đơn) → trả OK.
+    if (bmWh && tokWh === bmWh && b.bill_no === undefined) return traJ({ success: true });
     if (b.bill_no !== undefined && b.status_id !== undefined) {
-      const bm = Deno.env.get('VH_NT_WEBHOOK') || '';
-      const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
-      if (!bm || tok !== bm) return traJ({ loi: 'Sai mã webhook' }, 401);
+      if (!bmWh || tokWh !== bmWh) return traJ({ loi: 'Sai mã webhook' }, 401);
       const mvd = String(b.bill_no || '').trim().toUpperCase();
       if (!/^[A-Z0-9-]{4,40}$/.test(mvd)) return traJ({ loi: 'Mã vận đơn không hợp lệ' }, 400);
       await rpc('vh__vd_webhook_sv', { p_ma_van_don: mvd, p_ref: String(b.ref_code || '') });

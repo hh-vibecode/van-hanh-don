@@ -19,6 +19,8 @@ create table if not exists public.vh_vd (
   ngay_lay    timestamptz,                      -- ngày hãng lấy hàng
   vc_tt_id    int, vc_tt text, vc_luc timestamptz, vc_du_kien timestamptz, vc_ls jsonb, vc_kiem timestamptz, vc_loi text
 );
+alter table public.vh_vd add column if not exists wh_luc timestamptz;   -- lần gần nhất Nhất Tín đẩy webhook cho vận đơn này
+alter table public.vh_vd add column if not exists wh_so int not null default 0;   -- số lần nhận webhook
 create index if not exists vh_vd_ma_dh_idx on public.vh_vd (ma_dh);
 create index if not exists vh_vd_tao_idx on public.vh_vd (tao_luc);
 alter table public.vh_vd enable row level security;
@@ -126,6 +128,7 @@ declare v_ref text := upper(trim(coalesce(p_ref, '')));
 begin
   insert into vh_vd (ma_van_don, nguon, tao_boi, ref_code) values (upper(trim(p_ma_van_don)), 'webhook', 'Nhất Tín', nullif(v_ref, ''))
   on conflict (ma_van_don) do update set ref_code = coalesce(vh_vd.ref_code, excluded.ref_code);
+  update vh_vd set wh_luc = now(), wh_so = wh_so + 1 where ma_van_don = upper(trim(p_ma_van_don));
   if v_ref <> '' and exists (select 1 from kiot_orders where code = v_ref and kiot_da_xoa is null) then
     update vh_vd set ma_dh = v_ref where ma_van_don = upper(trim(p_ma_van_don)) and ma_dh is null;
   end if;

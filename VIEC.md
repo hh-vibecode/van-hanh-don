@@ -81,7 +81,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Kiot: 25 ngày tới 14/12 chỉ 1 đơn đặt hàng có điền địa chỉ giao → ô "Chỉ đơn có địa chỉ giao" gần như rỗng.
 
 ## 4. ĐANG CHỜ ANH
-1. **Cài webhook Nhất Tín** (anh chốt cách 1 ngày 14/12; anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
+1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
    phương thức POST, header Authorization = dòng `NT_WEBHOOK_TOKEN` trong `vh-keys.local.txt` (máy anh). Cài xong báo em soát vận đơn đầu tiên đẩy về.
    Nhất Tín đã nối API (14/12). Đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
    Viettel Post: mục Cấu hình webhook trên partner đang trống hay có URL? Shop còn gửi hãng nào khác không?
@@ -107,6 +107,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **14/12/2026** — Anh đã cài webhook trên portal Nhất Tín (em chép mã bí mật vào clipboard cho anh, không in ra). Lúc cài Nhất Tín chưa gọi sang lần nào
+  (nhật ký Edge chỉ có lượt em thử + 1 lượt mở bằng trình duyệt 09:39 bị 403). Thêm: gọi thử đúng mã không kèm vận đơn → 200; cột vh_vd.wh_luc / wh_so (lần nhận webhook).
+  Kiểm: `select ma_van_don, nguon, wh_so, wh_luc from vh_vd where wh_so > 0`. Thử giả 2 lần → wh_so = 2, đã xoá.
 - **14/12/2026** — Anh hỏi "chưa kéo đơn Nhất Tín vào à" + "giao diện theo dõi các đơn đang được Nhất Tín xử lý". Dò: không có API liệt kê, tra theo mã DH lẫn đơn shop khác.
   Làm trang Nhất Tín + bảng vh_vd + webhook (`supabase-schema-vh-vd.sql`, `vh-api`, secret VH_NT_WEBHOOK). Thử thật: dán mã có thật → trạng thái + 9 mốc + tỉnh nhận;
   mã giả → "chưa thấy"; dán trùng không tạo dòng; webhook đúng mã nhận, sai mã 401; kho khai mã đã có webhook → đơn nhận luôn trạng thái; mã truy cập sai bị chặn.
