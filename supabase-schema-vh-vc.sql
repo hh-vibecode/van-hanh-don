@@ -30,8 +30,8 @@ declare v text := vh__vai(p_ma); e jsonb; v_ma text; v_buoc text; n int := 0; kh
 begin
   if v is null or v = 'khoa' then return vh__loi_vai(v, p_ma); end if;
   if v = 'xem' then return jsonb_build_object('loi', 'Mã XEM không cập nhật được — cần mã KHO'); end if;
-  v_ten := case when v = 'nv' then vh__ten() else coalesce(nullif(left(trim(p_ten), 40), ''), 'Nhân sự') end;
-  v_id  := case when v = 'nv' then auth.jwt() -> 'app_metadata' ->> 'app_user_id' else 'kho' end;
+  v_ten := coalesce(vh__ten(), nullif(left(trim(p_ten), 40), ''), 'Nhân sự');
+  v_id  := coalesce(nullif(current_setting('vh.id', true), ''), 'kho');
   if jsonb_typeof(p_ds) <> 'array' or jsonb_array_length(p_ds) = 0 then raise exception 'Danh sách trống'; end if;
   if jsonb_array_length(p_ds) > 500 then raise exception 'Tối đa 500 đơn / lần'; end if;
   for e in select * from jsonb_array_elements(p_ds) loop
@@ -105,10 +105,17 @@ begin
   with x as (select * from vh__loc(p_tu, p_den, p_tim, p_chi_giao)),
   y as (select * from x where coalesce(p_buoc, '') = ''
                            or (p_buoc = 'chua_xong' and x.buoc in ('cho_dong', 'da_dong'))
+                           or (p_buoc = 'dang_di' and x.buoc in ('da_gui', 'dang_giao'))
+                           or (p_buoc = 'xong_loi' and x.buoc in ('hoan', 'huy'))
+                           -- cần chú ý (giao diện 14/12): hãng báo sự cố / không phát được / huỷ / lỗi lấy, hoặc chưa gửi quá 1 ngày
+                           or (p_buoc = 'chu_y' and (x.vc_tt_id in (6, 7, 11, 17) and x.buoc in ('da_gui', 'dang_giao')
+                                                     or x.buoc in ('cho_dong', 'da_dong') and x.ngay < now() - interval '1 day'))
                            or x.buoc = p_buoc)
   select jsonb_build_object(
     'vai', v,
     'tong', (select count(*) from y),
+    'chu_y', (select count(*) from x where x.vc_tt_id in (6, 7, 11, 17) and x.buoc in ('da_gui', 'dang_giao')
+                                      or x.buoc in ('cho_dong', 'da_dong') and x.ngay < now() - interval '1 day'),
     'dem', coalesce((select jsonb_object_agg(b, n) from (select x.buoc b, count(*) n from x group by x.buoc) z), '{}'),
     'dong', coalesce((select jsonb_agg(
                case when v = 'nv' then to_jsonb(p)
@@ -127,7 +134,7 @@ end $$;
 create or replace function public.vh_don_ct(p_ma text, p_ma_dh text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare v text := vh__vai(p_ma); v_ma text := upper(trim(coalesce(p_ma_dh, ''))); o kiot_orders; d vh_don;
-        v_qt boolean := vh__la_nv() and la_quan_tri();
+        v_qt boolean := vh__qt();
 begin
   if v is null or v = 'khoa' then return vh__loi_vai(v, p_ma); end if;
   select * into o from kiot_orders where code = v_ma and kiot_da_xoa is null order by modified_date desc nulls last limit 1;

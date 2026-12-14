@@ -22,6 +22,8 @@ create table if not exists public.vh_vd (
 alter table public.vh_vd add column if not exists wh_luc timestamptz;   -- lần gần nhất Nhất Tín đẩy webhook cho vận đơn này
 alter table public.vh_vd add column if not exists wh_so int not null default 0;   -- số lần nhận webhook
 create index if not exists vh_vd_ma_dh_idx on public.vh_vd (ma_dh);
+alter table public.vh_vd add column if not exists goi_y jsonb;           -- gợi ý ghép đơn Kiot (supabase-schema-vh-ghep.sql)
+alter table public.vh_vd add column if not exists goi_y_luc timestamptz;
 create index if not exists vh_vd_tao_idx on public.vh_vd (tao_luc);
 alter table public.vh_vd enable row level security;
 revoke all on public.vh_vd from anon, authenticated;
@@ -118,7 +120,8 @@ begin
       kq := moi;
     end if;
   end loop;
-  return jsonb_build_object('buoc', kq, 'tt', v.vc_tt);
+  return jsonb_build_object('buoc', kq, 'tt', v.vc_tt,
+    'can_ghep', (select ma_dh is null and goi_y_luc is null from vh_vd where ma_van_don = v.ma_van_don));
 end $$;
 -- Dán mã trên trang: thêm vận đơn chưa có. Trả danh sách mã mới thêm.
 create or replace function public.vh__vd_them_sv(p_ds text[], p_nguoi text) returns jsonb
@@ -171,15 +174,18 @@ begin
                else vd.ma_van_don ilike '%' || q || '%' or vd.ma_dh ilike '%' || q || '%' or vd.ref_code ilike '%' || q || '%' end),
   y as (select * from x where coalesce(p_nhom, '') = ''
                            or (p_nhom = 'dang_xl' and x.nhom in ('cho_lay', 'dang_di', 'dang_giao', 'su_co', 'chua_thay'))
+                           or (p_nhom = 'chua_gan' and x.ma_dh is null)   -- vận đơn chưa gắn đơn Kiot (trang Việc kho → Ghép)
                            or x.nhom = p_nhom)
   select jsonb_build_object('vai', v, 'tong', (select count(*) from y),
     'dem', coalesce((select jsonb_object_agg(n, c) from (select x.nhom n, count(*) c from x group by x.nhom) z), '{}'),
+    'chua_gan', (select count(*) from x where x.ma_dh is null),
     'dong', coalesce((select jsonb_agg(jsonb_build_object(
         'ma_van_don', p.ma_van_don, 'ma_dh', p.ma_dh, 'ref_code', p.ref_code, 'nguon', p.nguon, 'tao_luc', p.tao_luc, 'tao_boi', p.tao_boi,
         'khach', case when v = 'nv' then p.customer_name else vh__bo_so(p.customer_name) end,
         'tinh_nhan', coalesce(p.tinh_nhan, nullif(split_part(coalesce(p.giao_khu_vuc, ''), ' - ', 1), '')),
         'nhom', p.nhom, 'vc_tt_id', p.vc_tt_id, 'vc_tt', p.vc_tt, 'vc_luc', p.vc_luc, 'vc_du_kien', p.vc_du_kien, 'ngay_lay', p.ngay_lay,
-        'vc_kiem', p.vc_kiem, 'vc_loi', p.vc_loi, 'moi', p.vc_ls -> -1) order by coalesce(p.vc_luc, p.tao_luc) desc)
+        'vc_kiem', p.vc_kiem, 'vc_loi', p.vc_loi, 'moi', p.vc_ls -> -1,
+        'goi_y', case when p.ma_dh is null then p.goi_y -> 0 end, 'goi_y_luc', p.goi_y_luc) order by coalesce(p.vc_luc, p.tao_luc) desc)
       from (select * from y order by coalesce(y.vc_luc, y.tao_luc) desc offset greatest(p_bo, 0) limit least(greatest(p_lay, 1), 200)) p), '[]'))
   into r;
   return r;
@@ -198,7 +204,14 @@ begin
   return jsonb_build_object('vai', v, 'vd', to_jsonb(vd) - 'vc_ls' || jsonb_build_object(
       'nhom', vh__vd_nhom(vd.vc_tt_id, vd.vc_loi), 'vc_ls', coalesce(vd.vc_ls, '[]'),
       'khach', case when o.id is null then null when v = 'nv' then o.customer_name else vh__bo_so(o.customer_name) end,
-      'sale', o.sold_by_name, 'buoc_don', case when o.id is null then null when o.status = 4 then 'huy' else coalesce(d.buoc, 'cho_dong') end));
+      'sale', o.sold_by_name, 'buoc_don', case when o.id is null then null when o.status = 4 then 'huy' else coalesce(d.buoc, 'cho_dong') end,
+      -- gợi ý ghép (chưa gắn đơn): thêm tên khách (kho: che số), tổng tiền, sale, bước, mã vận đơn cũ
+      'goi_y', case when vd.ma_dh is null then (select coalesce(jsonb_agg(g || jsonb_build_object(
+          'khach', case when v = 'nv' then k.customer_name else vh__bo_so(k.customer_name) end, 'tong', case when v = 'nv' then round(k.total) end, 'sale', k.sold_by_name,
+          'kv', k.giao_khu_vuc, 'buoc', case when k.status = 4 then 'huy' else coalesce(dd.buoc, 'cho_dong') end, 'mvd_cu', dd.ma_van_don) order by n), '[]')
+        from jsonb_array_elements(coalesce(vd.goi_y, '[]')) with ordinality t(g, n)
+        left join lateral (select * from kiot_orders where code = g ->> 'dh' and kiot_da_xoa is null order by modified_date desc nulls last limit 1) k on true
+        left join vh_don dd on dd.ma_dh = g ->> 'dh') end));
 end $$;
 revoke all on function public.vh_vd_ds(text, text, text, int, int) from public, anon, authenticated;
 revoke all on function public.vh_vd_ct(text, text) from public, anon, authenticated;

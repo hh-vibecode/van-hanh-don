@@ -1,4 +1,6 @@
 -- 09/12/2026 anh chốt: 1 mã chung cho mọi nhân sự (bỏ mã XEM). Mã đặt bằng scripts/dat-ma.js (không ghi mã / băm vào repo).
+-- !! 14/12/2026: phần đăng nhập (vh__vai, vh__ten, vh__la_nv, vh_dat_ma) đã thay bằng supabase-schema-vh-tk.sql (tài khoản riêng của app,
+-- bỏ tài khoản app MKT). Chạy lại file này thì PHẢI chạy lại supabase-schema-vh-tk.sql ngay sau.
 -- Monsieur Claude
 
 create or replace function public.vh_cap_nhat(p_ma text, p_ten text, p_ds jsonb) returns jsonb
@@ -8,8 +10,8 @@ declare v text := vh__vai(p_ma); e jsonb; v_ma text; v_buoc text; n int := 0; kh
 begin
   if v is null or v = 'khoa' then return vh__loi_vai(v, p_ma); end if;
   if v = 'xem' then return jsonb_build_object('loi', 'Mã XEM không cập nhật được — cần mã KHO'); end if;
-  v_ten := case when v = 'nv' then vh__ten() else coalesce(nullif(left(trim(p_ten), 40), ''), 'Nhân sự') end;
-  v_id  := case when v = 'nv' then auth.jwt() -> 'app_metadata' ->> 'app_user_id' else 'kho' end;
+  v_ten := coalesce(vh__ten(), nullif(left(trim(p_ten), 40), ''), 'Nhân sự');
+  v_id  := coalesce(nullif(current_setting('vh.id', true), ''), 'kho');
   if jsonb_typeof(p_ds) <> 'array' or jsonb_array_length(p_ds) = 0 then raise exception 'Danh sách trống'; end if;
   if jsonb_array_length(p_ds) > 500 then raise exception 'Tối đa 500 đơn / lần'; end if;
   for e in select * from jsonb_array_elements(p_ds) loop
@@ -43,7 +45,7 @@ end $$;
 create or replace function public.vh_dat_ma(p_vai text, p_ma_moi text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 begin
-  if not (vh__la_nv() and la_quan_tri()) then raise exception 'Chỉ quản trị đổi được mã' using errcode = '42501'; end if;
+  if not (vh__qt()) then raise exception 'Chỉ quản trị đổi được mã' using errcode = '42501'; end if;
   if p_vai <> 'kho' then raise exception 'Chỉ còn 1 mã chung'; end if;
   if length(trim(coalesce(p_ma_moi, ''))) < 4 then raise exception 'Mã tối thiểu 4 ký tự'; end if;
   insert into vh_ma (vai, ma_hash, doi_luc, doi_boi) values (p_vai, encode(digest(lower(trim(p_ma_moi)), 'sha256'), 'hex'), now(), vh__ten())

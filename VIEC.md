@@ -25,15 +25,21 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 ## 3. Thiết kế (đang chạy từ 09/12 — `supabase-schema-vh.sql`, `supabase/functions/vh-api`, `index.html`)
 - Bước: Sale lên đơn (tự lấy từ `kiot_orders`, không ai nhập lại) → Chờ đóng → Đã đóng → Đã gửi VC → Đang giao → Đã giao / Hoàn.
   Đơn Kiot trạng thái Huỷ tự hiện "Đã huỷ (Kiot)". "Đang giao" / "Đã giao" / "Hoàn" tự chuyển theo API Nhất Tín (từ 14/12, `supabase-schema-vh-vc.sql`).
-- Giao diện (14/12): thẻ tổng quan theo bước (bấm để lọc), đơn chưa gửi quá 1 ngày hiện "quá N ngày" đỏ, trạng thái hãng ngay trên dòng đơn
-  (sự cố / không phát được / huỷ = đỏ), ô tìm Enter / máy quét mã vạch → mở thẳng đơn khớp, "Chọn cả trang". Chi tiết: thanh tiến trình 5 bước,
-  thẻ Vận chuyển (trạng thái hãng, dự kiến giao, hành trình, nút "Cập nhật từ hãng", "Tra trên web hãng"), nút bước kế tiếp tô đen, hộp hỏi thay confirm.
-- Vào app (từ 09/12 chiều): **1 mã chung** cho mọi nhân sự (vh_ma chỉ còn dòng vai `kho`): xem + cập nhật bước, mã vận đơn, tải ảnh / video
-  (gỡ được trong 30 phút), thấy địa chỉ giao (không SĐT, không tiền); gõ tên 1 lần trên máy để nhật ký ghi tên.
-  **Tài khoản app MKT** (nút "Tài khoản", nhãn "Quản lý"): thêm tên khách đầy đủ, mã KH, tiền đơn; nhật ký ghi tên tài khoản;
-  quản trị thì đổi mã chung (nút "Mã chung") + gỡ ảnh / video quá 30 phút. Không mã → chỉ thấy ô nhập mã.
-  Mã chỉ lưu băm (`vh_ma`); sai 10 lần / 15 phút / IP → khoá IP 15 phút (`vh_sai`). Mã: `vh-ma.local.txt` (gitignore), đặt bằng `scripts/dat-ma.js`.
-- Bảng: `vh_don`, `vh_buoc` (nhật ký từng lần cập nhật), `vh_tep` (ảnh / video), `vh_ma`, `vh_sai`. RLS bật, không policy.
+- **Luồng vận hành (làm lại 14/12 theo tin gốc anh):** đơn DH tự vào từ Kiot → kho cuối ngày mở **Việc kho** bấm "✓ Đã đóng" (từng đơn / chọn nhiều)
+  → tab "Chờ gửi" chọn hãng + gõ / quét mã vận đơn ngay trên dòng (hoặc "Dán danh sách") → Nhất Tín tự chuyển Đang giao / Đã giao / Hoàn.
+  Không cần ai gõ tay khi: kho ghi mã vào ghi chú hoá đơn Kiot (mục 3d) hoặc vận đơn Nhất Tín ghép được đơn (mục 3e). Ai có quyền vào link xem được tình trạng.
+- **Giao diện (14/12 chiều, anh: "giao diện hơi khó, xử lý lại"):** 3 trang trên đầu — **Đơn hàng** (theo dõi: ô tìm / quét, chip Tất cả · Cần chú ý ·
+  Chưa gửi · Đang giao · Đã giao · Hoàn / huỷ, chọn kỳ Hôm nay / 7 ngày / 30 ngày / Tháng này / Tuỳ chọn) · **Việc kho** (chỉ người cập nhật được:
+  Chờ đóng / Chờ gửi / Ghép vận đơn) · **Vận đơn** (mọi vận đơn Nhất Tín, chip theo trạng thái hãng + "Chưa gắn đơn"). "Cần chú ý" = hãng báo sự cố /
+  không phát được / huỷ / lỗi lấy, hoặc chưa gửi quá 1 ngày. Chi tiết đơn: chỉ mở bước đang làm (bước khác thu gọn), nhật ký thu gọn. Menu ☰ góc phải.
+- **Vào app (14/12, anh: "app nào ra app đấy, không xài chung acc")** — `supabase-schema-vh-tk.sql`: **tài khoản riêng của app** (`vh_tk`, mật khẩu băm bcrypt,
+  thẻ phiên 30 ngày lưu băm ở `vh_phien`, trang gửi thẻ trong p_ma dạng 'tk.…'). Vai: **Quản trị** (toàn quyền + quản lý tài khoản + đổi / tắt mã chung
+  + gỡ ảnh video bất kỳ lúc nào) · **Quản lý** (thêm tên khách đầy đủ, mã KH, tiền) · **Thủ kho** (cập nhật đơn, ảnh / video; nhật ký ghi tên tài khoản).
+  **Bỏ hẳn đăng nhập bằng tài khoản app MKT** (không còn đọc thẻ MKT / `la_quan_tri()`; hàm `la_quan_tri()` của app khác KHÔNG đụng).
+  Tài khoản đầu: `admin` (Quản trị) — mật khẩu anh đưa trong chat, KHÔNG ghi vào repo. Quản trị thêm tài khoản cho từng người ở menu ☰ → "Tài khoản & mã chung".
+  **Mã chung** (`vh_ma` 'kho') vẫn chạy để thủ kho không bị khoá ngoài — quản trị bấm "Tắt mã chung" khi mọi người đã có tài khoản.
+  Sai mật khẩu / mã / thẻ: 10 lần / 15 phút / IP → khoá 15 phút (`vh_sai`).
+- Bảng: `vh_don`, `vh_buoc` (nhật ký từng lần cập nhật), `vh_tep` (ảnh / video), `vh_ma`, `vh_sai`, `vh_tk`, `vh_phien`. RLS bật, không policy.
   Hàm cho trang: `vh_ds`, `vh_don_ct`, `vh_cap_nhat` (≤ 500 đơn / lần), `vh_dat_ma` (quản trị). Hàm `vh__*_sv` chỉ service_role.
 - Edge Function `vh-api` (verify_jwt tắt): ký link xem ảnh / video (6 tiếng), cấp link tải lên 1 lần, gắn tệp, gỡ tệp.
   Bucket `vh-don` riêng tư, không policy, 50 MB / tệp, chỉ ảnh + video. Ảnh nén trên máy (1600px, ~300 KB).
@@ -89,21 +95,36 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Quét cả năm 2026 lúc bật: chỉ 1 hoá đơn từng ghi mã (SPX, bán thẳng, không DH) → không đổi đơn nào.
 - Từ 1/11: 755 hoá đơn bán thẳng vs 135 hoá đơn từ DH — app chỉ theo DH (anh chốt).
 
+## 3e. Ghép vận đơn Nhất Tín ↔ đơn DH (14/12/2026 — `supabase-schema-vh-ghep.sql`, Edge `vh-api` hàm ghep)
+- Vì sao cần: Nhất Tín che SĐT người nhận, nội dung hàng chỉ "Hàng Hóa", shop không điền mã tham chiếu → không có mã chung giữa vận đơn và đơn Kiot.
+- Chấm điểm mỗi đơn DH có hoá đơn trong [ngày lấy − 7, ngày lấy + 1]: COD = tổng đơn / tổng HĐ / tổng − cọc / còn phải thu HĐ **+50** (+45 cách cuối) ·
+  ngày HĐ so ngày lấy 0 / 1 / 2–3 ngày **+25 / +20 / +10** · cùng tỉnh **+15**, khác tỉnh **−10** · tên người nhận giống tên khách **+20 / +10** ·
+  đơn đã có mã vận đơn khác **−40** · đơn đã giao / huỷ **−30**. **Tự gắn khi COD > 0, ≥ 75 điểm và hơn đơn thứ 2 ≥ 25**; còn lại lưu 5 gợi ý.
+- Chạy tự động lần đầu Nhất Tín trả thông tin của vận đơn chưa gắn (dán mã, Excel, webhook → lịch kéo). Kho xem / chọn ở Việc kho → "Ghép vận đơn"
+  hoặc trang vận đơn → thẻ "Ghép đơn Kiot" (Gắn / Dò lại / gõ mã DH tay). Gắn: đơn Chờ đóng / Đã đóng → Đã gửi VC rồi theo trạng thái hãng.
+- Tên người nhận chỉ dùng trong bộ nhớ Edge để chấm điểm, KHÔNG lưu. Gợi ý không trả tiền đơn cho vai Thủ kho.
+- Thử thật 14/12 trên 8 vận đơn anh gửi ảnh: **7/8 tự gắn đúng** (trùng kết quả dò tay trước đó: DH003153, 3160, 3168, 3173, 3188, 3212, 3219 — 85–110 điểm);
+  CP17786879999 (COD 6.568.000, Bình Dương) không có đơn Kiot khớp → để kho xem.
+
 ## 4. ĐANG CHỜ ANH
 1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
    phương thức POST, header Authorization = dòng `NT_WEBHOOK_TOKEN` trong `vh-keys.local.txt` (máy anh). Cài xong báo em soát vận đơn đầu tiên đẩy về.
    Nhất Tín đã nối API (14/12). Đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
    Viettel Post: mục Cấu hình webhook trên partner đang trống hay có URL? Shop còn gửi hãng nào khác không?
-2. Giữ hay bỏ nút "Tài khoản" (vai Quản lý) trên trang — em đã giải thích tác dụng 09/12, chờ anh chốt.
+2. Đăng nhập `admin` rồi tạo tài khoản cho từng người (menu ☰ → Tài khoản & mã chung). Mọi người có tài khoản rồi thì tắt mã chung (anh quyết lúc nào).
+3. CP17786879999 (COD 6.568.000, Bình Dương, lấy 11/12) không khớp đơn DH nào — có thể là đơn bán thẳng / đơn ngoài Kiot; anh xem giúp.
 
 ## 5. ĐANG NỢ
 - Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app — phiên MKT làm): bảng `vh_don/buoc/tep/ma/sai`, bucket `vh-don`,
-  Edge `vh-api`, lịch pg_cron `vh-xoa-video-90n` (2h40 sáng VN), secret Vault `vh_cron_key`. Đọc `kiot_orders` qua hàm security definer (bảng này từ nay chỉ `authenticated` đọc — đã kiểm 09/12, không lộ cho anon).
+  bảng `vh_vd/hd_quet/tk/phien`, Edge `vh-api`, lịch pg_cron `vh-xoa-video-90n` (2h40 sáng VN), secret Vault `vh_cron_key`. Đọc `kiot_orders` qua hàm security definer (bảng này từ nay chỉ `authenticated` đọc — đã kiểm 09/12, không lộ cho anon).
 - Viettel Post: nối webhook khi anh xác nhận mục Cấu hình webhook (mục 3b). Đăng ký thêm vào quy ước Supabase: lịch `vh-keo-nhattin`, secret `VH_NT_USER/PASS`.
 - Dung lượng: theo dõi bucket `vh-don` (gói Pro 100 GB chung). Ước 1 đơn ~1 MB ảnh + 10–40 MB video; video tự xoá sau 90 ngày.
 - Thử trên điện thoại thật (chụp / quay, tải video lớn qua 4G).
 
 ## 6. ĐÃ CHỐT
+- **14/12/2026 anh: "tạo acc admin, full quyền", "xoá nick cũ", "app nào ra app đấy, không xài chung acc"** → app có tài khoản riêng (mục 3),
+  bỏ đăng nhập bằng tài khoản app MKT. "Nick cũ" = tên gõ tay lưu trên trình duyệt anh (không có tài khoản nào trên máy chủ) → đăng nhập admin là xoá.
+- **14/12/2026 anh: "dựng luồng vận hành để đồng bộ, tiện nhất theo dõi; giao diện hơi khó, xử lý lại"** — mục tiêu vẫn là tin gốc (mục 1). Làm lại: mục 3.
 - **14/12/2026 anh: "theo đơn đặt hàng thôi, tất nhiên rồi; thông tin gì Kiot cũng có thể sử dụng"** → app chỉ theo đơn đặt hàng (DH), không theo hoá đơn bán thẳng;
   được dùng mọi dữ liệu Kiot (chỉ đọc) — vd mã vận đơn + người đóng hàng trong ghi chú hoá đơn. Anh chốt webhook Nhất Tín (cách 1), đã cài.
 - **09/12/2026:** repo `hh-vibecode/van-hanh-don` public + GitHub Pages; mọi đơn đặt hàng Kiot từ 09/12, mọi chi nhánh
@@ -118,6 +139,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **14/12/2026** — Tài khoản riêng của app + admin; bỏ tài khoản MKT. Giao diện làm lại 3 trang (Đơn hàng / Việc kho / Vận đơn). Ghép vận đơn ↔ đơn DH tự động
+  (mục 3e): 7/8 vận đơn thật tự gắn đúng → 7 đơn DH thật đã sang Đang giao / Đã giao (ghi "Ghép tự động (Nhất Tín)"). Kiểm: đăng nhập đúng / sai, vh_ds bằng thẻ
+  phiên, Edge vd_ghep, chụp 4 trang khổ 380px (đã xoá ảnh + hồ sơ tạm, xoá phiên thử). CHƯA thử trên điện thoại thật; chưa thử tài khoản vai Thủ kho / Quản lý qua trang.
 - **14/12/2026** — Anh: "điền mã vận đơn vào note được không" → làm quét ghi chú hoá đơn Kiot (mục 3d). Thử thật: tạo hoá đơn giả CHỈ trong phiên thử (bảng tạm, không ghi bảng Kiot)
   gắn DH003273 (đơn thật) → đơn sang Đã gửi VC Nhất Tín + nhật ký đúng + vận đơn nguồn kiot; chạy lần 2 không làm lại. DH003273 bị đổi bước khoảng 1 phút rồi em xoá
   (vh_don / vh_buoc / vh_vd / vh_hd_quet = 0). Trang Nhất Tín chỉ hiện vận đơn Nhất Tín (SPX không lọt vào).

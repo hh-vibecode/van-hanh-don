@@ -20,19 +20,14 @@ async function rpc(fn: string, args: unknown) {
 }
 type Vai = { vai: 'nv' | 'kho' | 'xem'; ten: string; id: string; quanTri: boolean };
 async function layVai(req: Request, ma: string, ten: string): Promise<Vai | string> {
-  const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  if (tok.split('.').length === 3) {   // thẻ phiên tài khoản app MKT? (khoá anon cũng là JWT → /auth/v1/user trả lỗi → xuống kiểm mã)
-    const r = await fetch(`${SB}/auth/v1/user`, { headers: { apikey: SK, Authorization: 'Bearer ' + tok } });
-    if (r.ok) {
-      const u = await r.json(), m = u?.app_metadata || {};
-      if (m.app_user_id) {
-        const q: string[] = Array.isArray(m.permissions) ? m.permissions : [];
-        return { vai: 'nv', ten: m.name || m.username || 'Tài khoản', id: String(m.app_user_id),
-          quanTri: m.position === 'supreme' || q.includes('*') || q.includes('settings') };
-      }
-    }
-  }
+  // Chỉ tài khoản của app (thẻ phiên 'tk.…', supabase-schema-vh-tk.sql) hoặc mã chung. KHÔNG nhận tài khoản app MKT (anh chốt 14/12).
   const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('cf-connecting-ip') || '?';
+  if (ma.startsWith('tk.')) {
+    const p = await rpc('vh__phien_sv', { p_ma: ma, p_ip: ip });
+    if (p?.vai === 'khoa') return 'Nhập sai quá nhiều lần — thử lại sau 15 phút';
+    if (p?.vai !== 'nv' && p?.vai !== 'kho') return 'Phiên đăng nhập hết hạn — đăng nhập lại';
+    return { vai: p.vai, ten: p.ten || 'Tài khoản', id: p.id || 'tk', quanTri: !!p.qt };
+  }
   const v = await rpc('vh__vai_ip', { p_ma: ma || '', p_ip: ip });
   if (v === 'khoa') return 'Nhập sai mã quá nhiều lần — thử lại sau 15 phút';
   if (v !== 'xem' && v !== 'kho') return 'Sai mã truy cập';
@@ -62,7 +57,48 @@ const ntGio = (s: string) => { const m = String(s || '').match(/^(\d{2})\/(\d{2}
 // "yyyy-mm-dd HH:mm:ss.S" (giờ VN) → ISO
 const ntNgay = (s: string) => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})/);
   return m ? `${m[1]}T${m[2]}+07:00` : null; };
-async function ntKeo(mvd: string): Promise<{ ma_van_don: string; buoc?: string | null; tt?: string; loi?: string }> {
+// ── Ghép vận đơn ↔ đơn đặt hàng Kiot (supabase-schema-vh-ghep.sql). Nhất Tín che SĐT, shop không điền mã tham chiếu → chấm điểm:
+// COD = tổng đơn / tổng HĐ / tổng − cọc +50 · ngày HĐ so ngày lấy 0 / 1 / 2–3 ngày +25 / +20 / +10 · cùng tỉnh +15, khác −10
+// · tên người nhận giống tên khách +10..+20 · đơn đã có mã vận đơn khác −40 · đơn đã giao / huỷ trên app −30.
+// Tự gắn: COD > 0, điểm ≥ 75, hơn ứng viên thứ 2 ≥ 25. Tên người nhận chỉ dùng tại đây, không lưu.
+const boDau = (s: unknown) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
+  .replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const tinh = (s: unknown) => boDau(String(s || '').split(' - ')[0]).replace(/^(tp|thanh pho|tinh)\s+/, '').replace(/^hcm$/, 'ho chi minh');
+function giongTen(a: unknown, b: unknown) {
+  const ta = boDau(a).split(' ').filter(x => x.length > 1), tb = new Set(boDau(b).split(' ').filter(x => x.length > 1));
+  if (!ta.length || !tb.size) return 0;
+  return ta.filter(x => tb.has(x)).length / Math.max(ta.length, tb.size);
+}
+async function ghep(mvd: string, b: any) {
+  const cod = Math.round(Number(b?.cod_amt) || 0), lay = String(b?.date_pickup || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lay)) return null;
+  const uv: any[] = await rpc('vh__vd_ung_vien_sv', { p_cod: cod, p_lay: lay });
+  const tN = tinh(b.receiver_province), ngayLay = Date.parse(lay + 'T00:00:00Z');
+  const ds = uv.map(u => {
+    let d = 0; const ly: string[] = [];
+    if (cod > 0) {
+      if (cod === Math.round(u.tong_dh)) { d += 50; ly.push('COD = tổng đơn'); }
+      else if (cod === Math.round(u.tong_hd)) { d += 50; ly.push('COD = tổng hoá đơn'); }
+      else if (cod === Math.round(u.tong_dh - u.coc)) { d += 50; ly.push('COD = tổng − cọc'); }
+      else { d += 45; ly.push('COD = còn phải thu HĐ'); }
+    }
+    const lech = Math.abs(Math.round((Date.parse(u.ngay_hd + 'T00:00:00Z') - ngayLay) / 864e5));
+    if (lech === 0) { d += 25; ly.push('HĐ cùng ngày lấy hàng'); } else if (lech === 1) { d += 20; ly.push('HĐ lệch 1 ngày'); }
+    else if (lech <= 3) { d += 10; ly.push('HĐ lệch ' + lech + ' ngày'); }
+    const tK = tinh(u.kv);
+    if (tN && tK) { if (tN === tK || tN.includes(tK) || tK.includes(tN)) { d += 15; ly.push('cùng tỉnh'); } else { d -= 10; ly.push('khác tỉnh'); } }
+    const g = giongTen(b.receiver_name, u.khach);
+    if (g >= 0.6) { d += 20; ly.push('tên khớp'); } else if (g >= 0.3) { d += 10; ly.push('tên gần khớp'); }
+    if (u.mvd_cu && u.mvd_cu !== mvd) { d -= 40; ly.push('đơn đã có mã ' + u.mvd_cu); }
+    if (['da_giao', 'huy'].includes(u.buoc)) { d -= 30; ly.push('đơn đã ' + (u.buoc === 'huy' ? 'huỷ' : 'giao')); }
+    return { dh: u.dh, hd: u.hd, ngay_hd: u.ngay_hd, diem: d, ly_do: ly };
+  }).sort((x, y) => y.diem - x.diem).slice(0, 5);
+  const [a, c] = ds;
+  const gan = cod > 0 && a && a.diem >= 75 && a.diem - (c?.diem ?? 0) >= 25 ? a.dh : null;
+  const lyDo = gan ? `Ghép tự động vận đơn ${mvd} (${a.diem} điểm: ${a.ly_do.join(', ')}; HĐ ${a.hd})` : null;
+  return rpc('vh__vd_ghep_sv', { p_mvd: mvd, p_goi_y: ds, p_gan: gan, p_ly_do: lyDo });
+}
+async function ntKeo(mvd: string, epGhep = false): Promise<{ ma_van_don: string; buoc?: string | null; tt?: string; loi?: string; ghep?: unknown }> {
   const tra = async (lai: boolean): Promise<any> => {
     const the = await ntDangNhap();
     const r = await fetch(NT + '/v3/bill/tracking?bill_code=' + encodeURIComponent(mvd), { headers: { Authorization: 'Bearer ' + the }, signal: AbortSignal.timeout(15000) });
@@ -88,7 +124,9 @@ async function ntKeo(mvd: string): Promise<{ ma_van_don: string; buoc?: string |
     p_tt: b ? String(b.bill_status_desc || '').trim() : null, p_du_kien: b ? ntNgay(b.date_expected) : null, p_ls: b ? ls : null, p_loi: loi,
     p_tinh_nhan: b ? String(b.receiver_province || '').trim() : null, p_ngay_lay: b ? ntNgay(b.date_pickup) : null,
     p_ref: b ? String(b.ref_code || '').trim() : null, p_luc: null });
-  return { ma_van_don: mvd, buoc: kq?.buoc, tt: b ? b.bill_status_desc : undefined, loi: loi || undefined };
+  let gh: unknown;
+  if (b && (kq?.can_ghep || epGhep)) gh = await ghep(mvd, b).catch(e => ({ loi: String((e as Error).message || e).slice(0, 160) }));
+  return { ma_van_don: mvd, buoc: kq?.buoc, tt: b ? b.bill_status_desc : undefined, loi: loi || undefined, ghep: gh };
 }
 
 const MA_DH = /^[A-Z0-9_.-]{2,40}$/;
@@ -158,6 +196,12 @@ Deno.serve(async (req) => {
       const ds: { ma_van_don: string }[] = await rpc('vh__vc_can_keo_sv', maDh ? { p_ma_dh: maDh, p_lay: 1 } : { p_ma_van_don: mvd, p_lay: 1 });
       if (!ds.length) return traJ({ bo_qua: true });
       return traJ(await ntKeo(ds[0].ma_van_don));
+    }
+    // Trang vận đơn: "Tìm lại đơn Kiot" — hỏi lại Nhất Tín rồi chấm điểm ghép (vận đơn chưa gắn đơn).
+    if (b.viec === 'vd_ghep') {
+      const mvd = String(b.ma_van_don || '').toUpperCase().trim();
+      if (!/^[A-Z0-9-]{4,40}$/.test(mvd)) return traJ({ loi: 'Mã không hợp lệ' }, 400);
+      return traJ(await ntKeo(mvd, true));
     }
     // Trang Nhất Tín: dán mã vận đơn (≤ 100 / lần) → thêm vào theo dõi rồi hỏi hãng ngay.
     if (b.viec === 'vd_them') {
