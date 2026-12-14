@@ -4,11 +4,12 @@
 //   tai  : cấp link TẢI LÊN 1 lần cho 1 tệp mới (đường dẫn do máy chủ đặt) — mã KHO / tài khoản
 //   gan  : gắn tệp vừa tải vào đơn (vh__them_tep_sv)       — mã KHO / tài khoản
 //   xoa  : gỡ tệp (trong 30 phút, quản trị thì lúc nào cũng được) — mã KHO / tài khoản
+//   vc_keo : kéo trạng thái Nhất Tín cho 1 đơn (nút trên trang) — mã KHO / tài khoản · vc_cron : lịch mỗi giờ (khoá Vault) — 14/12/2026
 // Sai mã đếm theo IP (vh__vai_ip): 10 lần / 15 phút → khoá. verify_jwt = false (khách không có JWT).
 const SB = Deno.env.get('SUPABASE_URL')!, SK = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const B = 'vh-don';
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info' };
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info, x-region' };
 const traJ = (o: unknown, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const hSK = { apikey: SK, Authorization: 'Bearer ' + SK, 'Content-Type': 'application/json' };
 async function rpc(fn: string, args: unknown) {
@@ -36,6 +37,56 @@ async function layVai(req: Request, ma: string, ten: string): Promise<Vai | stri
   if (v !== 'xem' && v !== 'kho') return 'Sai mã truy cập';
   return { vai: v, ten: String(ten || '').trim().slice(0, 40) || 'Nhân sự', id: v, quanTri: false };
 }
+// ── Nhất Tín (API đối tác bằng tài khoản của shop: secret VH_NT_USER / VH_NT_PASS). Monsieur Claude 14/12/2026 ──
+// Tra: GET /v3/bill/tracking?bill_code= — API khớp cả mã tham chiếu nên trả cả vận đơn của người khác
+// → CHỈ nhận dòng có bill_code KHỚP ĐÚNG. Chỉ lấy trạng thái + lịch sử (giờ, việc, tỉnh / quận); bỏ tên / SĐT / địa chỉ / tiền.
+// Máy chủ Nhất Tín chỉ nhận kết nối từ vùng Singapore (thử 14/12: ap-southeast-1 được; ap-northeast-1, us-east-1 hết giờ)
+// → trang + lịch gọi vh-api kèm header x-region: ap-southeast-1.
+const NT = 'https://apiws.ntlogistics.vn';
+let ntThe = '', ntHan = 0;
+async function ntDangNhap(): Promise<string> {
+  if (ntThe && Date.now() < ntHan) return ntThe;
+  const u = Deno.env.get('VH_NT_USER'), p = Deno.env.get('VH_NT_PASS');
+  if (!u || !p) throw new Error('Chưa cài tài khoản API Nhất Tín');
+  const r = await fetch(NT + '/v1/auth/sign-in', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: u, password: p }), signal: AbortSignal.timeout(15000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j?.data?.jwt_token) throw new Error('Đăng nhập API Nhất Tín lỗi ' + r.status);
+  ntThe = j.data.jwt_token; ntHan = Date.now() + 20 * 3600e3;   // thẻ sống 24h, dùng 20h cho chắc
+  return ntThe;
+}
+// "dd/mm/yyyy HH:mm" (giờ VN) → ISO
+const ntGio = (s: string) => { const m = String(s || '').match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:00+07:00` : null; };
+// "yyyy-mm-dd HH:mm:ss.S" (giờ VN) → ISO
+const ntNgay = (s: string) => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})/);
+  return m ? `${m[1]}T${m[2]}+07:00` : null; };
+async function ntKeo(maDh: string, mvd: string): Promise<{ ma_dh: string; buoc: string | null; tt?: string; loi?: string }> {
+  const tra = async (lai: boolean): Promise<any> => {
+    const the = await ntDangNhap();
+    const r = await fetch(NT + '/v3/bill/tracking?bill_code=' + encodeURIComponent(mvd), { headers: { Authorization: 'Bearer ' + the }, signal: AbortSignal.timeout(15000) });
+    if (r.status === 401 && !lai) { ntThe = ''; return tra(true); }
+    if (!r.ok) throw new Error('Nhất Tín trả lỗi ' + r.status);
+    return r.json();
+  };
+  let loi: string | null = null, b: any = null;
+  try {
+    const j = await tra(false);
+    b = (Array.isArray(j?.data) ? j.data : []).find((x: any) => String(x?.bill_code || '').trim().toUpperCase() === mvd.toUpperCase()) || null;
+    if (!b) loi = 'Nhất Tín chưa thấy mã vận đơn này';
+  } catch (e) {
+    const m = String((e as Error).message || e);
+    loi = /timed out|timeout|abort|connect|network|dns/i.test(m) ? 'Không kết nối được máy chủ Nhất Tín — sẽ thử lại lượt sau' : m.slice(0, 200);
+  }
+  const ls = b ? (Array.isArray(b.histories) ? b.histories : []).map((h: any) => ({
+      luc: ntGio(h.loc_time), tt: String(h.operation || '').trim().slice(0, 200), ma: String(h.log_status || ''),
+      noi: [h.district, h.city].map((x: unknown) => String(x || '').trim()).filter(Boolean).join(', ') }))
+    .filter((h: any) => h.luc).sort((x: any, y: any) => x.luc < y.luc ? -1 : x.luc > y.luc ? 1 : 0) : [];
+  const buoc = await rpc('vh__vc_ghi_sv', { p_ma_dh: maDh, p_ma_van_don: mvd, p_tt_id: b ? Number(b.bill_status_id) || null : null,
+    p_tt: b ? String(b.bill_status_desc || '').trim() : null, p_du_kien: b ? ntNgay(b.date_expected) : null, p_ls: ls, p_loi: loi });
+  return { ma_dh: maDh, buoc, tt: b ? b.bill_status_desc : undefined, loi: loi || undefined };
+}
+
 const MA_DH = /^[A-Z0-9_.-]{2,40}$/;
 const gioVN = () => new Date(Date.now() + 7 * 3600e3).toISOString().replace(/[-:T]/g, '').slice(0, 14);
 
@@ -57,6 +108,15 @@ Deno.serve(async (req) => {
       }
       return traJ({ da_xoa: tong });
     }
+    // Lịch pg_cron 'vh-keo-nhattin' (mỗi giờ): kéo trạng thái các đơn Nhất Tín đang trên đường. 4 vận đơn / lượt song song.
+    if (b.viec === 'vc_cron') {
+      const khoa = await rpc('vh__khoa_cron', {});
+      if (!khoa || b.khoa !== khoa) return traJ({ loi: 'Sai khoá lịch chạy' }, 403);
+      const ds: { ma_dh: string; ma_van_don: string }[] = await rpc('vh__vc_can_keo_sv', { p_lay: 300 });
+      const kq: any[] = [];
+      for (let i = 0; i < ds.length; i += 4) kq.push(...await Promise.all(ds.slice(i, i + 4).map(x => ntKeo(x.ma_dh, x.ma_van_don))));
+      return traJ({ da_keo: kq.length, loi: kq.filter(x => x.loi).length });
+    }
     const v = await layVai(req, String(b.ma || ''), String(b.ten || ''));
     if (typeof v === 'string') return traJ({ loi: v, can_ma: true }, 403);
     const ghi = v.vai === 'kho' || v.vai === 'nv';
@@ -70,6 +130,15 @@ Deno.serve(async (req) => {
       return traJ({ ds: (j as any[]).filter(x => x.signedURL).map(x => ({ path: x.path, url: SB + '/storage/v1' + x.signedURL })) });
     }
     if (!ghi) return traJ({ loi: 'Mã XEM không tải / gỡ ảnh được — cần mã KHO' }, 403);
+
+    // Nút "Cập nhật từ hãng" trên trang / ngay sau khi khai mã vận đơn: kéo 1 đơn (cách lần trước ≥ 1 phút).
+    if (b.viec === 'vc_keo') {
+      const maDh = String(b.ma_dh || '').toUpperCase().trim();
+      if (!MA_DH.test(maDh)) return traJ({ loi: 'Mã đơn không hợp lệ' }, 400);
+      const ds: { ma_dh: string; ma_van_don: string }[] = await rpc('vh__vc_can_keo_sv', { p_ma_dh: maDh, p_lay: 1 });
+      if (!ds.length) return traJ({ bo_qua: true });
+      return traJ(await ntKeo(ds[0].ma_dh, ds[0].ma_van_don));
+    }
 
     if (b.viec === 'tai') {
       const maDh = String(b.ma_dh || '').toUpperCase().trim(), gd = String(b.giai_doan || '');

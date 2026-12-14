@@ -23,8 +23,11 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
     hoặc dịch vụ tổng hợp trả phí (TrackingMore / AfterShip có hỗ trợ cả Viettel Post lẫn Nhất Tín).
 
 ## 3. Thiết kế (đang chạy từ 09/12 — `supabase-schema-vh.sql`, `supabase/functions/vh-api`, `index.html`)
-- Bước: Sale lên đơn (tự lấy từ `kiot_orders`, không ai nhập lại) → Chờ đóng → Đã đóng → Đã gửi VC → Đã giao / Hoàn.
-  Đơn Kiot trạng thái Huỷ tự hiện "Đã huỷ (Kiot)". Chưa có bước "Đang giao" (thêm khi nối API hãng).
+- Bước: Sale lên đơn (tự lấy từ `kiot_orders`, không ai nhập lại) → Chờ đóng → Đã đóng → Đã gửi VC → Đang giao → Đã giao / Hoàn.
+  Đơn Kiot trạng thái Huỷ tự hiện "Đã huỷ (Kiot)". "Đang giao" / "Đã giao" / "Hoàn" tự chuyển theo API Nhất Tín (từ 14/12, `supabase-schema-vh-vc.sql`).
+- Giao diện (14/12): thẻ tổng quan theo bước (bấm để lọc), đơn chưa gửi quá 1 ngày hiện "quá N ngày" đỏ, trạng thái hãng ngay trên dòng đơn
+  (sự cố / không phát được / huỷ = đỏ), ô tìm Enter / máy quét mã vạch → mở thẳng đơn khớp, "Chọn cả trang". Chi tiết: thanh tiến trình 5 bước,
+  thẻ Vận chuyển (trạng thái hãng, dự kiến giao, hành trình, nút "Cập nhật từ hãng", "Tra trên web hãng"), nút bước kế tiếp tô đen, hộp hỏi thay confirm.
 - Vào app (từ 09/12 chiều): **1 mã chung** cho mọi nhân sự (vh_ma chỉ còn dòng vai `kho`): xem + cập nhật bước, mã vận đơn, tải ảnh / video
   (gỡ được trong 30 phút), thấy địa chỉ giao (không SĐT, không tiền); gõ tên 1 lần trên máy để nhật ký ghi tên.
   **Tài khoản app MKT** (nút "Tài khoản", nhãn "Quản lý"): thêm tên khách đầy đủ, mã KH, tiền đơn; nhật ký ghi tên tài khoản;
@@ -52,19 +55,33 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
     504 chuyển hoàn, 101/107/201/503 huỷ, 100–104 chờ lấy, 105 đã lấy, 200–550 còn lại đang vận chuyển. Webhook chỉ cần URL + mã bí mật, không cần mật khẩu.
     CHƯA RÕ: đơn tạo trên web partner / gửi ở bưu cục có đẩy webhook không (tài liệu phụ không nói) → thử 1 đơn thật.
   - Dịch vụ tổng hợp (TrackingMore / AfterShip) có cả 2 hãng nhưng trả phí theo đơn — chỉ dùng khi không xin được tài khoản API.
+- **Nhất Tín ĐÃ NỐI (14/12/2026)** — xem mục 3c. Viettel Post: chưa (chỉ có webhook, chờ anh xem mục Cấu hình webhook).
 - Khi có tài khoản: anh tự ghi vào `vh-keys.local.txt` (NT_USER / NT_PASS / VTP_USER / VTP_PASS) → Claude đẩy vào secret Supabase,
   làm Edge Function `vh-hang-vc` kéo trạng thái 2 tiếng / lần cho đơn "Đã gửi VC" + nhận webhook → tự chuyển Đang giao / Đã giao / Hoàn.
 
+## 3c. Nhất Tín — đang chạy (14/12/2026)
+- Secret Edge `VH_NT_USER` / `VH_NT_PASS` (đẩy bằng `scripts/dat-secret-nt.js` từ `vh-keys.local.txt`). Thử tay: `scripts/nt-thu.js <mã>`.
+- Edge `vh-api`: `vc_keo` (1 đơn — nút trên trang + tự gọi ngay khi khai mã Nhất Tín, cách nhau ≥ 1 phút), `vc_cron` (khoá Vault `vh_cron_key`).
+  Lịch pg_cron `vh-keo-nhattin` `7 * * * *` = mỗi giờ phút 07 (giờ VN cũng phút 07): kéo đơn Nhất Tín đang Đã gửi / Đang giao (+ đang hoàn), khai trong 45 ngày.
+- Ánh xạ: 3 đã lấy · 15 đang vận chuyển · 13 đang giao · 7 không phát được · 11 sự cố → Đang giao; 4 → Đã giao; 9 / 10 / 16 → Hoàn. 2 chờ lấy / 6 huỷ: giữ bước, hiện chữ.
+  Không đè bước người đã chốt tay Đã giao / Hoàn. Nhật ký ghi "Nhất Tín (tự động)".
+- **Máy chủ Nhất Tín CHỈ nhận kết nối từ vùng Singapore** (thử 14/12: ap-southeast-1 được; ap-northeast-1, us-east-1, vùng mặc định gần VN → hết giờ).
+  → trang + lịch gọi `vh-api` kèm header `x-region: ap-southeast-1`. Đổi / thêm Edge gọi Nhất Tín phải giữ header này.
+- **API tra khớp cả mã tham chiếu → trả vận đơn của shop khác** (gõ `123456789` ra 10 vận đơn lạ kèm tên / SĐT người nhận).
+  Edge chỉ nhận dòng bill_code KHỚP ĐÚNG; chỉ lưu trạng thái + hành trình (giờ, việc, quận / tỉnh), không lưu tên / SĐT / địa chỉ / tiền.
+  Chữ hành trình của hãng có thể chứa tên gọi người nhận ("Trả vận đơn cho …") và tên nhân viên hãng — chỉ hiện trong app (cần mã).
+- Tra được cả vận đơn không tạo qua API (đơn tạo trên web / gửi ở bưu cục) — đã thử bằng vận đơn có thật.
+- Chưa làm webhook Nhất Tín (kéo mỗi giờ là đủ; webhook cần anh dán URL + mã trên khachhang.ntlogistics.vn).
+
 ## 4. ĐANG CHỜ ANH
-1. Nhất Tín: ĐÃ CÓ tài khoản API (anh đưa 09/12, lưu `vh-keys.local.txt` NT_USER / NT_PASS; trang Nhất Tín báo "đang chờ duyệt").
-   Cần anh: 1–2 mã vận đơn Nhất Tín thật (gửi gần đây) để thử tra. Viettel Post: mục Cấu hình webhook trên partner đang trống hay có URL?
-   Shop còn gửi hãng nào khác không?
+1. Nhất Tín đã nối (14/12). Cần anh: đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
+   Viettel Post: mục Cấu hình webhook trên partner đang trống hay có URL? Shop còn gửi hãng nào khác không?
 2. Giữ hay bỏ nút "Tài khoản" (vai Quản lý) trên trang — em đã giải thích tác dụng 09/12, chờ anh chốt.
 
 ## 5. ĐANG NỢ
 - Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app — phiên MKT làm): bảng `vh_don/buoc/tep/ma/sai`, bucket `vh-don`,
   Edge `vh-api`, lịch pg_cron `vh-xoa-video-90n` (2h40 sáng VN), secret Vault `vh_cron_key`. Đọc `kiot_orders` qua hàm security definer (bảng này từ nay chỉ `authenticated` đọc — đã kiểm 09/12, không lộ cho anon).
-- Nối API hãng (mục 3b) khi anh có tài khoản.
+- Viettel Post: nối webhook khi anh xác nhận mục Cấu hình webhook (mục 3b). Đăng ký thêm vào quy ước Supabase: lịch `vh-keo-nhattin`, secret `VH_NT_USER/PASS`.
 - Dung lượng: theo dõi bucket `vh-don` (gói Pro 100 GB chung). Ước 1 đơn ~1 MB ảnh + 10–40 MB video; video tự xoá sau 90 ngày.
 - Thử trên điện thoại thật (chụp / quay, tải video lớn qua 4G).
 
@@ -81,6 +98,13 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **14/12/2026** — Anh: "làm luồng demo, giao diện hoàn chỉnh" rồi nhắn tiếp "Nhất Tín xác nhận API rồi, kết nối luôn, chạy luồng real" → bỏ demo, làm luồng thật.
+  Chạy `supabase-schema-vh-vc.sql` (bước dang_giao, cột vc_*, hàm vh__vc_*, lịch vh-keo-nhattin), cài secret, triển khai `vh-api`, giao diện mới.
+  Thử thật bằng 2 dòng thử (ZZTEST1 gắn 1 vận đơn Nhất Tín có thật của bên khác, ZZTEST2 mã không tồn tại): lịch kéo → ZZTEST1 tự "Đã giao", 9 mốc hành trình,
+  giờ VN đúng; ZZTEST2 báo "Nhất Tín chưa thấy mã", giữ bước. Mã sai 403, khoá lịch sai 403, bấm lại trong 1 phút bị bỏ qua.
+  Lỗi gặp + đã sửa: kéo tay từ trang hết giờ 8/8 lần (vùng Edge mặc định bị Nhất Tín chặn) → ép vùng Singapore; thêm giới hạn chờ 15 giây.
+  Giao diện kiểm bằng ảnh chụp Edge ẩn với dữ liệu giả đúng khuôn (màn 360px); vh_ds / vh_don_ct mới gọi thật bằng mã chung (chỉ đọc) chạy đúng.
+  Dữ liệu thử đã xoá (vh_don / vh_buoc / vh_tep = 0); ảnh chụp + hồ sơ trình duyệt tạm đã xoá.
 - **09/12/2026** — Lập thư mục repo `van-hanh-don` (CLAUDE.md, VIEC.md, .gitignore, git init). Kiểm Kiot: 0 mã vận đơn trên 839 hoá đơn T11–T12.
   Dò trang tra cứu Nhất Tín / Viettel Post: có captcha / chống bot → không cào, đi đường API đối tác.
 - **09/12/2026** — Anh "triển khai đi". Viết bản 1 (đăng nhập bằng tài khoản). Bước chép khoá từ repo MKT bị hệ thống chặn → dừng hỏi anh.
