@@ -80,6 +80,15 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   nhận gói có `bill_no` + `status_id`, header Authorization = secret `VH_NT_WEBHOOK` (= `NT_WEBHOOK_TOKEN` trong vh-keys.local.txt). Mã tham chiếu trùng mã DH Kiot → gắn mã DH (chỉ để xem).
 - Kiot: 25 ngày tới 14/12 chỉ 1 đơn đặt hàng có điền địa chỉ giao → ô "Chỉ đơn có địa chỉ giao" gần như rỗng.
 
+## 3d. Mã vận đơn từ ghi chú hoá đơn Kiot (14/12/2026 — `supabase-schema-vh-kiot-ghichu.sql`)
+- Kho ghi mã vận đơn vào **ghi chú HOÁ ĐƠN** Kiot (ghi chú đơn đặt hàng KHÔNG đồng bộ về; ghi chú hoá đơn sửa sau vẫn đồng bộ lại — kiểm 468/468).
+- pg_cron `vh-quet-ghi-chu-hd` `*/10 * * * *` (mỗi 10 phút, giờ VN cũng vậy) → `vh__quet_ghi_chu_hd`: hoá đơn có order_code (DH) + ghi chú có
+  `CP` + 8–13 số (+1 chữ) = Nhất Tín, `SPXVN` + số = SPX → vh_vd (nguồn 'kiot', ma_hd) + đơn DH Chờ đóng / Đã đóng → Đã gửi VC; đơn chưa có mã thì điền mã;
+  đơn đã có mã khác → chỉ thêm vận đơn (tách kiện). Nhật ký: "Mã vận đơn ghi ở hoá đơn HD… · Người đóng hàng: …". Có mã Nhất Tín mới → hỏi Nhất Tín ngay.
+  Cặp (HĐ, mã) đã xử lý lưu ở `vh_hd_quet` — không làm lại. Hoá đơn bán thẳng (không DH) bỏ qua. Chỉ đọc mã + tên người đóng, không lưu địa chỉ / SĐT trong ghi chú.
+- Quét cả năm 2026 lúc bật: chỉ 1 hoá đơn từng ghi mã (SPX, bán thẳng, không DH) → không đổi đơn nào.
+- Từ 1/11: 755 hoá đơn bán thẳng vs 135 hoá đơn từ DH — app chỉ theo DH (anh chốt).
+
 ## 4. ĐANG CHỜ ANH
 1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
    phương thức POST, header Authorization = dòng `NT_WEBHOOK_TOKEN` trong `vh-keys.local.txt` (máy anh). Cài xong báo em soát vận đơn đầu tiên đẩy về.
@@ -95,6 +104,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Thử trên điện thoại thật (chụp / quay, tải video lớn qua 4G).
 
 ## 6. ĐÃ CHỐT
+- **14/12/2026 anh: "theo đơn đặt hàng thôi, tất nhiên rồi; thông tin gì Kiot cũng có thể sử dụng"** → app chỉ theo đơn đặt hàng (DH), không theo hoá đơn bán thẳng;
+  được dùng mọi dữ liệu Kiot (chỉ đọc) — vd mã vận đơn + người đóng hàng trong ghi chú hoá đơn. Anh chốt webhook Nhất Tín (cách 1), đã cài.
 - **09/12/2026:** repo `hh-vibecode/van-hanh-don` public + GitHub Pages; mọi đơn đặt hàng Kiot từ 09/12, mọi chi nhánh
   (ô "Chỉ đơn có địa chỉ giao" để lọc đơn lấy tại quầy); hãng: Viettel Post, Nhất Tín, GHTK, GHN, J&T, VNPost, SPX, Nhà xe, Shop tự giao, Khác.
 - **09/12/2026 anh: "app này web mở public, cho mã đơn giản thôi để mn đều vào xem được"; anh dùng tài khoản** → bỏ cách
@@ -107,9 +118,12 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **14/12/2026** — Anh: "điền mã vận đơn vào note được không" → làm quét ghi chú hoá đơn Kiot (mục 3d). Thử thật: tạo hoá đơn giả CHỈ trong phiên thử (bảng tạm, không ghi bảng Kiot)
+  gắn DH003273 (đơn thật) → đơn sang Đã gửi VC Nhất Tín + nhật ký đúng + vận đơn nguồn kiot; chạy lần 2 không làm lại. DH003273 bị đổi bước khoảng 1 phút rồi em xoá
+  (vh_don / vh_buoc / vh_vd / vh_hd_quet = 0). Trang Nhất Tín chỉ hiện vận đơn Nhất Tín (SPX không lọt vào).
 - **14/12/2026** — Anh: "kéo các đơn đã có từ trước tới giờ năm 2026". Không API liệt kê → nhập từ Excel xuất trên web Nhất Tín: ô dán nhận 3.000 mã,
   hỏi Nhất Tín theo lô 40 (Edge vd_keo_lo, 3 song song) có thanh tiến độ; mã tham chiếu trùng mã DH Kiot → tự gắn đơn (chỉ xem). Vận đơn đứng im > 30 ngày thôi hỏi.
-  Thử 25 mã (1 thật + 24 giả): 1 giây, đúng nhóm; đã xoá. Lỗi gặp + đã sửa: $ trong SQL bị JS thay thành $ khi ghép → SQL lỗi cú pháp, chạy lại được.
+  Thử 25 mã (1 thật + 24 giả): 1 giây, đúng nhóm; đã xoá. Lỗi gặp + đã sửa: dấu đô-la đôi trong SQL bị JS thay thành 1 dấu khi ghép → SQL lỗi cú pháp, chạy lại được.
   Kiot có SĐT khách cho 1.236 / 1.508 đơn 2026 (kiot_customers.phone qua customer_code) → đề xuất ghép vận đơn ↔ đơn Kiot theo SĐT + ngày + tiền COD (chờ anh).
 - **14/12/2026** — Anh đã cài webhook trên portal Nhất Tín (em chép mã bí mật vào clipboard cho anh, không in ra). Lúc cài Nhất Tín chưa gọi sang lần nào
   (nhật ký Edge chỉ có lượt em thử + 1 lượt mở bằng trình duyệt 09:39 bị 403). Thêm: gọi thử đúng mã không kèm vận đơn → 200; cột vh_vd.wh_luc / wh_so (lần nhận webhook).

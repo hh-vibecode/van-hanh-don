@@ -167,7 +167,7 @@ begin
     from vh_vd vd
     left join lateral (select k.customer_name, k.giao_khu_vuc from kiot_orders k where k.code = vd.ma_dh and k.kiot_da_xoa is null
                        order by k.modified_date desc nulls last limit 1) o on true
-    where case when q is null then vd.tao_luc > now() - interval '90 days'
+    where vd.hang_vc = 'nhattin' and case when q is null then vd.tao_luc > now() - interval '90 days'
                else vd.ma_van_don ilike '%' || q || '%' or vd.ma_dh ilike '%' || q || '%' or vd.ref_code ilike '%' || q || '%' end),
   y as (select * from x where coalesce(p_nhom, '') = ''
                            or (p_nhom = 'dang_xl' and x.nhom in ('cho_lay', 'dang_di', 'dang_giao', 'su_co', 'chua_thay'))
