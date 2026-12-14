@@ -175,6 +175,8 @@ body.sb-thu .sb .chu{display:none}
 .bl-o{display:flex;flex-direction:column;gap:2px}
 .bl-o>span{font-size:12px;color:var(--nhat);font-weight:600}
 .bl-o :is(select,input){width:auto;min-height:38px;padding:6px 10px}
+.bl-o select.dang-loc{border-color:var(--tht);background:#eef6f0;color:var(--tht);font-weight:700}
+.cs-ten{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bl-chk{display:flex;align-items:center;gap:6px;min-height:38px;font-weight:600;cursor:pointer}
 .bl-chk input{width:18px;height:18px;accent-color:var(--tht)}
 .bl-dem{margin-left:auto;align-self:center;color:var(--nhat);white-space:nowrap}
@@ -215,6 +217,7 @@ body.sb-thu .sb .chu{display:none}
   .bo-loc{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:10px 12px}
   .bl-nhan{display:none}
   .bl-o :is(select,input){width:100%}
+  .bl-cs{grid-column:1/-1}
   .bl-dem{grid-column:1/-1;margin:0;text-align:right;font-size:13px}
 }
 @container trai (max-width:600px){
@@ -630,7 +633,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') dongHop(); }
 
 // ── Đơn hàng (theo dõi — ai có quyền xem cũng dùng được) ──────────────────────
 const homNay = ngayVN();
-const loc = { ky: '7', tu: congNgay(homNay, -6), den: homNay, buoc: '', tim: '', chiGiao: false, bo: 0 };
+// cs = cơ sở (chi nhánh Kiot), nhớ trên máy — mỗi kho thường chỉ xem cơ sở của mình (anh 14/12).
+const loc = { ky: '7', tu: congNgay(homNay, -6), den: homNay, buoc: '', tim: '', chiGiao: false, bo: 0, cs: localStorage.getItem('vh_cs') || '' };
 const LAY = 50;
 const KY = { '0': 'Hôm nay', '7': '7 ngày', '30': '30 ngày', 'thang': 'Tháng này', 'tuy': 'Tuỳ chọn' };
 const datKy = k => { loc.ky = k; if (k === 'tuy') return; loc.den = homNay;
@@ -647,7 +651,7 @@ async function keoNen(ds) {
 // 1 dòng bảng đơn: STT · mã + bước · khách (tỉnh, giờ) · Sale · vận chuyển (hãng · mã · trạng thái hãng) · ảnh / video · [tiền] · nút.
 // Cột danh sách hẹp thì bỏ bớt cột, hẹp nữa thì thành thẻ (CSS @container trai).
 const dauBangDon = nv => `<div class="dong dau-bang"><div class="c-stt">STT</div><div class="c-ma">Mã đơn</div><div class="c-kh">Khách hàng</div>
-  <div class="c-sale">Sale</div><div class="c-vc">Vận chuyển</div><div class="c-tep">Ảnh / video</div>${nv ? '<div class="c-tien">Tổng tiền</div>' : ''}<div class="c-nut"></div></div>`;
+  <div class="c-sale">Sale · cơ sở</div><div class="c-vc">Vận chuyển</div><div class="c-tep">Ảnh / video</div>${nv ? '<div class="c-tien">Tổng tiền</div>' : ''}<div class="c-nut"></div></div>`;
 function dongDon(d, stt) {
   const tre = treNgay(d), lo = VC_LO.includes(d.vc_tt_id), tinh = d.khu_vuc ? String(d.khu_vuc).split(' - ')[0] : '';
   const tep = [d.so_anh ? d.so_anh + ' ảnh' : '', d.so_video ? d.so_video + ' video' : ''].filter(Boolean).join(' · ');
@@ -655,8 +659,8 @@ function dongDon(d, stt) {
   return `<div class="dong" data-ma="${esc(d.ma_dh)}">
     <div class="c-stt so">${stt}</div>
     <div class="c-ma"><span class="ma">${esc(d.ma_dh)}</span><span class="c-tt">${badge(d.buoc)}${tre >= 1 ? `<span class="tre">quá ${tre} ngày</span>` : ''}</span></div>
-    <div class="c-kh"><div class="dam">${esc(d.khach || '—')}</div><div class="phu">${[tinh, gio(d.ngay)].filter(Boolean).map(esc).join(' · ')}<span class="sale-hep"> · Sale ${esc(d.sale || '—')}</span></div></div>
-    <div class="c-sale">${esc(d.sale || '—')}</div>
+    <div class="c-kh"><div class="dam">${esc(d.khach || '—')}</div><div class="phu">${[tinh, gio(d.ngay)].filter(Boolean).map(esc).join(' · ')}<span class="sale-hep"> · Sale ${esc(d.sale || '—')}${d.chi_nhanh && !loc.cs ? ' · ' + esc(d.chi_nhanh) : ''}</span></div></div>
+    <div class="c-sale"><div class="dam">${esc(d.sale || '—')}</div>${d.chi_nhanh ? `<div class="phu cs-ten">${esc(d.chi_nhanh)}</div>` : ''}</div>
     <div class="c-vc">${d.hang_vc || d.ma_van_don ? `<div class="dam">${esc(d.ma_van_don || tenHang(d.hang_vc))}</div>
       <div class="phu">${[d.ma_van_don ? esc(tenHang(d.hang_vc)) : '', d.vc_tt ? `<span class="${lo ? 'canh' : ''}">${esc(d.vc_tt)}</span>` : ''].filter(Boolean).join(' · ')}</div>` : ''}</div>
     <div class="c-tep phu so">${tep}</div>
@@ -687,6 +691,7 @@ async function veDanhSach() {
     <div class="tab-tt" id="tabs"></div>
     <div class="bo-loc">
       <span class="bl-nhan">Bộ lọc</span>
+      <label class="bl-o bl-cs"><span>Cơ sở</span><select id="oCs"><option value="">Tất cả cơ sở</option>${loc.cs ? `<option value="${esc(loc.cs)}" selected>${esc(loc.cs)}</option>` : ''}</select></label>
       <label class="bl-o"><span>Thời gian</span><select id="oKy">${Object.entries(KY).map(([k, t]) => `<option value="${k}" ${loc.ky === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <label class="bl-o"><span>Từ ngày</span><input type="date" id="oTu" value="${loc.tu}"></label>
       <label class="bl-o"><span>Đến ngày</span><input type="date" id="oDen" value="${loc.den}"></label>
@@ -707,12 +712,13 @@ async function veDanhSach() {
   $('oTu').onchange = e => { loc.tu = e.target.value || loc.tu; loc.ky = 'tuy'; $('oKy').value = 'tuy'; loc.bo = 0; taiDanhSach(); };
   $('oDen').onchange = e => { loc.den = e.target.value || loc.den; loc.ky = 'tuy'; $('oKy').value = 'tuy'; loc.bo = 0; taiDanhSach(); };
   $('oGiao').onchange = e => { loc.chiGiao = e.target.checked; loc.bo = 0; taiDanhSach(); };
+  $('oCs').onchange = e => { loc.cs = e.target.value; localStorage.setItem('vh_cs', loc.cs); loc.bo = 0; taiDanhSach(); };
   await taiDanhSach();
 }
 async function taiDanhSach() {
   let r;
   try {
-    r = await rpc('vh_ds', { p_ma: maTC, p_tu: loc.tu, p_den: loc.den, p_buoc: loc.buoc, p_tim: loc.tim, p_chi_giao: loc.chiGiao, p_bo: loc.bo, p_lay: LAY });
+    r = await rpc('vh_ds', { p_ma: maTC, p_tu: loc.tu, p_den: loc.den, p_buoc: loc.buoc, p_tim: loc.tim, p_chi_giao: loc.chiGiao, p_bo: loc.bo, p_lay: LAY, p_cs: loc.cs });
   } catch (e) { if ($('ds')) $('ds').innerHTML = `<div class="trong">Lỗi tải: ${esc(e.message)}</div>`; return; }
   if (r && r.can_ma) { veNhapMa(r.loi); return; }
   if (!$('ds')) return;
@@ -725,6 +731,13 @@ async function taiDanhSach() {
   $('tabs').querySelectorAll('.chip').forEach(x => x.onclick = () => { loc.buoc = x.dataset.b; loc.bo = 0; taiDanhSach(); });
   // Khai mã vận đơn hàng loạt cuối ngày: nút chính trên thanh đầu (như nút "Lên đơn" của trang hãng VC).
   $('nutChinh').innerHTML = ghiDuoc() ? '<button class="nut vang" onclick="moKhaiHangLoat()" title="Dán danh sách mã DH + mã vận đơn">✏ Dán mã vận đơn</button>' : '';
+  // Ô Cơ sở: số đơn từng cơ sở trong khoảng ngày đang xem; cơ sở đang chọn mà kỳ này không có đơn vẫn giữ (số 0).
+  const cs = (r.cs || []).slice();
+  if (loc.cs && !cs.some(c => c.ten === loc.cs)) cs.push({ ten: loc.cs, so: 0 });
+  const tongCs = cs.reduce((a, c) => a + c.so, 0);
+  $('oCs').innerHTML = `<option value="">Tất cả cơ sở (${tongCs})</option>` +
+    cs.map(c => `<option value="${esc(c.ten)}" ${c.ten === loc.cs ? 'selected' : ''}>${esc(c.ten)} (${c.so})</option>`).join('');
+  $('oCs').classList.toggle('dang-loc', !!loc.cs);
   dsHienTai = r.dong || [];
   const nv = vaiHT === 'nv';
   $('ds').classList.toggle('co-tien', nv);
