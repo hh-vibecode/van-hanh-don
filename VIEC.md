@@ -81,7 +81,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Kiot: 25 ngày tới 14/12 chỉ 1 đơn đặt hàng có điền địa chỉ giao → ô "Chỉ đơn có địa chỉ giao" gần như rỗng.
 
 ## 4. ĐANG CHỜ ANH
-1. **Cài webhook Nhất Tín** trên khachhang.ntlogistics.vn (mục cấu hình webhook / callback): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
+1. **Cài webhook Nhất Tín** (anh chốt cách 1 ngày 14/12; anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
    phương thức POST, header Authorization = dòng `NT_WEBHOOK_TOKEN` trong `vh-keys.local.txt` (máy anh). Cài xong báo em soát vận đơn đầu tiên đẩy về.
    Nhất Tín đã nối API (14/12). Đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
    Viettel Post: mục Cấu hình webhook trên partner đang trống hay có URL? Shop còn gửi hãng nào khác không?
