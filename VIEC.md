@@ -97,14 +97,19 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 
 ## 3e. Ghép vận đơn Nhất Tín ↔ đơn DH (14/12/2026 — `supabase-schema-vh-ghep.sql`, Edge `vh-api` hàm ghep)
 - Vì sao cần: Nhất Tín che SĐT người nhận, nội dung hàng chỉ "Hàng Hóa", shop không điền mã tham chiếu → không có mã chung giữa vận đơn và đơn Kiot.
-- Chấm điểm mỗi đơn DH có hoá đơn trong [ngày lấy − 7, ngày lấy + 1]: COD = tổng đơn / tổng HĐ / tổng − cọc / còn phải thu HĐ **+50** (+45 cách cuối) ·
-  ngày HĐ so ngày lấy 0 / 1 / 2–3 ngày **+25 / +20 / +10** · cùng tỉnh **+15**, khác tỉnh **−10** · tên người nhận giống tên khách **+20 / +10** ·
+- Chấm điểm mỗi đơn DH có hoá đơn trong [ngày lấy − 30, ngày lấy + 7] (nới 14/12 chiều): COD = tổng đơn / tổng HĐ / tổng − cọc / còn phải thu HĐ **+50**
+  (+45 cách cuối; COD lệch ≤ 0,5% do làm tròn, 20k–100k: **+35**) · ngày HĐ so ngày lấy 0 / 1 / 2–3 / 4–7 ngày **+25 / +20 / +10 / +5** · cùng tỉnh **+15**, khác tỉnh **−10** · tên người nhận giống tên khách **+20 / +10** ·
   đơn đã có mã vận đơn khác **−40** · đơn đã giao / huỷ **−30**. **Tự gắn khi COD > 0, ≥ 75 điểm và hơn đơn thứ 2 ≥ 25**; còn lại lưu 5 gợi ý.
 - Chạy tự động lần đầu Nhất Tín trả thông tin của vận đơn chưa gắn (dán mã, Excel, webhook → lịch kéo). Kho xem / chọn ở Việc kho → "Ghép vận đơn"
   hoặc trang vận đơn → thẻ "Ghép đơn Kiot" (Gắn / Dò lại / gõ mã DH tay). Gắn: đơn Chờ đóng / Đã đóng → Đã gửi VC rồi theo trạng thái hãng.
 - Tên người nhận chỉ dùng trong bộ nhớ Edge để chấm điểm, KHÔNG lưu. Gợi ý không trả tiền đơn cho vai Thủ kho.
 - Thử thật 14/12 trên 8 vận đơn anh gửi ảnh: **7/8 tự gắn đúng** (trùng kết quả dò tay trước đó: DH003153, 3160, 3168, 3173, 3188, 3212, 3219 — 85–110 điểm);
   CP17786879999 (COD 6.568.000, Bình Dương) không có đơn Kiot khớp → để kho xem.
+- **14/12 chiều — nhập file anh để Desktop `COD_Report_01012026_31122026.xlsx`** (báo cáo thu hộ Nhất Tín cả năm: 72 vận đơn có COD, 06/01–10/12,
+  COD 794.219.060đ; chỉ có vận đơn CÓ thu hộ). Nhất Tín trả đủ 72. Ghép: **22 tự gắn** · **16 có gợi ý** (chờ kho / anh bấm Gắn ở Việc kho → Ghép vận đơn)
+  · **34 không khớp đơn DH**, trong đó 5 khớp tiền hoá đơn BÁN THẲNG (app không theo — anh chốt chỉ DH) và **29 (COD 401.696.060đ) không có hoá đơn Kiot nào
+  cùng số tiền** trong 30 ngày trước → 7 ngày sau ngày gửi. Vì sao ghép khó: đơn Kiot gần như không ghi tỉnh giao (giao_khu_vuc trống), tên khách Kiot
+  là tên đại lý / mã, hay có 2 đơn cùng số tiền; hoá đơn lập trước ngày gửi tới 2–4 tuần; COD làm tròn.
 
 ## 4. ĐANG CHỜ ANH
 1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
@@ -112,7 +117,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    Nhất Tín đã nối API (14/12). Đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
    Viettel Post: mục Cấu hình webhook trên partner đang trống hay có URL? Shop còn gửi hãng nào khác không?
 2. Đăng nhập `admin` rồi tạo tài khoản cho từng người (menu ☰ → Tài khoản & mã chung). Mọi người có tài khoản rồi thì tắt mã chung (anh quyết lúc nào).
-3. CP17786879999 (COD 6.568.000, Bình Dương, lấy 11/12) không khớp đơn DH nào — có thể là đơn bán thẳng / đơn ngoài Kiot; anh xem giúp.
+3. 29 vận đơn Nhất Tín 2026 (COD 401.696.060đ) không có hoá đơn Kiot nào cùng số tiền — hàng gửi đi có lên hoá đơn Kiot không, hay COD gồm nhiều đơn /
+   cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: Việc kho → Ghép vận đơn, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
 - Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app — phiên MKT làm): bảng `vh_don/buoc/tep/ma/sai`, bucket `vh-don`,
@@ -139,6 +145,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **14/12/2026 chiều** — Nhập 72 vận đơn Nhất Tín 2026 từ file COD của anh; nới khung ghép (−30/+7 ngày, COD lệch ≤ 0,5%). Kết quả mục 3e. Plugin "Odometer" hiện trên
+  Claude Code là plugin đồng bộ từ tài khoản Claude (email marketing) lúc 10:18 — không phải app này, em không cài; gỡ hẳn phải gỡ trên tài khoản claude.ai.
 - **14/12/2026** — Tài khoản riêng của app + admin; bỏ tài khoản MKT. Giao diện làm lại 3 trang (Đơn hàng / Việc kho / Vận đơn). Ghép vận đơn ↔ đơn DH tự động
   (mục 3e): 7/8 vận đơn thật tự gắn đúng → 7 đơn DH thật đã sang Đang giao / Đã giao (ghi "Ghép tự động (Nhất Tín)"). Kiểm: đăng nhập đúng / sai, vh_ds bằng thẻ
   phiên, Edge vd_ghep, chụp 4 trang khổ 380px (đã xoá ảnh + hồ sơ tạm, xoá phiên thử). CHƯA thử trên điện thoại thật; chưa thử tài khoản vai Thủ kho / Quản lý qua trang.

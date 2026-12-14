@@ -58,7 +58,8 @@ const ntGio = (s: string) => { const m = String(s || '').match(/^(\d{2})\/(\d{2}
 const ntNgay = (s: string) => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})/);
   return m ? `${m[1]}T${m[2]}+07:00` : null; };
 // ── Ghép vận đơn ↔ đơn đặt hàng Kiot (supabase-schema-vh-ghep.sql). Nhất Tín che SĐT, shop không điền mã tham chiếu → chấm điểm:
-// COD = tổng đơn / tổng HĐ / tổng − cọc +50 · ngày HĐ so ngày lấy 0 / 1 / 2–3 ngày +25 / +20 / +10 · cùng tỉnh +15, khác −10
+// COD = tổng đơn / tổng HĐ / tổng − cọc +50 (lệch ≤ 0,5% do làm tròn: +35) · ngày HĐ so ngày lấy 0 / 1 / 2–3 / 4–7 ngày +25 / +20 / +10 / +5
+// (dò HĐ trong [lấy − 30, lấy + 7] ngày) · cùng tỉnh +15, khác −10
 // · tên người nhận giống tên khách +10..+20 · đơn đã có mã vận đơn khác −40 · đơn đã giao / huỷ trên app −30.
 // Tự gắn: COD > 0, điểm ≥ 75, hơn ứng viên thứ 2 ≥ 25. Tên người nhận chỉ dùng tại đây, không lưu.
 const boDau = (s: unknown) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
@@ -77,14 +78,17 @@ async function ghep(mvd: string, b: any) {
   const ds = uv.map(u => {
     let d = 0; const ly: string[] = [];
     if (cod > 0) {
-      if (cod === Math.round(u.tong_dh)) { d += 50; ly.push('COD = tổng đơn'); }
+      const lt = Math.round(Number(u.lech) || 0);
+      if (lt > 0) { d += 35; ly.push('COD ≈ tổng (lệch ' + lt.toLocaleString('vi-VN') + 'đ)'); }
+      else if (cod === Math.round(u.tong_dh)) { d += 50; ly.push('COD = tổng đơn'); }
       else if (cod === Math.round(u.tong_hd)) { d += 50; ly.push('COD = tổng hoá đơn'); }
       else if (cod === Math.round(u.tong_dh - u.coc)) { d += 50; ly.push('COD = tổng − cọc'); }
       else { d += 45; ly.push('COD = còn phải thu HĐ'); }
     }
     const lech = Math.abs(Math.round((Date.parse(u.ngay_hd + 'T00:00:00Z') - ngayLay) / 864e5));
     if (lech === 0) { d += 25; ly.push('HĐ cùng ngày lấy hàng'); } else if (lech === 1) { d += 20; ly.push('HĐ lệch 1 ngày'); }
-    else if (lech <= 3) { d += 10; ly.push('HĐ lệch ' + lech + ' ngày'); }
+    else if (lech <= 3) { d += 10; ly.push('HĐ lệch ' + lech + ' ngày'); } else if (lech <= 7) { d += 5; ly.push('HĐ cách ' + lech + ' ngày'); }
+    else ly.push('HĐ cách ' + lech + ' ngày');
     const tK = tinh(u.kv);
     if (tN && tK) { if (tN === tK || tN.includes(tK) || tK.includes(tN)) { d += 15; ly.push('cùng tỉnh'); } else { d -= 10; ly.push('khác tỉnh'); } }
     const g = giongTen(b.receiver_name, u.khach);

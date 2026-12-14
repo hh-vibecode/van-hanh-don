@@ -10,8 +10,10 @@
 alter table public.vh_vd add column if not exists goi_y jsonb;          -- [{dh, hd, diem, ly_do[]}] sắp theo điểm
 alter table public.vh_vd add column if not exists goi_y_luc timestamptz; -- lần ghép gần nhất
 
--- Ứng viên: hoá đơn Kiot (không huỷ) của đơn đặt hàng (không huỷ) trong [ngày lấy − 7, ngày lấy + 1] (giờ VN).
--- COD > 0: chỉ lấy đơn có tiền khớp 1 trong 4 cách. COD = 0: lấy hết trong [ngày lấy − 1, ngày lấy + 1] (tối đa 300) — chỉ để gợi ý.
+-- Ứng viên: hoá đơn Kiot (không huỷ) của đơn đặt hàng (không huỷ) trong [ngày lấy − 30, ngày lấy + 7] (giờ VN).
+-- (14/12 nhập 72 vận đơn cả năm: hoá đơn có khi lập trước ngày gửi 2 tuần / sau ngày gửi vài ngày; COD hay làm tròn: 10.600.000 vs 10.611.000)
+-- COD > 0: tiền khớp 1 trong 4 cách (tổng HĐ, tổng đơn, tổng đơn − cọc, HĐ còn phải thu), cho lệch ≤ 0,5% (20k–100k). 'lech' = lệch nhỏ nhất.
+-- COD = 0: lấy hết trong [ngày lấy − 1, ngày lấy + 1] (tối đa 300) — chỉ để gợi ý.
 create or replace function public.vh__vd_ung_vien_sv(p_cod numeric, p_lay date) returns jsonb
 language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_agg(x), '[]') from (
@@ -19,15 +21,19 @@ language sql stable security definer set search_path = public as $$
            (i.purchase_date at time zone 'Asia/Ho_Chi_Minh')::date ngay_hd, (o.purchase_date at time zone 'Asia/Ho_Chi_Minh')::date ngay_dh,
            round(i.total) tong_hd, round(o.total) tong_dh, round(coalesce(o.total_payment, 0)) coc,
            coalesce(nullif(o.giao_khu_vuc, ''), c.location_name, '') kv, o.customer_name khach,
-           d.ma_van_don mvd_cu, coalesce(d.buoc, 'cho_dong') buoc
+           d.ma_van_don mvd_cu, coalesce(d.buoc, 'cho_dong') buoc,
+           least(abs(round(i.total) - round(p_cod)), abs(round(o.total) - round(p_cod)), abs(round(o.total - coalesce(o.total_payment, 0)) - round(p_cod)),
+                 abs(round(i.total - coalesce(i.total_payment, 0)) - round(p_cod))) lech
     from kiot_invoices i
     join kiot_orders o on o.code = upper(trim(i.order_code)) and o.kiot_da_xoa is null and o.status <> 4
     left join kiot_customers c on c.code = o.customer_code
     left join vh_don d on d.ma_dh = o.code
     where i.status <> 2 and coalesce(i.kiot_da_xoa::text, '') = ''
-      and (i.purchase_date at time zone 'Asia/Ho_Chi_Minh')::date between p_lay - case when p_cod > 0 then 7 else 1 end and p_lay + 1
-      and (coalesce(p_cod, 0) <= 0 or round(i.total) = round(p_cod) or round(o.total) = round(p_cod)
-           or round(o.total - coalesce(o.total_payment, 0)) = round(p_cod) or round(i.total - coalesce(i.total_payment, 0)) = round(p_cod))
+      and (i.purchase_date at time zone 'Asia/Ho_Chi_Minh')::date between p_lay - case when p_cod > 0 then 30 else 1 end and p_lay + case when p_cod > 0 then 7 else 1 end
+      and (coalesce(p_cod, 0) <= 0 or least(abs(round(i.total) - round(p_cod)), abs(round(o.total) - round(p_cod)),
+                                            abs(round(o.total - coalesce(o.total_payment, 0)) - round(p_cod)),
+                                            abs(round(i.total - coalesce(i.total_payment, 0)) - round(p_cod)))
+                                      <= least(greatest(round(p_cod * 0.005), 20000), 100000))
     order by o.code, abs((i.purchase_date at time zone 'Asia/Ho_Chi_Minh')::date - p_lay)
     limit 300) x
 $$;
