@@ -4,7 +4,8 @@
 //   tai  : cấp link TẢI LÊN 1 lần cho 1 tệp mới (đường dẫn do máy chủ đặt) — mã KHO / tài khoản
 //   gan  : gắn tệp vừa tải vào đơn (vh__them_tep_sv)       — mã KHO / tài khoản
 //   xoa  : gỡ tệp (trong 30 phút, quản trị thì lúc nào cũng được) — mã KHO / tài khoản
-//   vc_keo : kéo trạng thái Nhất Tín cho 1 đơn (nút trên trang) — mã KHO / tài khoản · vc_cron : lịch mỗi giờ (khoá Vault) — 14/12/2026
+//   vc_keo : kéo trạng thái Nhất Tín cho 1 đơn / 1 vận đơn · vd_them : dán mã vận đơn Nhất Tín — mã KHO / tài khoản
+//   vc_cron : lịch mỗi giờ (khoá Vault) · webhook Nhất Tín (bill_no + status_id, header Authorization = VH_NT_WEBHOOK) — 14/12/2026
 // Sai mã đếm theo IP (vh__vai_ip): 10 lần / 15 phút → khoá. verify_jwt = false (khách không có JWT).
 const SB = Deno.env.get('SUPABASE_URL')!, SK = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const B = 'vh-don';
@@ -61,7 +62,7 @@ const ntGio = (s: string) => { const m = String(s || '').match(/^(\d{2})\/(\d{2}
 // "yyyy-mm-dd HH:mm:ss.S" (giờ VN) → ISO
 const ntNgay = (s: string) => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})/);
   return m ? `${m[1]}T${m[2]}+07:00` : null; };
-async function ntKeo(maDh: string, mvd: string): Promise<{ ma_dh: string; buoc: string | null; tt?: string; loi?: string }> {
+async function ntKeo(mvd: string): Promise<{ ma_van_don: string; buoc?: string | null; tt?: string; loi?: string }> {
   const tra = async (lai: boolean): Promise<any> => {
     const the = await ntDangNhap();
     const r = await fetch(NT + '/v3/bill/tracking?bill_code=' + encodeURIComponent(mvd), { headers: { Authorization: 'Bearer ' + the }, signal: AbortSignal.timeout(15000) });
@@ -82,9 +83,12 @@ async function ntKeo(maDh: string, mvd: string): Promise<{ ma_dh: string; buoc: 
       luc: ntGio(h.loc_time), tt: String(h.operation || '').trim().slice(0, 200), ma: String(h.log_status || ''),
       noi: [h.district, h.city].map((x: unknown) => String(x || '').trim()).filter(Boolean).join(', ') }))
     .filter((h: any) => h.luc).sort((x: any, y: any) => x.luc < y.luc ? -1 : x.luc > y.luc ? 1 : 0) : [];
-  const buoc = await rpc('vh__vc_ghi_sv', { p_ma_dh: maDh, p_ma_van_don: mvd, p_tt_id: b ? Number(b.bill_status_id) || null : null,
-    p_tt: b ? String(b.bill_status_desc || '').trim() : null, p_du_kien: b ? ntNgay(b.date_expected) : null, p_ls: ls, p_loi: loi });
-  return { ma_dh: maDh, buoc, tt: b ? b.bill_status_desc : undefined, loi: loi || undefined };
+  // Chỉ lấy tỉnh người nhận, ngày lấy, mã tham chiếu — KHÔNG lấy tên / SĐT / địa chỉ / tiền.
+  const kq = await rpc('vh__vc_ghi_sv', { p_ma_van_don: mvd, p_tt_id: b ? Number(b.bill_status_id) || null : null,
+    p_tt: b ? String(b.bill_status_desc || '').trim() : null, p_du_kien: b ? ntNgay(b.date_expected) : null, p_ls: b ? ls : null, p_loi: loi,
+    p_tinh_nhan: b ? String(b.receiver_province || '').trim() : null, p_ngay_lay: b ? ntNgay(b.date_pickup) : null,
+    p_ref: b ? String(b.ref_code || '').trim() : null, p_luc: null });
+  return { ma_van_don: mvd, buoc: kq?.buoc, tt: b ? b.bill_status_desc : undefined, loi: loi || undefined };
 }
 
 const MA_DH = /^[A-Z0-9_.-]{2,40}$/;
@@ -108,13 +112,27 @@ Deno.serve(async (req) => {
       }
       return traJ({ da_xoa: tong });
     }
+    // Webhook Nhất Tín (cài trên khachhang.ntlogistics.vn): header Authorization = mã bí mật VH_NT_WEBHOOK; gói tin có bill_no + status_id.
+    if (b.bill_no !== undefined && b.status_id !== undefined) {
+      const bm = Deno.env.get('VH_NT_WEBHOOK') || '';
+      const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
+      if (!bm || tok !== bm) return traJ({ loi: 'Sai mã webhook' }, 401);
+      const mvd = String(b.bill_no || '').trim().toUpperCase();
+      if (!/^[A-Z0-9-]{4,40}$/.test(mvd)) return traJ({ loi: 'Mã vận đơn không hợp lệ' }, 400);
+      await rpc('vh__vd_webhook_sv', { p_ma_van_don: mvd, p_ref: String(b.ref_code || '') });
+      const t = Number(b.status_time);
+      await rpc('vh__vc_ghi_sv', { p_ma_van_don: mvd, p_tt_id: Number(b.status_id) || null, p_tt: String(b.status_name || '').trim() || null,
+        p_du_kien: ntNgay(b.expected_at), p_ls: null, p_loi: null, p_tinh_nhan: null, p_ngay_lay: null, p_ref: String(b.ref_code || ''),
+        p_luc: t ? new Date((t > 1e12 ? t : t * 1000)).toISOString() : null });
+      return traJ({ success: true });
+    }
     // Lịch pg_cron 'vh-keo-nhattin' (mỗi giờ): kéo trạng thái các đơn Nhất Tín đang trên đường. 4 vận đơn / lượt song song.
     if (b.viec === 'vc_cron') {
       const khoa = await rpc('vh__khoa_cron', {});
       if (!khoa || b.khoa !== khoa) return traJ({ loi: 'Sai khoá lịch chạy' }, 403);
-      const ds: { ma_dh: string; ma_van_don: string }[] = await rpc('vh__vc_can_keo_sv', { p_lay: 300 });
+      const ds: { ma_van_don: string }[] = await rpc('vh__vc_can_keo_sv', { p_lay: 300 });
       const kq: any[] = [];
-      for (let i = 0; i < ds.length; i += 4) kq.push(...await Promise.all(ds.slice(i, i + 4).map(x => ntKeo(x.ma_dh, x.ma_van_don))));
+      for (let i = 0; i < ds.length; i += 4) kq.push(...await Promise.all(ds.slice(i, i + 4).map(x => ntKeo(x.ma_van_don))));
       return traJ({ da_keo: kq.length, loi: kq.filter(x => x.loi).length });
     }
     const v = await layVai(req, String(b.ma || ''), String(b.ten || ''));
@@ -132,12 +150,25 @@ Deno.serve(async (req) => {
     if (!ghi) return traJ({ loi: 'Mã XEM không tải / gỡ ảnh được — cần mã KHO' }, 403);
 
     // Nút "Cập nhật từ hãng" trên trang / ngay sau khi khai mã vận đơn: kéo 1 đơn (cách lần trước ≥ 1 phút).
-    if (b.viec === 'vc_keo') {
-      const maDh = String(b.ma_dh || '').toUpperCase().trim();
-      if (!MA_DH.test(maDh)) return traJ({ loi: 'Mã đơn không hợp lệ' }, 400);
-      const ds: { ma_dh: string; ma_van_don: string }[] = await rpc('vh__vc_can_keo_sv', { p_ma_dh: maDh, p_lay: 1 });
+    if (b.viec === 'vc_keo') {   // theo mã DH (trang đơn) hoặc mã vận đơn (trang Nhất Tín)
+      const maDh = String(b.ma_dh || '').toUpperCase().trim(), mvd = String(b.ma_van_don || '').toUpperCase().trim();
+      if (maDh ? !MA_DH.test(maDh) : !/^[A-Z0-9-]{4,40}$/.test(mvd)) return traJ({ loi: 'Mã không hợp lệ' }, 400);
+      const ds: { ma_van_don: string }[] = await rpc('vh__vc_can_keo_sv', maDh ? { p_ma_dh: maDh, p_lay: 1 } : { p_ma_van_don: mvd, p_lay: 1 });
       if (!ds.length) return traJ({ bo_qua: true });
-      return traJ(await ntKeo(ds[0].ma_dh, ds[0].ma_van_don));
+      return traJ(await ntKeo(ds[0].ma_van_don));
+    }
+    // Trang Nhất Tín: dán mã vận đơn (≤ 100 / lần) → thêm vào theo dõi rồi hỏi hãng ngay.
+    if (b.viec === 'vd_them') {
+      const ds = [...new Set((Array.isArray(b.ds) ? b.ds : []).map((x: unknown) => String(x || '').trim().toUpperCase()).filter(Boolean))] as string[];
+      if (!ds.length) return traJ({ loi: 'Chưa có mã nào' }, 400);
+      if (ds.length > 100) return traJ({ loi: 'Tối đa 100 mã / lần' }, 400);
+      const sai = ds.filter(m => !/^[A-Z0-9-]{4,40}$/.test(m));
+      if (sai.length) return traJ({ loi: 'Mã không hợp lệ: ' + sai.slice(0, 5).join(', ') }, 400);
+      const moi: string[] = await rpc('vh__vd_them_sv', { p_ds: ds, p_nguoi: v.ten });
+      const kq: any[] = [];
+      const ngay = moi.slice(0, 20);   // hỏi ngay 20 mã đầu (giới hạn giờ chạy Edge); còn lại lịch mỗi giờ kéo
+      for (let i = 0; i < ngay.length; i += 4) kq.push(...await Promise.all(ngay.slice(i, i + 4).map(m => ntKeo(m))));
+      return traJ({ them: moi.length, da_co: ds.length - moi.length, chua_thay: kq.filter(x => x.loi).map(x => x.ma_van_don) });
     }
 
     if (b.viec === 'tai') {

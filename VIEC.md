@@ -71,10 +71,19 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   Edge chỉ nhận dòng bill_code KHỚP ĐÚNG; chỉ lưu trạng thái + hành trình (giờ, việc, quận / tỉnh), không lưu tên / SĐT / địa chỉ / tiền.
   Chữ hành trình của hãng có thể chứa tên gọi người nhận ("Trả vận đơn cho …") và tên nhân viên hãng — chỉ hiện trong app (cần mã).
 - Tra được cả vận đơn không tạo qua API (đơn tạo trên web / gửi ở bưu cục) — đã thử bằng vận đơn có thật.
-- Chưa làm webhook Nhất Tín (kéo mỗi giờ là đủ; webhook cần anh dán URL + mã trên khachhang.ntlogistics.vn).
+- **Trang "Nhất Tín" (#/nt, 14/12 — anh: "giao diện theo dõi các đơn của mình đang được Nhất Tín xử lý")**: mọi vận đơn Nhất Tín của shop,
+  có / không gắn đơn Kiot. Bảng `vh_vd` (`supabase-schema-vh-vd.sql`), nguồn: kho khai (trigger từ vh_don) · dán mã trên trang · webhook Nhất Tín.
+  Nhóm: chờ lấy / đang vận chuyển / đang giao / sự cố / hãng chưa thấy / đã giao / hoàn / huỷ; "quá ngày dự kiến" đỏ; chi tiết #/vd/<mã> có hành trình.
+  Trạng thái + hành trình giờ nằm ở vh_vd; đơn Kiot gắn mã được chép sang vh_don + tự chuyển bước như trước. Lịch kéo theo vh_vd (chưa giao / chưa hoàn xong / chưa huỷ, 45 ngày).
+- **Không tự dò được vận đơn của shop**: Nhất Tín không có API liệt kê; tra theo mã DH Kiot ra 64 vận đơn của SHOP KHÁC (2022–2024, mã DH trùng) → không dùng.
+  Đường tự động duy nhất: **webhook** (Nhất Tín đẩy mọi vận đơn của tài khoản shop khi đổi trạng thái). Đã dựng sẵn trong `vh-api`:
+  nhận gói có `bill_no` + `status_id`, header Authorization = secret `VH_NT_WEBHOOK` (= `NT_WEBHOOK_TOKEN` trong vh-keys.local.txt). Mã tham chiếu trùng mã DH Kiot → gắn mã DH (chỉ để xem).
+- Kiot: 25 ngày tới 14/12 chỉ 1 đơn đặt hàng có điền địa chỉ giao → ô "Chỉ đơn có địa chỉ giao" gần như rỗng.
 
 ## 4. ĐANG CHỜ ANH
-1. Nhất Tín đã nối (14/12). Cần anh: đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
+1. **Cài webhook Nhất Tín** trên khachhang.ntlogistics.vn (mục cấu hình webhook / callback): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
+   phương thức POST, header Authorization = dòng `NT_WEBHOOK_TOKEN` trong `vh-keys.local.txt` (máy anh). Cài xong báo em soát vận đơn đầu tiên đẩy về.
+   Nhất Tín đã nối API (14/12). Đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
    Viettel Post: mục Cấu hình webhook trên partner đang trống hay có URL? Shop còn gửi hãng nào khác không?
 2. Giữ hay bỏ nút "Tài khoản" (vai Quản lý) trên trang — em đã giải thích tác dụng 09/12, chờ anh chốt.
 
@@ -98,6 +107,10 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **14/12/2026** — Anh hỏi "chưa kéo đơn Nhất Tín vào à" + "giao diện theo dõi các đơn đang được Nhất Tín xử lý". Dò: không có API liệt kê, tra theo mã DH lẫn đơn shop khác.
+  Làm trang Nhất Tín + bảng vh_vd + webhook (`supabase-schema-vh-vd.sql`, `vh-api`, secret VH_NT_WEBHOOK). Thử thật: dán mã có thật → trạng thái + 9 mốc + tỉnh nhận;
+  mã giả → "chưa thấy"; dán trùng không tạo dòng; webhook đúng mã nhận, sai mã 401; kho khai mã đã có webhook → đơn nhận luôn trạng thái; mã truy cập sai bị chặn.
+  Giao diện chụp bằng Edge ẩn với dữ liệu thật vừa thử (360px + máy tính). Dữ liệu thử đã xoá (vh_don / vh_vd / vh_buoc / vh_tep = 0); ảnh + hồ sơ tạm đã xoá.
 - **14/12/2026** — Anh: "làm luồng demo, giao diện hoàn chỉnh" rồi nhắn tiếp "Nhất Tín xác nhận API rồi, kết nối luôn, chạy luồng real" → bỏ demo, làm luồng thật.
   Chạy `supabase-schema-vh-vc.sql` (bước dang_giao, cột vc_*, hàm vh__vc_*, lịch vh-keo-nhattin), cài secret, triển khai `vh-api`, giao diện mới.
   Thử thật bằng 2 dòng thử (ZZTEST1 gắn 1 vận đơn Nhất Tín có thật của bên khác, ZZTEST2 mã không tồn tại): lịch kéo → ZZTEST1 tự "Đã giao", 9 mốc hành trình,
