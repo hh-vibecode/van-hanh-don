@@ -31,7 +31,13 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **Giao diện (14/12 chiều, anh: "giao diện hơi khó, xử lý lại"):** 3 trang trên đầu — **Đơn hàng** (theo dõi: ô tìm / quét, chip Tất cả · Cần chú ý ·
   Chưa gửi · Đang giao · Đã giao · Hoàn / huỷ, chọn kỳ Hôm nay / 7 ngày / 30 ngày / Tháng này / Tuỳ chọn) · **Việc kho** (chỉ người cập nhật được:
   Chờ đóng / Chờ gửi / Ghép vận đơn) · **Vận đơn** (mọi vận đơn Nhất Tín, chip theo trạng thái hãng + "Chưa gắn đơn"). "Cần chú ý" = hãng báo sự cố /
-  không phát được / huỷ / lỗi lấy, hoặc chưa gửi quá 1 ngày. Chi tiết đơn: chỉ mở bước đang làm (bước khác thu gọn), nhật ký thu gọn. Menu ☰ góc phải.
+  không phát được / huỷ / lỗi lấy, hoặc chưa gửi quá 1 ngày. Menu ☰ góc phải.
+- **Phiếu đơn (14/12 tối, anh: "đi từng bước giống phiếu thu kế toán")** — trang 1 đơn = PHIẾU 5 bước, khung như phiếu thu / chi app kế toán: cột mốc bên trái
+  (BƯỚC n, tên, trạng thái: xanh lá = xong, vàng = đang làm, đỏ = huỷ, xám = chưa tới) + ô xử lý bên phải, cột "Hoạt động" (nhật ký) bên phải trên máy tính.
+  1 Lên đơn (Kiot, hàng) → 2 Đóng hàng (ảnh / video + "✓ Xác nhận đã đóng") → 3 Gửi vận chuyển (hãng + mã + ảnh bàn giao + "✓ Xác nhận đã gửi") →
+  4 Vận chuyển (trạng thái hãng, 3 điểm hành trình gần nhất) → 5 Giao tới khách (Nhất Tín tự chốt khi hãng báo giao / hoàn; hãng khác bấm tay).
+  Gửi bằng Nhất Tín → app kéo trạng thái ngay; đang mở phiếu thì cứ 3 phút tự kéo lại (khi đã quá 10 phút từ lần kiểm trước), không vẽ đè khi đang gõ.
+  Điện thoại: tự cuộn tới bước đang làm.
 - **Vào app (14/12, anh: "app nào ra app đấy, không xài chung acc")** — `supabase-schema-vh-tk.sql`: **tài khoản riêng của app** (`vh_tk`, mật khẩu băm bcrypt,
   thẻ phiên 30 ngày lưu băm ở `vh_phien`, trang gửi thẻ trong p_ma dạng 'tk.…'). Vai: **Quản trị** (toàn quyền + quản lý tài khoản + đổi / tắt mã chung
   + gỡ ảnh video bất kỳ lúc nào) · **Quản lý** (thêm tên khách đầy đủ, mã KH, tiền) · **Thủ kho** (cập nhật đơn, ảnh / video; nhật ký ghi tên tài khoản).
@@ -128,6 +134,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Thử trên điện thoại thật (chụp / quay, tải video lớn qua 4G).
 
 ## 6. ĐÃ CHỐT
+- **14/12/2026 anh: "xử lý lại hud, dễ nhìn, màu hài hoà, màu kiểu logo Tân Hưng Thịnh"** → thay luật cũ "trắng / xám, màu chỉ điểm xuyết": thanh đầu xanh lá
+  đậm #0f4d2c + viền / chữ vàng #f2c230, logo THT (vòng tròn xanh, viền vàng, kim cương vàng–cam, tam giác xanh lá + xanh dương) ở thanh đầu / màn đăng nhập /
+  favicon; nút chính + chip chọn xanh lá đậm; nền trang xám ngả xanh. Nhãn bước: Đã đóng xanh dương · Đã gửi vàng · Đang giao cam · Đã giao xanh lá. Vẫn không emoji.
 - **14/12/2026 anh: "tạo acc admin, full quyền", "xoá nick cũ", "app nào ra app đấy, không xài chung acc"** → app có tài khoản riêng (mục 3),
   bỏ đăng nhập bằng tài khoản app MKT. "Nick cũ" = tên gõ tay lưu trên trình duyệt anh (không có tài khoản nào trên máy chủ) → đăng nhập admin là xoá.
 - **14/12/2026 anh: "dựng luồng vận hành để đồng bộ, tiện nhất theo dõi; giao diện hơi khó, xử lý lại"** — mục tiêu vẫn là tin gốc (mục 1). Làm lại: mục 3.
@@ -145,6 +154,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **14/12/2026 tối** — Trang đơn thành phiếu 5 bước + đổi màu theo logo Tân Hưng Thịnh (mục 3, mục 6). Chụp thử 390px / 1280px: đơn chờ đóng, đang giao, đã giao.
+  CHƯA thử trên điện thoại thật, chưa thử bấm thật các nút (xác nhận đóng / gửi) — logic gọi máy chủ giữ như cũ.
 - **14/12/2026 chiều** — Nhập 72 vận đơn Nhất Tín 2026 từ file COD của anh; nới khung ghép (−30/+7 ngày, COD lệch ≤ 0,5%). Kết quả mục 3e. Plugin "Odometer" hiện trên
   Claude Code là plugin đồng bộ từ tài khoản Claude (email marketing) lúc 10:18 — không phải app này, em không cài; gỡ hẳn phải gỡ trên tài khoản claude.ai.
 - **14/12/2026** — Tài khoản riêng của app + admin; bỏ tài khoản MKT. Giao diện làm lại 3 trang (Đơn hàng / Việc kho / Vận đơn). Ghép vận đơn ↔ đơn DH tự động
