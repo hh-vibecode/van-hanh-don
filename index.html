@@ -58,9 +58,6 @@ textarea{min-height:140px;font-family:ui-monospace,Consolas,monospace;font-size:
 .dong .phai{text-align:right}
 .dong input[type=checkbox]{width:22px;height:22px}
 .so{font-variant-numeric:tabular-nums}
-.thanh-chon{position:sticky;bottom:0;background:#111;color:#fff;padding:10px 12px;border-radius:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.thanh-chon .nut{background:#fff;color:#111;border-color:#fff}
-.thanh-chon select{width:auto;min-width:150px;color:#111}
 .trong{padding:28px;text-align:center;color:var(--nhat)}
 .luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0}
 .o-tep{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#e5e7eb;cursor:pointer;border:0;padding:0}
@@ -112,10 +109,6 @@ a.nut{display:inline-flex;align-items:center;text-decoration:none}
 .chip.chon{background:#111;color:#fff;border-color:#111}
 .chip.do{border-color:#fca5a5;color:#b91c1c}.chip.do.chon{background:#b91c1c;color:#fff;border-color:#b91c1c}
 .dong{grid-template-columns:1fr auto}
-.dong .hanh-dong{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
-.dong .hanh-dong.khai select{width:auto;flex:0 0 130px}.dong .hanh-dong.khai input{flex:1;min-width:140px;width:auto}
-.o-chon{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--nhat);margin-right:auto}
-.o-chon input{width:22px;height:22px}
 .giua{min-width:0}
 details.buoc-the>summary{cursor:pointer;list-style:none;padding:2px 0;font-size:15px}
 details.buoc-the>summary::-webkit-details-marker{display:none}
@@ -138,8 +131,7 @@ details.nk>summary{cursor:pointer;font-weight:800}
 .nut.dam{background:var(--tht);border-color:var(--tht);color:#fff}
 .nut.dam:hover{background:var(--tht2)}
 .chip.chon{background:var(--tht);border-color:var(--tht)}
-.thanh-chon,.bao{background:var(--tht)}
-.thanh-chon .nut{color:var(--tht)}
+.bao{background:var(--tht)}
 .moc .m.cuoi:before{background:var(--tht)}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--vang);outline-offset:0;border-color:var(--tht2)}
 .b-cho_dong{background:#eceeea;color:#4b5650}
@@ -222,7 +214,7 @@ body.chua-vao .o-ben{display:none}
 <body>
 <div class="dau">
   <h1 onclick="location.hash='#/'"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lgV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4c534"/><stop offset="1" stop-color="#e8912a"/></linearGradient><linearGradient id="lgL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fb04a"/><stop offset="1" stop-color="#1f7a3a"/></linearGradient></defs><circle cx="20" cy="20" r="18.5" fill="#0f4d2c" stroke="#f2c230" stroke-width="1.6"/><path d="M20 7.5l5.6 8.3L20 24.2l-5.6-8.4z" fill="url(#lgV)"/><path d="M13.6 17.4l6.8 9.6 4.3 5.4H8.2z" fill="url(#lgL)"/><path d="M26.4 17.4l5.4 15H23l-1.3-1.8z" fill="#2f7fa3"/></svg><span class="chu">Vận hành đơn</span></h1>
-  <nav class="dieu-huong an" id="dieuHuong"><a href="#/" data-k="don">Đơn hàng</a><a href="#/kho" data-k="kho" id="nhKho">Việc kho</a><a href="#/nt" data-k="nt">Vận đơn</a></nav>
+  <nav class="dieu-huong an" id="dieuHuong"><a href="#/" data-k="don">Đơn hàng</a><a href="#/nt" data-k="nt">Vận đơn</a></nav>
   <span class="khoang"></span>
   <button class="nut nho an" id="nutToi" onclick="moMenu()"></button>
 </div>
@@ -374,7 +366,6 @@ function veDau() {
   $('nutToi').classList.toggle('an', !vaiHT);
   $('nutToi').innerHTML = `<span class="ten-toi">${esc(ten || (vaiHT ? 'Mã chung' : ''))}</span> ☰`;
   $('dieuHuong').classList.toggle('an', !vaiHT);
-  $('nhKho').classList.toggle('an', !ghiDuoc());
 }
 // Menu người dùng: đổi tên / mật khẩu, quản trị tài khoản + mã chung, thoát.
 function moMenu() {
@@ -527,6 +518,7 @@ async function veDanhSach() {
       <select id="oKy" style="width:auto">${Object.entries(KY).map(([k, t]) => `<option value="${k}" ${loc.ky === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
       <span id="oNgay" class="${loc.ky === 'tuy' ? '' : 'an'}" style="display:flex;gap:6px"><input type="date" id="oTu" value="${loc.tu}" style="width:auto"><input type="date" id="oDen" value="${loc.den}" style="width:auto"></span>
       <label><input type="checkbox" id="oGiao" ${loc.chiGiao ? 'checked' : ''}> Chỉ đơn giao đi</label>
+      <span id="dsNut" style="margin-left:auto"></span>
     </div>
     <div class="ds" id="ds"><div class="trong">Đang tải…</div></div>
     <div id="trangSau" class="hang-nut"></div>`;
@@ -559,6 +551,8 @@ async function taiDanhSach() {
     ['da_giao', 'Đã giao', n('da_giao')], ['xong_loi', 'Hoàn / huỷ', n('hoan', 'huy')]];
   $('tabs').innerHTML = chip.map(([b, t, so]) => `<button class="chip ${loc.buoc === b ? 'chon' : ''} ${b === 'chu_y' && so ? 'do' : ''}" data-b="${b}">${esc(t)} <span class="so">${so}</span></button>`).join('');
   $('tabs').querySelectorAll('.chip').forEach(x => x.onclick = () => { loc.buoc = x.dataset.b; loc.bo = 0; taiDanhSach(); });
+  // Bỏ trang Việc kho (anh 14/12): khai mã hàng loạt cuối ngày chuyển về đây, chỉ hiện ở chip "Chưa gửi".
+  $('dsNut').innerHTML = ghiDuoc() && loc.buoc === 'chua_xong' ? '<button class="nut nho" onclick="moKhaiHangLoat()">Dán danh sách mã vận đơn</button>' : '';
   dsHienTai = r.dong || [];
   $('ds').innerHTML = dsHienTai.length ? dsHienTai.map(d => dongDon(d)).join('')
     : `<div class="trong">Không có đơn nào${loc.tim ? ' khớp "' + esc(loc.tim) + '"' : ' trong khoảng ngày này'}.</div>`;
@@ -567,105 +561,7 @@ async function taiDanhSach() {
   phanTrang('trangSau', loc.bo, r.tong || 0, 'đơn', d => { loc.bo = Math.max(0, loc.bo + d * LAY); taiDanhSach(); });
 }
 
-// ── Việc kho: 1. Chờ đóng → 2. Chờ gửi (khai hãng + mã ngay trên dòng) → 3. Ghép vận đơn Nhất Tín chưa có đơn ──
-const kho = { tab: 'dong' };
-let chon = new Set();
-const hangCuoi = () => localStorage.getItem('vh_hang') || '';
-async function veKho() {
-  $('trang').innerHTML = `
-    <div class="chip-hang" id="khoTab"></div>
-    <div id="khoNut" class="hang-nut" style="margin-top:0"></div>
-    <div class="ds" id="khoDs"><div class="trong">Đang tải…</div></div>
-    <div id="thanhChon"></div>`;
-  await taiKho();
-}
-async function taiKho() {
-  // Đơn chưa xong trong 60 ngày (đơn trước mốc 09/12 chưa ai đụng thì không hiện) + vận đơn chưa gắn đơn.
-  let r, v;
-  try {
-    [r, v] = await Promise.all([
-      rpc('vh_ds', { p_ma: maTC, p_tu: congNgay(homNay, -60), p_den: homNay, p_buoc: 'chua_xong', p_tim: '', p_chi_giao: false, p_bo: 0, p_lay: 200 }),
-      rpc('vh_vd_ds', { p_ma: maTC, p_nhom: kho.tab === 'ghep' ? 'chua_gan' : 'chua_gan', p_tim: '', p_bo: 0, p_lay: kho.tab === 'ghep' ? 100 : 1 })]);
-  } catch (e) { if ($('khoDs')) $('khoDs').innerHTML = `<div class="trong">Lỗi tải: ${esc(e.message)}</div>`; return; }
-  if (r && r.can_ma) { veNhapMa(r.loi); return; }
-  if (!$('khoDs')) return;
-  vaiHT = r.vai; veDau();
-  if (!ghiDuoc()) { location.hash = '#/'; return; }
-  // Giữ hãng / mã đang gõ dở ở các dòng khác khi danh sách tải lại.
-  const go = {}; $('khoDs').querySelectorAll('[data-mvd]').forEach(i => { if (i.value) go[i.dataset.mvd] = [i.value, $('khoDs').querySelector(`[data-hang="${CSS.escape(i.dataset.mvd)}"]`).value]; });
-  const ds = r.dong || [], dong = ds.filter(d => d.buoc === 'cho_dong'), gui = ds.filter(d => d.buoc === 'da_dong');
-  const tabs = [['dong', 'Chờ đóng', dong.length], ['gui', 'Chờ gửi', gui.length], ['ghep', 'Ghép vận đơn', v.chua_gan || 0]];
-  $('khoTab').innerHTML = tabs.map(([k, t, n]) => `<button class="chip ${kho.tab === k ? 'chon' : ''}" data-k="${k}">${t} <span class="so">${n}</span></button>`).join('');
-  $('khoTab').querySelectorAll('.chip').forEach(x => x.onclick = () => { kho.tab = x.dataset.k; chon.clear(); taiKho(); });
-  $('khoNut').innerHTML = kho.tab === 'gui' ? '<button class="nut nho" onclick="moKhaiHangLoat()">Dán danh sách mã vận đơn</button>'
-    : kho.tab === 'dong' && dong.length ? '<button class="nut nho" id="nutChonTrang">Chọn tất cả</button>' : '';
-  if (kho.tab === 'dong') {
-    $('khoDs').innerHTML = dong.length ? dong.map(d => dongDon(d, `<div class="hanh-dong">
-        <label class="o-chon"><input type="checkbox" class="chk" data-ma="${esc(d.ma_dh)}" ${chon.has(d.ma_dh) ? 'checked' : ''}> Chọn</label>
-        <button class="nut nho" data-dong="${esc(d.ma_dh)}">✓ Đã đóng</button></div>`)).join('')
-      : '<div class="trong">Không còn đơn chờ đóng.</div>';
-    $('khoDs').querySelectorAll('[data-dong]').forEach(n => n.onclick = () => khoa(n, async () => {
-      await capNhat([{ ma: n.dataset.dong, buoc: 'da_dong' }]); bao(n.dataset.dong + ' → Đã đóng'); chon.delete(n.dataset.dong); taiKho(); lamMoiPhai([n.dataset.dong]); }));
-    $('khoDs').querySelectorAll('.chk').forEach(x => x.onchange = () => { x.checked ? chon.add(x.dataset.ma) : chon.delete(x.dataset.ma); veThanhChon(); });
-    if ($('nutChonTrang')) $('nutChonTrang').onclick = () => {
-      const du = dong.every(d => chon.has(d.ma_dh)); dong.forEach(d => du ? chon.delete(d.ma_dh) : chon.add(d.ma_dh));
-      $('khoDs').querySelectorAll('.chk').forEach(x => { x.checked = chon.has(x.dataset.ma); }); veThanhChon(); };
-  } else if (kho.tab === 'gui') {
-    const opt = h => HANG.map(x => `<option value="${x[0]}" ${h === x[0] ? 'selected' : ''}>${esc(x[1])}</option>`).join('');
-    $('khoDs').innerHTML = gui.length ? gui.map(d => dongDon(d, `<div class="hanh-dong khai">
-        <select data-hang="${esc(d.ma_dh)}"><option value="">— hãng —</option>${opt(hangCuoi())}</select>
-        <input type="text" data-mvd="${esc(d.ma_dh)}" placeholder="Mã vận đơn" autocapitalize="characters" enterkeyhint="done">
-        <button class="nut nho dam" data-gui="${esc(d.ma_dh)}">✓ Gửi</button></div>`)).join('')
-      : '<div class="trong">Không còn đơn chờ gửi.</div>';
-    $('khoDs').querySelectorAll('[data-mvd]').forEach(i => { const g = go[i.dataset.mvd]; if (g) { i.value = g[0]; $('khoDs').querySelector(`[data-hang="${CSS.escape(i.dataset.mvd)}"]`).value = g[1]; } });
-    const gui1 = ma => { const n = $('khoDs').querySelector(`[data-gui="${CSS.escape(ma)}"]`); return khoa(n, async () => {
-      const hang = $('khoDs').querySelector(`[data-hang="${CSS.escape(ma)}"]`).value, mvd = $('khoDs').querySelector(`[data-mvd="${CSS.escape(ma)}"]`).value.trim().toUpperCase();
-      if (!hang) throw new Error('Chọn hãng vận chuyển');
-      if (!mvd && !['nhaxe', 'tugiao', 'khac'].includes(hang)) throw new Error('Nhập mã vận đơn');
-      localStorage.setItem('vh_hang', hang);
-      const e = { ma, buoc: 'da_gui', hang_vc: hang }; if (mvd) e.ma_van_don = mvd;
-      await capNhat([e]); bao(ma + ' → Đã gửi ' + tenHang(hang));
-      if (HANG_API.includes(hang) && mvd) keoNen([e]).then(() => lamMoiPhai([ma]));
-      taiKho(); lamMoiPhai([ma]); }); };
-    $('khoDs').querySelectorAll('[data-gui]').forEach(n => n.onclick = () => gui1(n.dataset.gui));
-    $('khoDs').querySelectorAll('[data-mvd]').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') gui1(i.dataset.mvd); });
-  } else {
-    const vd = v.dong || [];
-    $('khoDs').innerHTML = vd.length ? vd.map(x => { const g = x.goi_y; return `<div class="dong" data-vd="${esc(x.ma_van_don)}">
-        <div class="giua"><div><span class="ma">${esc(x.ma_van_don)}</span> <span class="phu">${x.ngay_lay ? 'lấy ' + gio(x.ngay_lay) : ''}</span></div>
-          <div class="phu">${[x.tinh_nhan, x.vc_tt].filter(Boolean).map(esc).join(' · ')}</div>
-          <div class="phu">${g ? `Gợi ý <b>${esc(g.dh)}</b> · ${g.diem} điểm · ${esc((g.ly_do || []).join(', '))}` : x.goi_y_luc ? 'Không tìm thấy đơn Kiot khớp' : 'Chưa dò'}</div></div>
-        <div class="phai">${badgeNhom(x.nhom)}</div>
-        <div class="hanh-dong">${g ? `<button class="nut nho dam" data-gan="${esc(x.ma_van_don)}" data-dh="${esc(g.dh)}">Gắn ${esc(g.dh)}</button>` : ''}
-          <button class="nut nho" data-xem="${esc(x.ma_van_don)}">Xem / chọn đơn khác</button></div></div>`; }).join('')
-      : '<div class="trong">Không có vận đơn nào chưa gắn đơn Kiot.</div>';
-    $('khoDs').querySelectorAll('[data-gan]').forEach(n => n.onclick = () => khoa(n, async () => {
-      await canTen();
-      const k = await rpc('vh_vd_gan', { p_ma: maTC, p_ten: tenKho, p_mvd: n.dataset.gan, p_dh: n.dataset.dh });
-      if (k.loi) throw new Error(k.loi);
-      bao(`Đã gắn ${n.dataset.gan} → ${n.dataset.dh}`); taiKho(); lamMoiPhai([n.dataset.dh], n.dataset.gan); }));
-    $('khoDs').querySelectorAll('[data-xem]').forEach(n => n.onclick = () => { location.hash = '#/vd/' + encodeURIComponent(n.dataset.xem); });
-  }
-  $('khoDs').querySelectorAll('.dong[data-ma]').forEach(x => x.onclick = e => {
-    if (e.target.closest('.hanh-dong')) return;
-    location.hash = '#/don/' + encodeURIComponent(x.dataset.ma);
-  });
-  danhDau(); veThanhChon();
-}
-function veThanhChon() {
-  const t = $('thanhChon'); if (!t) return;
-  if (!ghiDuoc() || !chon.size || kho.tab !== 'dong') { t.innerHTML = ''; return; }
-  t.innerHTML = `<div class="thanh-chon"><b>Đã chọn ${chon.size}</b>
-    <button class="nut nho" id="tcDong">✓ Đã đóng ${chon.size} đơn</button>
-    <button class="nut nho nhe" style="color:#fff" id="tcBo">Bỏ chọn</button></div>`;
-  $('tcBo').onclick = () => { chon.clear(); taiKho(); };
-  $('tcDong').onclick = () => khoa($('tcDong'), async () => {
-    const r = await capNhat([...chon].map(ma => ({ ma, buoc: 'da_dong' })));
-    bao(`Đã cập nhật ${r.da_ghi} đơn → Đã đóng` + (r.khong_thay.length ? ` · không thấy: ${r.khong_thay.join(', ')}` : ''), r.khong_thay.length > 0);
-    const xong = [...chon]; chon.clear(); taiKho(); lamMoiPhai(xong);
-  });
-}
-
+const hangCuoi = () => localStorage.getItem('vh_hang') || '';   // hãng kho chọn lần trước
 // Khai mã vận đơn cuối ngày: mỗi dòng "DHxxxxx  MÃ_VẬN_ĐƠN" (dán từ Excel / gõ tay).
 function moKhaiHangLoat() {
   hop(`<h2>Dán danh sách mã vận đơn</h2>
@@ -691,7 +587,7 @@ function moKhaiHangLoat() {
     const r = await capNhat(ds);
     dongHop();
     bao(`Đã khai ${r.da_ghi} đơn` + (r.khong_thay.length ? ` · KHÔNG thấy trên Kiot: ${r.khong_thay.join(', ')}` : ''), r.khong_thay.length > 0);
-    taiKho(); lamMoiPhai(ds.map(x => x.ma));
+    if (trai === 'don') taiDanhSach(); lamMoiPhai(ds.map(x => x.ma));
     const ok = ds.filter(x => !r.khong_thay.includes(x.ma));
     if (HANG_API.includes(hang) && ok.length) keoNen(ok).then(n => { if (n) bao(`Đã lấy trạng thái ${n} đơn từ ${tenHang(hang)}`); });
   });
@@ -1135,16 +1031,16 @@ async function taiLen(giaiDoan, files) {
 // ── điều hướng ──────────────────────────────────────────────────────────────
 // Trái (#trang) = danh sách, phải (#ben) = đơn / vận đơn đang mở. Từ 1000px hiện cả hai; hẹp hơn thì đơn thay chỗ danh sách.
 const manRong = matchMedia('(min-width:1000px)'), rong = () => manRong.matches;
-const HASH = { don: '#/', kho: '#/kho', nt: '#/nt' };
+const HASH = { don: '#/', nt: '#/nt' };
 let trai = '', traiVe = '', cuonDs = 0;   // trai = danh sách đang chọn · traiVe = danh sách đã vẽ · cuonDs = chỗ cuộn trên điện thoại
 function veTrai() {
-  if (traiVe === trai) return { don: taiDanhSach, kho: taiKho, nt: taiNhatTin }[trai]();
+  if (traiVe === trai) return { don: taiDanhSach, nt: taiNhatTin }[trai]();
   traiVe = trai;
-  return { don: veDanhSach, kho: veKho, nt: veNhatTin }[trai]();
+  return { don: veDanhSach, nt: veNhatTin }[trai]();
 }
 // Đơn bên phải vừa đổi → tải lại danh sách bên trái (trừ khi đang gõ mã ngay trên dòng).
 function lamMoiTrai() {
-  if (!rong() || traiVe !== trai || (document.activeElement && document.activeElement.closest('#khoDs input, #khoDs select'))) return;
+  if (!rong() || traiVe !== trai) return;
   veTrai();
 }
 // Vừa cập nhật từ danh sách → phiếu đang mở bên phải hiện theo.
@@ -1174,7 +1070,7 @@ async function chay() {
   dongHop();
   const h = location.hash, cl = document.body.classList, don = h.match(/^#\/don\/(.+)$/), vd = h.match(/^#\/vd\/(.+)$/), truoc = trai, dangMo = cl.contains('co-ct');
   cl.remove('chua-vao');
-  if (!don && !vd) trai = h === '#/nt' ? 'nt' : h === '#/kho' ? 'kho' : 'don';
+  if (!don && !vd) trai = h === '#/nt' ? 'nt' : 'don';
   else if (!trai) trai = vd ? 'nt' : 'don';
   document.querySelectorAll('.dieu-huong a').forEach(a => a.classList.toggle('chon', a.dataset.k === trai));
   if (!dangMo && (don || vd)) cuonDs = scrollY;

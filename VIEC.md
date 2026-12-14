@@ -25,12 +25,12 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 ## 3. Thiết kế (đang chạy từ 09/12 — `supabase-schema-vh.sql`, `supabase/functions/vh-api`, `index.html`)
 - Bước: Sale lên đơn (tự lấy từ `kiot_orders`, không ai nhập lại) → Chờ đóng → Đã đóng → Đã gửi VC → Đang giao → Đã giao / Hoàn.
   Đơn Kiot trạng thái Huỷ tự hiện "Đã huỷ (Kiot)". "Đang giao" / "Đã giao" / "Hoàn" tự chuyển theo API Nhất Tín (từ 14/12, `supabase-schema-vh-vc.sql`).
-- **Luồng vận hành (làm lại 14/12 theo tin gốc anh):** đơn DH tự vào từ Kiot → kho cuối ngày mở **Việc kho** bấm "✓ Đã đóng" (từng đơn / chọn nhiều)
-  → tab "Chờ gửi" chọn hãng + gõ / quét mã vận đơn ngay trên dòng (hoặc "Dán danh sách") → Nhất Tín tự chuyển Đang giao / Đã giao / Hoàn.
+- **Luồng vận hành (làm lại 14/12 theo tin gốc anh):** đơn DH tự vào từ Kiot → kho mở Đơn hàng → chip "Chưa gửi" → bấm đơn → phiếu
+  bước 2 "✓ Xác nhận đã đóng" → bước 3 chọn hãng + mã vận đơn (hoặc cuối ngày bấm "Dán danh sách mã vận đơn" ở chip "Chưa gửi") → Nhất Tín tự chuyển Đang giao / Đã giao / Hoàn.
   Không cần ai gõ tay khi: kho ghi mã vào ghi chú hoá đơn Kiot (mục 3d) hoặc vận đơn Nhất Tín ghép được đơn (mục 3e). Ai có quyền vào link xem được tình trạng.
-- **Giao diện (14/12 chiều, anh: "giao diện hơi khó, xử lý lại"):** 3 trang trên đầu — **Đơn hàng** (theo dõi: ô tìm / quét, chip Tất cả · Cần chú ý ·
-  Chưa gửi · Đang giao · Đã giao · Hoàn / huỷ, chọn kỳ Hôm nay / 7 ngày / 30 ngày / Tháng này / Tuỳ chọn) · **Việc kho** (chỉ người cập nhật được:
-  Chờ đóng / Chờ gửi / Ghép vận đơn) · **Vận đơn** (mọi vận đơn Nhất Tín, chip theo trạng thái hãng + "Chưa gắn đơn"). "Cần chú ý" = hãng báo sự cố /
+- **Giao diện (14/12 chiều, anh: "giao diện hơi khó, xử lý lại"):** 2 trang trên đầu (bỏ trang Việc kho 14/12 tối, mục 6) — **Đơn hàng** (theo dõi: ô tìm / quét, chip Tất cả · Cần chú ý ·
+  Chưa gửi · Đang giao · Đã giao · Hoàn / huỷ, chọn kỳ Hôm nay / 7 ngày / 30 ngày / Tháng này / Tuỳ chọn; chip "Chưa gửi" có nút "Dán danh sách mã vận đơn"
+  cho người cập nhật được) · **Vận đơn** (mọi vận đơn Nhất Tín, chip theo trạng thái hãng + "Chưa gắn đơn"). "Cần chú ý" = hãng báo sự cố /
   không phát được / huỷ / lỗi lấy, hoặc chưa gửi quá 1 ngày. Menu ☰ góc phải.
 - **Phiếu đơn (14/12 tối, anh: "đi từng bước giống phiếu thu kế toán")** — trang 1 đơn = PHIẾU 5 bước, khung như phiếu thu / chi app kế toán: cột mốc bên trái
   (BƯỚC n, tên, trạng thái: xanh lá = xong, vàng = đang làm, đỏ = huỷ, xám = chưa tới) + ô xử lý bên phải, cột "Hoạt động" (nhật ký) bên phải trên máy tính.
@@ -38,7 +38,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   4 Vận chuyển (trạng thái hãng, 3 điểm hành trình gần nhất) → 5 Giao tới khách (Nhất Tín tự chốt khi hãng báo giao / hoàn; hãng khác bấm tay).
   Gửi bằng Nhất Tín → app kéo trạng thái ngay; đang mở phiếu thì cứ 3 phút tự kéo lại (khi đã quá 10 phút từ lần kiểm trước), không vẽ đè khi đang gõ.
   Điện thoại: tự cuộn tới bước đang làm.
-- **Chia đôi màn hình (14/12, từ 1000px trở lên):** trái = danh sách (`#trang`: Đơn hàng / Việc kho / Vận đơn), phải = phiếu đơn / vận đơn đang mở (`#ben`), mỗi bên cuộn riêng.
+- **Chia đôi màn hình (14/12, từ 1000px trở lên):** trái = danh sách (`#trang`: Đơn hàng / Vận đơn), phải = phiếu đơn / vận đơn đang mở (`#ben`), mỗi bên cuộn riêng.
   Chưa mở đơn: danh sách cả màn; bấm dòng → khung phải mọc ra, bấm ✕ → thu lại. Cập nhật bên nào bên kia tự theo. Ghi khung phải phải qua `datBen()`. Dưới 1000px (điện thoại): mở đơn thay danh sách, quay lại đúng chỗ cuộn.
 - **Vào app (14/12, anh: "app nào ra app đấy, không xài chung acc")** — `supabase-schema-vh-tk.sql`: **tài khoản riêng của app** (`vh_tk`, mật khẩu băm bcrypt,
   thẻ phiên 30 ngày lưu băm ở `vh_phien`, trang gửi thẻ trong p_ma dạng 'tk.…'). Vai: **Quản trị** (toàn quyền + quản lý tài khoản + đổi / tắt mã chung
@@ -108,13 +108,13 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Chấm điểm mỗi đơn DH có hoá đơn trong [ngày lấy − 30, ngày lấy + 7] (nới 14/12 chiều): COD = tổng đơn / tổng HĐ / tổng − cọc / còn phải thu HĐ **+50**
   (+45 cách cuối; COD lệch ≤ 0,5% do làm tròn, 20k–100k: **+35**) · ngày HĐ so ngày lấy 0 / 1 / 2–3 / 4–7 ngày **+25 / +20 / +10 / +5** · cùng tỉnh **+15**, khác tỉnh **−10** · tên người nhận giống tên khách **+20 / +10** ·
   đơn đã có mã vận đơn khác **−40** · đơn đã giao / huỷ **−30**. **Tự gắn khi COD > 0, ≥ 75 điểm và hơn đơn thứ 2 ≥ 25**; còn lại lưu 5 gợi ý.
-- Chạy tự động lần đầu Nhất Tín trả thông tin của vận đơn chưa gắn (dán mã, Excel, webhook → lịch kéo). Kho xem / chọn ở Việc kho → "Ghép vận đơn"
+- Chạy tự động lần đầu Nhất Tín trả thông tin của vận đơn chưa gắn (dán mã, Excel, webhook → lịch kéo). Kho xem / chọn ở trang Vận đơn → chip "Chưa gắn đơn"
   hoặc trang vận đơn → thẻ "Ghép đơn Kiot" (Gắn / Dò lại / gõ mã DH tay). Gắn: đơn Chờ đóng / Đã đóng → Đã gửi VC rồi theo trạng thái hãng.
 - Tên người nhận chỉ dùng trong bộ nhớ Edge để chấm điểm, KHÔNG lưu. Gợi ý không trả tiền đơn cho vai Thủ kho.
 - Thử thật 14/12 trên 8 vận đơn anh gửi ảnh: **7/8 tự gắn đúng** (trùng kết quả dò tay trước đó: DH003153, 3160, 3168, 3173, 3188, 3212, 3219 — 85–110 điểm);
   CP17786879999 (COD 6.568.000, Bình Dương) không có đơn Kiot khớp → để kho xem.
 - **14/12 chiều — nhập file anh để Desktop `COD_Report_01012026_31122026.xlsx`** (báo cáo thu hộ Nhất Tín cả năm: 72 vận đơn có COD, 06/01–10/12,
-  COD 794.219.060đ; chỉ có vận đơn CÓ thu hộ). Nhất Tín trả đủ 72. Ghép: **22 tự gắn** · **16 có gợi ý** (chờ kho / anh bấm Gắn ở Việc kho → Ghép vận đơn)
+  COD 794.219.060đ; chỉ có vận đơn CÓ thu hộ). Nhất Tín trả đủ 72. Ghép: **22 tự gắn** · **16 có gợi ý** (chờ kho / anh bấm Gắn: Vận đơn → "Chưa gắn đơn" → mở vận đơn)
   · **34 không khớp đơn DH**, trong đó 5 khớp tiền hoá đơn BÁN THẲNG (app không theo — anh chốt chỉ DH) và **29 (COD 401.696.060đ) không có hoá đơn Kiot nào
   cùng số tiền** trong 30 ngày trước → 7 ngày sau ngày gửi. Vì sao ghép khó: đơn Kiot gần như không ghi tỉnh giao (giao_khu_vuc trống), tên khách Kiot
   là tên đại lý / mã, hay có 2 đơn cùng số tiền; hoá đơn lập trước ngày gửi tới 2–4 tuần; COD làm tròn.
@@ -126,7 +126,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    Viettel Post: mục Cấu hình webhook trên partner đang trống hay có URL? Shop còn gửi hãng nào khác không?
 2. Đăng nhập `admin` rồi tạo tài khoản cho từng người (menu ☰ → Tài khoản & mã chung). Mọi người có tài khoản rồi thì tắt mã chung (anh quyết lúc nào).
 3. 29 vận đơn Nhất Tín 2026 (COD 401.696.060đ) không có hoá đơn Kiot nào cùng số tiền — hàng gửi đi có lên hoá đơn Kiot không, hay COD gồm nhiều đơn /
-   cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: Việc kho → Ghép vận đơn, bấm Gắn nếu đúng.
+   cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
 - Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app — phiên MKT làm): bảng `vh_don/buoc/tep/ma/sai`, bucket `vh-don`,
@@ -136,6 +136,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Thử trên điện thoại thật (chụp / quay, tải video lớn qua 4G).
 
 ## 6. ĐÃ CHỐT
+- **14/12/2026 tối anh: "cái việc kho cần thiết gì đâu nhỉ" → "bỏ đi"** → bỏ trang Việc kho. Đóng / gửi làm trên phiếu đơn; ghép vận đơn ở trang Vận đơn
+  → "Chưa gắn đơn"; dán mã hàng loạt (mọi hãng) chuyển về Đơn hàng → chip "Chưa gửi". Bỏ luôn tick nhiều đơn → "Đã đóng" (mỗi đơn đóng xác nhận trên phiếu,
+  kèm ảnh; khai mã vận đơn là đơn sang Đã gửi luôn).
 - **14/12/2026 anh: "click vào đơn mở ra luôn bên cạnh phải, chia đôi màn hình, 1 bên đơn tổng 1 bên quá trình xử lý", "làm animation cho mượt, kiểu nó mọc ra, đừng để popup"**
   → xem / xử lý đơn không dùng popup, không chuyển trang (mục 3). Hộp nổi chỉ còn cho câu hỏi xác nhận, xem ảnh, dán danh sách, tài khoản.
 - **14/12/2026 anh: "xử lý lại hud, dễ nhìn, màu hài hoà, màu kiểu logo Tân Hưng Thịnh"** → thay luật cũ "trắng / xám, màu chỉ điểm xuyết": thanh đầu xanh lá
@@ -158,6 +161,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **14/12/2026 tối** — Bỏ trang Việc kho (mục 6). Link cũ `#/kho` tự về Đơn hàng. Kiểm cú pháp JS được; CHƯA mở thử trên trình duyệt.
 - **14/12/2026 tối** — Chia đôi màn hình, khung xử lý mọc ra bên phải (mục 3). Thử bằng Edge ẩn + dữ liệu giả (không gọi máy chủ thật): 1920 / 1366 / 1000 / 390px,
   mở / đổi / đóng đơn, xác nhận đóng từ cả 2 bên, bấm nhanh 2 đơn, mở link thẳng, đăng xuất. CHƯA bấm ghi trên đơn thật, chưa thử điện thoại thật.
 - **14/12/2026 tối** — Trang đơn thành phiếu 5 bước + đổi màu theo logo Tân Hưng Thịnh (mục 3, mục 6). Chụp thử 390px / 1280px: đơn chờ đóng, đang giao, đã giao.
