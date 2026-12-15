@@ -134,6 +134,14 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 3. 29 vận đơn Nhất Tín 2026 (COD 401.696.060đ) không có hoá đơn Kiot nào cùng số tiền — hàng gửi đi có lên hoá đơn Kiot không, hay COD gồm nhiều đơn /
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
+4. **15/12 — đề xuất đợt sửa mới, CHỜ ANH DUYỆT** (anh gửi 4 ảnh trang Nhất Tín: danh sách + chi tiết vận đơn; luồng ChatGPT "Quy chuẩn mã kiện hàng";
+   anh: "đồng bộ màu bộ filter cho chuẩn — đỏ huỷ, xanh lá hoàn thành, vàng…", "bổ sung các trường", "collect toàn bộ thông tin đơn từ nền tảng vận chuyển").
+   Em đã gửi anh đề xuất trong chat: (A) màu trạng thái chuẩn — xám chưa làm · vàng chờ · xanh dương đang đi · xanh lá xong · cam hoàn / chậm · đỏ huỷ / sự cố,
+   chip lọc mang màu trạng thái; (B) lưu đủ trường API Nhất Tín (cân, kích thước, số kiện, dịch vụ, COD, từng loại phí, HTTT, YC khi giao, ngày giao, quận / phường,
+   chữ ký) + trang chi tiết vận đơn như web Nhất Tín + danh sách thêm cột; (C) số kiện + "đã gửi x/y kiện"; (D) cảnh báo nội bộ mới; (E) bảng kê bàn giao in được.
+   Hỏi anh: lưu tên + địa chỉ người nhận? (API che SĐT người nhận hoàn toàn); tiền / phí cho vai nào xem; mã kiện + in tem, Zalo OA báo khách — làm sau hay không.
+   Kiểm API 15/12: KHÔNG có ngày tạo vận đơn, nhân viên giao, bưu cục giao (web có) → không lấy được; total_fee = cước + phí thu hộ (web "Tổng cước" không gồm phí thu hộ).
+
 ## 5. ĐANG NỢ
 - Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app — phiên MKT làm): bảng `vh_don/buoc/tep/ma/sai`, bucket `vh-don`,
   bảng `vh_vd/hd_quet/tk/phien`, Edge `vh-api`, lịch pg_cron `vh-xoa-video-90n` (2h40 sáng VN), secret Vault `vh_cron_key`. Đọc `kiot_orders` qua hàm security definer (bảng này từ nay chỉ `authenticated` đọc — đã kiểm 09/12, không lộ cho anon).
