@@ -135,8 +135,13 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **Đủ trường Nhất Tín** → `vh_vd.nt` (jsonb): cân, cân quy đổi, kích thước, số kiện, dịch vụ, HTTT, COD, từng loại phí, YC khi giao, nội dung hàng, ngày lấy / giao / dự kiến,
   tên + địa chỉ + quận / tỉnh người gửi / nhận, người nhận ký, link ảnh hãng. Hành trình lưu thêm tỉnh / quận riêng. Đã kéo bù 72/73 vận đơn cũ (1 mã hãng chưa thấy).
   API KHÔNG có: ngày tạo vận đơn, nhân viên giao, bưu cục giao. "Tổng cước" = total_fee − cod_fee (như web Nhất Tín).
-- **Ai xem gì** (`vh__nt_xem`): Thủ kho / mã chung KHÔNG thấy tên + địa chỉ người nhận, tiền thu hộ, các loại phí, tổng cước (chỉ thấy quận / tỉnh, HTTT, YC khi giao).
-  Quản lý / Quản trị thấy hết. SĐT người nhận: hãng che toàn bộ, app không lưu.
+- **Ai xem gì — từ 15/12 chiều MỌI VAI XEM HẾT** (anh: "xem được hết nhé, cứ mở hết ra t xử lý sau"; `supabase-schema-vh-mo-xem.sql`): Thủ kho / mã chung thấy như Quản lý —
+  tên khách đầy đủ, mã KH, tiền đơn, tên + địa chỉ người nhận, COD, phí, tổng cước. Quyền GHI không đổi. SĐT người nhận: hãng che toàn bộ, app không lưu.
+  Khoá lại sau: đổi `v in ('kho', 'nv')` về `v = 'nv'` trong file đó (+ `xemHet()` trong index.html).
+- **Bảng kẻ cột / kẻ hàng như web Nhất Tín** (anh gửi ảnh danh sách vận đơn Nhất Tín: "chia cột chia hàng chuẩn ra cho dễ nhìn"): mỗi ô có kẻ dọc, dòng kẻ ngang, đầu bảng nền xám.
+  Bảng vận đơn: STT · Mã + nhãn · Đơn Kiot · Tổng cước · Người gửi · Người nhận · Địa chỉ nhận · Hành trình mới nhất · Dịch vụ / hàng hoá · HTTT · Tiền thu hộ · Thao tác
+  (cột danh sách < 1320px bỏ Người gửi, < 1200px bỏ Địa chỉ nhận, < 900px bỏ thêm như cũ, < 600px thành thẻ).
+- **Menu trái tự thu** (anh: "cột bên trái auto ẩn đi, để phần lộ ra bé thôi"): máy tính mặc định chỉ cột biểu tượng 64px, rê chuột vào bung ra đè lên trang; ☰ = ghim mở (nhớ trên máy).
 - **Trang chi tiết vận đơn giống web Nhất Tín**: đầu trang mã + nút Chép + nhãn, mã tham chiếu / ngày giao dự kiến; khối người gửi → người nhận; "Thông tin thanh toán (ĐVT: VNĐ)";
   "Thông tin dịch vụ & hàng hoá"; thẻ Ghép đơn Kiot; bảng "Hành trình đơn hàng" Thời gian · Vận hành · Tỉnh thành · Quận huyện (dòng mới nhất tô vàng).
   Danh sách vận đơn: STT · Mã + nhãn · Đơn Kiot · Người nhận · Hành trình mới nhất · Dịch vụ / hàng hoá · HTTT · (Tiền thu hộ · Tổng cước: Quản lý) · Tra cứu.
@@ -146,6 +151,10 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   STT · mã đơn · mã vận đơn · khách · điểm đến · số kiện (kho chưa ghi thì lấy số hãng báo, ghi "theo hãng") · dải số kiện · thực nhận · ghi chú + ô ký 2 bên. Tên khách che bớt với vai Thủ kho.
 
 ## 4. ĐANG CHỜ ANH
+0. **15/12 anh gửi ảnh bảng trạng thái (không kèm lời)** — 6 trạng thái có màu + người làm + nơi làm + đính kèm: vàng Yêu cầu đóng hàng (NV kinh doanh, đơn + điểm giao) ·
+   xanh dương Đã tiếp nhận đơn (quản lý / điều phối kho, người phụ trách) · cam Đã đóng hàng chờ VC (NV kho, ảnh + định vị) · xanh lá Đã bàn giao VC (kho / giao vận, ảnh + định vị + vận đơn) ·
+   đỏ Phát sinh vấn đề (người xử lý, ảnh + định vị) · tím Khách đã nhận đủ hàng (Sale / giao vận, xác nhận + định vị). Khác app hiện tại: màu (app đang xanh lá = giao xong), có định vị,
+   người phụ trách, nút báo "Phát sinh vấn đề" tay, Sale xác nhận khách nhận đủ. Em hỏi anh có áp theo bảng này không — chưa làm.
 1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
    phương thức POST, header Authorization = dòng `NT_WEBHOOK_TOKEN` trong `vh-keys.local.txt` (máy anh). Cài xong báo em soát vận đơn đầu tiên đẩy về.
    Nhất Tín đã nối API (14/12). Đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
@@ -164,6 +173,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Bước Kho xác nhận / số kiện CHƯA được thủ kho bấm thật lần nào — đợi đơn thật đầu tiên rồi soát nhật ký.
 
 ## 6. ĐÃ CHỐT
+- **15/12/2026 chiều anh: "xem được hết nhé, cứ mở hết ra t xử lý sau"** → mọi vai xem hết dữ liệu (mục 3f). **"chia cột chia hàng chuẩn ra cho dễ nhìn" + "xem tham khảo thằng này"** (ảnh web Nhất Tín)
+  → bảng kẻ ô. **"cột bên trái auto ẩn đi, để phần lộ ra bé thôi"** → menu trái tự thu.
 - **15/12/2026 anh duyệt đề xuất A–E ("auke nhé, triển đi") + "thêm bước xác nhận của kho trước khi đóng hàng" + "giao diện xem trình bày giống Nhất Tín"** → mục 3f.
   Câu em hỏi anh chưa trả lời, em làm theo đề xuất: LƯU tên + địa chỉ người nhận nhưng chỉ Quản lý / Quản trị xem; tiền / phí chỉ Quản lý trở lên; mã kiện + tem, Zalo OA để sau.
 - **14/12/2026 tối anh: "thêm bộ lọc từng cơ sở nữa"** → ô "Cơ sở" đầu hàng Bộ lọc trang Đơn hàng (cơ sở = chi nhánh Kiot `branch_name`: Tổng kho sỉ Shidai / Đồ Thờ Chánh Tâm / Đồ thờ Hiền Thủy). `vh_ds` thêm `p_cs` (`supabase-schema-vh-cs.sql`).
@@ -194,6 +205,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **15/12/2026 chiều** — Mở xem hết cho mọi vai (`supabase-schema-vh-mo-xem.sql`, chạy 2 lần được; vh_vd_ds thêm người gửi + nội dung hàng), bảng kẻ ô kiểu Nhất Tín, menu trái tự thu.
+  Chụp Edge ẩn dữ liệu thật vai Thủ kho (tài khoản thử, đã xoá): 1440 / 1366px trang Vận đơn, chia đôi Đơn hàng, khung 390px. Lỗi gặp + đã sửa: kiểu ô mới đè luật ẩn cột → khi chia đôi hiện đủ cột
+  vỡ bảng (thêm !important); đầu cột "HTTT" dính "Tiền thu hộ"; 1366px tràn cột Thao tác (nới mốc ẩn cột). Menu bung khi rê chuột chỉ chụp ép (Edge ẩn không rê chuột được) — CHƯA thử chuột thật.
 - **15/12/2026** — Đợt sửa mục 3f. Chạy `supabase-schema-vh-dot2.sql` (lần 1 lỗi "function vh__vc_ghi_sv already exists" do em viết `create function` → sửa `create or replace`, chạy lại được;
   file chạy lại nhiều lần không hỏng). Triển khai `vh-api` (lưu nt, bỏ SĐT). Kéo bù 72/73 vận đơn: 307 kiện; kiểm 0 dòng có "phone", 0 dòng còn histories.
   Kiểm quyền bằng tài khoản thử tạm (vai Quản lý) + mã chung: Thủ kho không có tên / địa chỉ / COD / phí ở vh_vd_ds, vh_vd_ct, vh_don_ct, vh_bang_ke; Quản lý có; không ai có SĐT.
