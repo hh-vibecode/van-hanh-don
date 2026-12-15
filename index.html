@@ -510,6 +510,28 @@ body{text-wrap-style:pretty}
 .pc-moc .bs{white-space:nowrap}
 @container (max-width:1080px){.phieu-cot{grid-template-columns:minmax(0,1fr)}.pc-hd{position:static}}
 @container (max-width:500px){.pc-buoc{grid-template-columns:minmax(0,1fr)}}
+/* ── chuông cảnh báo (anh 15/12): số đỏ = cảnh báo chưa xem; có cảnh báo mới thì chuông rung + kêu + thông báo trình duyệt ── */
+.chuong{position:relative}
+.chuong b{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d92d20;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--tht)}
+@media (min-width:1000px){.chuong b{box-shadow:0 0 0 2px #fff}}
+.chuong b.cam{background:#e8912a}
+.chuong.rung svg{animation:rung .9s ease 2;transform-origin:50% 15%}
+@keyframes rung{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-13deg)}45%{transform:rotate(9deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+.ch-pan{position:fixed;z-index:45;right:12px;width:min(430px,calc(100vw - 24px));max-height:min(74vh,660px);overflow:auto;background:#fff;color:var(--chu);border:1px solid var(--vien);border-radius:12px;box-shadow:0 16px 40px -12px rgba(0,0,0,.4)}
+.ch-dau{position:sticky;top:0;z-index:1;background:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--vien)}
+.ch-dau h3{margin:0;font-size:15px;flex:1}
+.ch-bat{margin:8px 12px 4px;padding:8px 10px;border-radius:8px;background:#fff7dc;border:1px solid #f2d27a;font-size:13px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.ch-nhom{padding:10px 12px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ch-nhom .so{font-size:12px;color:var(--nhat);font-weight:700}
+.ch-o{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:1px 8px;padding:8px 12px;border:0;border-top:1px solid #eef1ec;background:#fff;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.ch-o:hover{background:#f7faf5}
+.ch-o i{width:8px;height:8px;border-radius:50%;margin-top:6px}
+.ch-o.moi{background:#fffaf0}.ch-o.moi i{background:#d92d20}
+.ch-o .m{font-weight:700;min-width:0}
+.ch-o .t{font-size:12px;color:var(--nhat);white-space:nowrap}
+.ch-o .p{grid-column:2/-1;font-size:12.5px;color:var(--nhat);min-width:0}
+.ch-them{display:block;width:100%;padding:8px 12px;border:0;border-top:1px solid #eef1ec;background:#f6f8f4;color:var(--tht);font-weight:700;cursor:pointer;text-align:left;font:inherit}
+.ch-trong{padding:28px 12px;text-align:center;color:var(--nhat)}
 </style>
 </head>
 <body>
@@ -522,6 +544,7 @@ body{text-wrap-style:pretty}
   <symbol id="icNguoi" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-4 3.6-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/></symbol>
   <symbol id="icRa" viewBox="0 0 24 24"><path d="M14 4h5.5v16H14"/><path d="M10 8l-4 4 4 4M6 12h10"/></symbol>
   <symbol id="icMenu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol>
+  <symbol id="icChuong" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 20.6a2.1 2.1 0 0 0 4 0"/></symbol>
   <symbol id="icTim" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol></defs></svg>
 <div class="app">
 <aside class="sb" id="sb">
@@ -543,6 +566,7 @@ body{text-wrap-style:pretty}
     <h1 id="tieuDe">Quản lý đơn hàng</h1>
     <label class="tim-o can-vai"><svg class="ic"><use href="#icTim"/></svg><input type="search" id="oTim" enterkeyhint="search" autocomplete="off"></label>
     <span class="khoang"></span>
+    <button class="nut-icon chuong can-vai" id="nutChuong" onclick="moChuong(event)" title="Cảnh báo" aria-label="Cảnh báo"><svg class="ic"><use href="#icChuong"/></svg><b id="soChuong" class="an"></b></button>
     <span id="nutChinh"></span>
   </div>
   <div class="hai"><div class="o-trai"><div class="khung" id="trang"></div></div><div class="o-ben"><div class="khung" id="ben"></div></div></div>
@@ -743,6 +767,7 @@ function veDau() {
   $('sbMkChu').textContent = laTK() ? 'Đổi mật khẩu' : 'Đổi tên người cập nhật';
   $('sbRa').textContent = laTK() ? 'Đăng xuất' : 'Thoát mã chung';
   $('ddTen').textContent = ten ? ten.trim().split(/\s+/).pop() : 'Tài khoản';
+  batChuong();
 }
 // ☰ trên máy tính: thu menu trái về cột biểu tượng (nhớ trên máy).
 function thuSb() { localStorage.setItem('vh_sb_ghim', document.body.classList.toggle('sb-ghim') ? '1' : ''); }   // ☰ = ghim menu mở / thả về cột biểu tượng
@@ -1816,6 +1841,98 @@ function quayLai() {
 }
 window.addEventListener('hashchange', () => sessionStorage.setItem('vh_di', '1'));
 window.addEventListener('hashchange', chay);
+// ── Chuông cảnh báo (anh 15/12: "cảnh báo phải có chuông, để cảnh báo tới quản lý khi có vấn đề") ──
+// vh_chuong trả mọi cảnh báo đang mở (đơn 30 ngày + vận đơn chưa gắn đơn). Hỏi 2 phút / lần khi đã vào app.
+// Số đỏ = cảnh báo máy này chưa xem (nhớ trên máy). Cảnh báo MỚI xuất hiện trong lúc mở trang: chuông rung + kêu + thông báo trình duyệt (nếu đã cho phép).
+// Trang đóng hẳn thì không báo được (cần Web Push / Zalo OA — chưa làm).
+const CANH_THU = ['van_de', 'su_co', 'thieu_kien', 'qua_hen', 'tre_hen', 'dung_im', 'chua_lay', 'chua_gui'];
+let chDs = [], chTruoc = null, chHen = null, chLuc = 0, chMoiKhiMo = new Set(), chMo = new Set(), amThanh = null;
+const chKhoa = d => d.loai + ':' + d.ma + ':' + d.canh;
+const chDaXem = () => { try { return new Set(JSON.parse(localStorage.getItem('vh_ch_xem') || '[]')); } catch (_) { return new Set(); } };
+const chTieng = () => localStorage.getItem('vh_ch_tieng') !== '0';
+document.addEventListener('pointerdown', () => { if (!amThanh) try { amThanh = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { amThanh = null; } }, true);
+function batChuong() {
+  if (vaiHT && !chHen) { taiChuong(); chHen = setInterval(taiChuong, 120e3); }
+  if (!vaiHT && chHen) { clearInterval(chHen); chHen = null; chTruoc = null; chDs = []; dongChuong(); $('soChuong').classList.add('an'); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && vaiHT && Date.now() - chLuc > 30e3) taiChuong(); });
+async function taiChuong() {
+  if (!vaiHT || !maTC) return;
+  chLuc = Date.now();
+  let r; try { r = await rpc('vh_chuong', { p_ma: maTC }); } catch (_) { return; }
+  if (!r || !Array.isArray(r.dong)) return;
+  chDs = r.dong;
+  const xem = chDaXem(), moi = chDs.filter(d => !xem.has(chKhoa(d)));
+  if (chTruoc) { const vuaCo = moi.filter(d => !chTruoc.has(chKhoa(d))); if (vuaCo.length) baoChuong(vuaCo); }
+  chTruoc = new Set(chDs.map(chKhoa));
+  veSoChuong(moi);
+  if ($('chPan')) veChuongPan();
+}
+function veSoChuong(moi) {
+  const b = $('soChuong'); b.textContent = moi.length > 99 ? '99+' : moi.length;
+  b.classList.toggle('an', !moi.length);
+  b.classList.toggle('cam', !moi.some(d => (CANH[d.canh] || [])[1] === 'do'));
+  $('nutChuong').title = moi.length ? moi.length + ' cảnh báo chưa xem' : 'Cảnh báo';
+}
+const chTen = d => (CANH[d.canh] || [d.canh])[0];
+function baoChuong(ds) {
+  const n = $('nutChuong'); n.classList.remove('rung'); void n.offsetWidth; n.classList.add('rung');
+  if (chTieng() && amThanh) try {   // 2 tiếng "ting" ngắn
+    const t = amThanh.currentTime;
+    [[988, 0], [740, .18]].forEach(([f, d]) => { const o = amThanh.createOscillator(), g = amThanh.createGain();
+      o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.25, t + d + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t + d + .45); o.connect(g).connect(amThanh.destination); o.start(t + d); o.stop(t + d + .5); });
+  } catch (_) { /* máy không phát được tiếng */ }
+  if ('Notification' in window && Notification.permission === 'granted') try {
+    const tb = new Notification(ds.length === 1 ? 'Cảnh báo: ' + chTen(ds[0]) : ds.length + ' cảnh báo mới', {
+      body: ds.slice(0, 4).map(d => d.ma + ' · ' + chTen(d)).join('\n'), tag: 'vh-chuong', icon: 'favicon.svg' });
+    tb.onclick = () => { window.focus(); tb.close(); moChuong(); };
+  } catch (_) { /* điện thoại cần cài app vào màn hình chính mới có thông báo */ }
+}
+function moChuong(e) {
+  if (e) e.stopPropagation();
+  if ($('chPan')) { dongChuong(); return; }
+  const xem = chDaXem();
+  chMoiKhiMo = new Set(chDs.filter(d => !xem.has(chKhoa(d))).map(chKhoa));
+  const p = document.createElement('div'); p.className = 'ch-pan'; p.id = 'chPan';
+  p.style.top = Math.round($('nutChuong').getBoundingClientRect().bottom + 6) + 'px';
+  p.addEventListener('click', ev => ev.stopPropagation());
+  document.body.appendChild(p); veChuongPan();
+  // mở chuông = đã xem hết cảnh báo đang có (chỉ giữ khoá còn hiệu lực)
+  localStorage.setItem('vh_ch_xem', JSON.stringify(chDs.map(chKhoa)));
+  veSoChuong([]);
+  if (vaiHT && Date.now() - chLuc > 30e3) taiChuong();
+}
+function dongChuong() { const p = $('chPan'); if (p) p.remove(); }
+document.addEventListener('click', () => dongChuong());
+document.addEventListener('keydown', e => { if (e.key === 'Escape') dongChuong(); });
+window.addEventListener('hashchange', dongChuong);
+const truocDo = s => { const m = Math.round((Date.now() - Date.parse(s)) / 60e3);
+  return isNaN(m) ? '' : m < 1 ? 'vừa xong' : m < 60 ? m + ' phút' : m < 24 * 60 ? Math.round(m / 60) + ' giờ' : gio(s); };
+function veChuongPan() {
+  const p = $('chPan'); if (!p) return;
+  const coTB = 'Notification' in window, quyen = coTB ? Notification.permission : '';
+  let h = `<div class="ch-dau"><h3>Cảnh báo <span class="so">(${chDs.length})</span></h3>
+    <button class="nut nho" id="chTieng" title="Tiếng kêu khi có cảnh báo mới">${chTieng() ? 'Tắt tiếng' : 'Bật tiếng'}</button>
+    <button class="nut-icon" onclick="dongChuong()" title="Đóng" style="width:32px;height:32px">✕</button></div>`;
+  if (coTB && quyen === 'default') h += `<div class="ch-bat"><span>Bật thông báo để máy hiện cảnh báo cả khi đang ở tab khác.</span><button class="nut nho dam" id="chBat">Bật</button></div>`;
+  else if (coTB && quyen === 'denied') h += `<div class="ch-bat"><span>Trình duyệt đang chặn thông báo của trang này — mở biểu tượng ổ khoá cạnh địa chỉ trang để cho phép.</span></div>`;
+  if (!chDs.length) h += '<div class="ch-trong">Không có cảnh báo nào.</div>';
+  CANH_THU.concat([...new Set(chDs.map(d => d.canh))].filter(c => !CANH_THU.includes(c))).forEach(c => {
+    const ds = chDs.filter(d => d.canh === c); if (!ds.length) return;
+    const het = chMo.has(c) || ds.length <= 6, xem = het ? ds : ds.slice(0, 5);
+    h += `<div class="ch-nhom">${canhTag(c) || esc(c)}<span class="so">${ds.length}</span></div>` + xem.map(d => `
+      <button class="ch-o ${chMoiKhiMo.has(chKhoa(d)) ? 'moi' : ''}" data-di="${esc(d.loai === 'vd' ? '#/vd/' : '#/don/')}${esc(encodeURIComponent(d.ma))}">
+        <i></i><span class="m">${esc(d.ma)}${d.khach || d.tinh ? ' · <span style="font-weight:500">' + esc(d.khach || d.tinh) + '</span>' : ''}</span><span class="t">${esc(truocDo(d.luc))}</span>
+        <span class="p">${esc([d.loai === 'vd' ? 'Vận đơn chưa gắn đơn' : (BUOC[d.buoc] || ''), d.chi, d.chi_nhanh].filter(Boolean).join(' · '))}</span>
+      </button>`).join('') + (het ? '' : `<button class="ch-them" data-mo="${esc(c)}">Xem cả ${ds.length} ▶</button>`);
+  });
+  p.innerHTML = h;
+  p.querySelectorAll('[data-di]').forEach(b => b.onclick = () => { dongChuong(); location.hash = b.dataset.di; });
+  p.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { chMo.add(b.dataset.mo); veChuongPan(); });
+  $('chTieng').onclick = () => { localStorage.setItem('vh_ch_tieng', chTieng() ? '0' : '1'); veChuongPan(); };
+  if ($('chBat')) $('chBat').onclick = () => Notification.requestPermission().then(veChuongPan);
+}
 veDau(); chay();
 </script>
 </body>
