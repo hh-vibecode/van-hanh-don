@@ -457,6 +457,59 @@ body.chua-vao .o-ben{display:none}
 .ds-vd a:hover{border-color:var(--tht2)}
 .kien-o{display:inline-flex;align-items:center;gap:6px;font-weight:800}
 input[type=number]{border:1px solid #d1d5db;border-radius:10px;padding:9px 10px;background:#fff;min-height:42px;width:100%}
+/* ── anh 15/12: "cân đối lại tỉ lệ, không để xuống dòng 1 chữ, không để phần bị che khuất / cắt thiếu" ──
+   1) chữ xuống dòng thì chia đều, không để 1 chữ lẻ ở dòng cuối; 2) bỏ cắt "…" — tên dài xuống dòng đủ chữ;
+   3) cột bảng: tổng bề rộng tối thiểu luôn ≤ bề rộng khung (từng nấc); 4) dải trạng thái xuống hàng thay vì trượt ngang bị cắt. */
+body{text-wrap-style:pretty}
+:is(.badge,.pill,.canh-tag,.dam,.phu,.bt,.ba,label,h1,h2,.sl-o span,.chip,.mo,.c-tep,.dau-bang>div){text-wrap-style:balance}
+.dong .dam,.cs-ten{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.ds.bang:not(.vd) .dong.dau-bang>div{white-space:nowrap}
+.c-tt .badge{white-space:nowrap}
+.c-nut{flex-wrap:wrap}
+.nw{white-space:nowrap}
+.dau .nut:not(.vang){color:var(--chu)}
+.ds.bang{--cot:44px 136px minmax(170px,1.5fr) minmax(150px,1.1fr) minmax(140px,1.3fr) 84px var(--ctien,) 112px}
+.ds.bang.co-tien{--ctien:118px}
+@container trai (min-width:601px){
+  .ds.bang .dong>.c-nut{flex-wrap:wrap;gap:4px}
+  .tab-tt{flex-wrap:wrap;overflow:visible;row-gap:6px}
+}
+@container trai (max-width:1100px) and (min-width:901px){
+  .ds.bang{--cot:136px minmax(150px,1.5fr) minmax(130px,1.1fr) minmax(120px,1.2fr) 84px var(--ctien,) 104px}
+  .ds.bang.co-tien{--ctien:112px}
+  .ds.bang:not(.vd) .c-stt{display:none!important}
+  /* trang Vận đơn khi chia đôi: bớt STT · Dịch vụ · HTTT (xem trong phiếu vận đơn) để COD + Tra cứu không bị cắt */
+  .ds.bang.vd{--cot:150px 104px 92px minmax(130px,1fr) minmax(170px,1.4fr) 100px 84px}
+  .ds.bang.vd :is(.c-stt,.c-dv,.c-tt2){display:none!important}
+}
+@container trai (max-width:900px){
+  .ds.bang{--cot:132px minmax(140px,1.4fr) minmax(100px,1fr) 80px var(--ctien,)}
+  .ds.bang.co-tien{--ctien:104px}
+}
+/* 5 thẻ số liệu: không để 1 thẻ rơi lẻ xuống hàng dưới */
+.so-lieu{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.sl-o span{white-space:normal;overflow:visible}
+@container trai (max-width:760px){
+  .so-lieu{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:row}
+  .so-lieu:has(>:nth-child(4):last-child)>*{grid-column:span 3!important}
+  .so-lieu>:nth-child(-n+3){grid-column:span 2}.so-lieu>:nth-child(n+4){grid-column:span 3}
+}
+@container trai (max-width:600px){
+  .so-lieu{grid-template-columns:1fr 1fr;grid-auto-flow:row}
+  .so-lieu>*{grid-column:auto!important}.so-lieu>:first-child{grid-column:1/-1!important}
+}
+/* bộ lọc khung hẹp vừa (chia đôi màn nhỏ): lưới 4 ô 1 hàng, không để "Đến ngày" rơi lẻ */
+@container trai (min-width:601px) and (max-width:820px){
+  .bo-loc{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:8px 10px}
+  .bl-nhan{display:none}
+  .bo-loc .bl-o :is(select,input){width:100%}
+  .bl-chk{grid-column:1/3}.bl-dem{grid-column:3/-1;justify-self:end}
+}
+/* phiếu đơn: cột bước rộng hơn để "01 · KINH DOANH" / "Yêu cầu xuất hàng" nằm 1 dòng; khung phải < 1080px thì "Hoạt động" xuống dưới */
+.pc-buoc{grid-template-columns:196px minmax(0,1fr)}
+.pc-moc .bs{white-space:nowrap}
+@container (max-width:1080px){.phieu-cot{grid-template-columns:minmax(0,1fr)}.pc-hd{position:static}}
+@container (max-width:500px){.pc-buoc{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -564,6 +617,19 @@ const gioDu = s => { if (!s) return ''; const d = new Date(new Date(s).getTime()
   return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`; };
 // Chip lọc / thẻ số liệu có màu: [khoá, chữ, số, màu].
 const chipMau = (ds, chon) => ds.map(([k, t, n, m]) => `<button class="chip t-${m} ${chon === k ? 'chon' : ''}" data-k="${k}"><i class="cham"></i>${esc(t)} <span class="so">${n || 0}</span></button>`).join('');
+// Dải chip xuống nhiều hàng: chia đều các hàng (không để 1 chip nằm lẻ ở hàng cuối) — nới lề phải tới mức hẹp nhất mà số hàng chưa tăng.
+const roChip = new ResizeObserver(es => es.forEach(e => e.target.querySelectorAll(':scope > .tab-tt').forEach(chiaDeu)));
+function chiaDeu(el) {
+  if (!el) return;
+  if (!el.dataset.deu) { el.dataset.deu = 1; roChip.observe(el.parentElement); }
+  el.style.paddingRight = '';
+  const hang = () => new Set([...el.children].map(c => c.offsetTop)).size, R = hang();
+  if (R < 2 || getComputedStyle(el).flexWrap !== 'wrap') return;
+  const goc = parseFloat(getComputedStyle(el).paddingRight) || 0;
+  let lo = 0, hi = el.clientWidth / 2;
+  while (hi - lo > 4) { const m = (lo + hi) / 2; el.style.paddingRight = (goc + m) + 'px'; if (hang() > R) hi = m; else lo = m; }
+  el.style.paddingRight = (goc + lo) + 'px';
+}
 const theSo = (ds, chon) => `<div class="so-lieu">${ds.map(([k, t, n, m]) => `<button class="sl-o t-${m} ${chon === k ? 'chon' : ''}" data-k="${k}"><span>${esc(t)}</span><b>${so(n || 0)}</b></button>`).join('')}</div>`;
 function bao(msg, loi) {
   const e = document.createElement('div'); e.className = 'bao' + (loi ? ' loi' : ''); e.textContent = msg;
@@ -815,7 +881,7 @@ async function keoNen(ds) {
 // 1 dòng bảng đơn: STT · mã + bước · khách (tỉnh, giờ) · Sale · vận chuyển (hãng · mã · trạng thái hãng) · ảnh / video · [tiền] · nút.
 // Cột danh sách hẹp thì bỏ bớt cột, hẹp nữa thì thành thẻ (CSS @container trai).
 const dauBangDon = nv => `<div class="dong dau-bang"><div class="c-stt">STT</div><div class="c-ma">Mã đơn</div><div class="c-kh">Khách hàng</div>
-  <div class="c-sale">Sale · cơ sở</div><div class="c-vc">Vận chuyển</div><div class="c-tep">Ảnh / video</div>${nv ? '<div class="c-tien">Tổng tiền</div>' : ''}<div class="c-nut"></div></div>`;
+  <div class="c-sale">Sale · cơ sở</div><div class="c-vc">Vận chuyển</div><div class="c-tep">Ảnh/video</div>${nv ? '<div class="c-tien">Tổng tiền</div>' : ''}<div class="c-nut"></div></div>`;
 function dongDon(d, stt) {
   const lo = VC_LO.includes(d.vc_tt_id), tinh = d.khu_vuc ? String(d.khu_vuc).split(' - ')[0] : '';
   const tep = [d.so_anh ? d.so_anh + ' ảnh' : '', d.so_video ? d.so_video + ' video' : ''].filter(Boolean).join(' · ');
@@ -823,7 +889,7 @@ function dongDon(d, stt) {
   return `<div class="dong" data-ma="${esc(d.ma_dh)}">
     <div class="c-stt so">${stt}</div>
     <div class="c-ma"><span class="ma">${esc(d.ma_dh)}</span><span class="c-tt">${badge(d.buoc)}${canhDon(d)}</span></div>
-    <div class="c-kh"><div class="dam">${esc(d.khach || '—')}</div><div class="phu">${[tinh, gio(d.ngay)].filter(Boolean).map(esc).join(' · ')}<span class="sale-hep"> · Sale ${esc(d.sale || '—')}${d.chi_nhanh && !loc.cs ? ' · ' + esc(d.chi_nhanh) : ''}</span></div></div>
+    <div class="c-kh"><div class="dam">${esc(d.khach || '—')}</div><div class="phu">${[tinh, gio(d.ngay)].filter(Boolean).map(esc).join(' · ')}<span class="sale-hep"> · Sale <span class="nw">${esc(d.sale || '—')}</span>${d.chi_nhanh && !loc.cs ? ' · <span class="nw">' + esc(d.chi_nhanh) + '</span>' : ''}</span></div></div>
     <div class="c-sale"><div class="dam">${esc(d.sale || '—')}</div>${d.chi_nhanh ? `<div class="phu cs-ten">${esc(d.chi_nhanh)}</div>` : ''}</div>
     <div class="c-vc">${d.hang_vc || d.ma_van_don ? `<div class="dam">${esc(d.ma_van_don || tenHang(d.hang_vc))}</div>
       <div class="phu">${[d.ma_van_don ? esc(tenHang(d.hang_vc)) : '', d.vc_tt ? `<span class="${lo ? 'canh' : ''}">${esc(d.vc_tt)}</span>` : '', kien ? `<span class="so">${kien}</span>` : ''].filter(Boolean).join(' · ')}</div>`
@@ -911,6 +977,7 @@ async function taiDanhSach() {
     ['da_giao', 'Hãng đã giao', n('da_giao'), 'la'], ['khach_nhan', '08 Khách nhận đủ', n('khach_nhan'), 'tim'],
     ['hoan', 'Hoàn', n('hoan'), 'do'], ['huy', 'Huỷ', n('huy'), 'xam']], loc.buoc);
   if (r.chu_y && loc.buoc !== 'chu_y') $('tabs').querySelector('[data-k="chu_y"]').classList.add('noi');
+  chiaDeu($('tabs'));
   $('trang').querySelectorAll('#soLieu [data-k], #tabs [data-k]').forEach(x => x.onclick = () => { loc.buoc = x.dataset.k; loc.bo = 0; taiDanhSach(); });
   // Khai mã vận đơn hàng loạt cuối ngày + in bảng kê bàn giao: nút trên thanh đầu (như nút "Lên đơn" của trang hãng VC).
   $('nutChinh').innerHTML = ghiDuoc() ? '<button class="nut nho" onclick="moBangKe()" title="In bảng kê bàn giao cho hãng vận chuyển">In bảng kê</button> <button class="nut vang" onclick="moKhaiHangLoat()" title="Dán danh sách mã DH + mã vận đơn">✏ Dán mã vận đơn</button>' : '';
@@ -1417,7 +1484,7 @@ async function taiNhatTin() {
     ['dang_di', 'Đang vận chuyển', dem.dang_di, 'duong'], ['dang_giao', 'Đang giao hàng', dem.dang_giao, 'duong'], ['su_co', 'Sự cố / không phát được', dem.su_co, 'do'],
     ['chua_thay', 'Hãng chưa thấy', dem.chua_thay, 'xam'], ['da_giao', 'Đã giao hàng', dem.da_giao, 'la'], ['hoan', 'Hoàn', dem.hoan, 'cam'], ['huy', 'Huỷ', dem.huy, 'do'],
     ['chua_gan', 'Chưa gắn đơn', r.chua_gan, 'cam']];
-  $('ntThe').innerHTML = chipMau(the, locNT.nhom);
+  $('ntThe').innerHTML = chipMau(the, locNT.nhom); chiaDeu($('ntThe'));
   ['chu_y', 'chua_gan'].forEach(k => { const c = $('ntThe').querySelector(`[data-k="${k}"]`); if (c && locNT.nhom !== k && (k === 'chu_y' ? r.chu_y : r.chua_gan)) c.classList.add('noi'); });
   $('trang').querySelectorAll('#ntSo [data-k], #ntThe [data-k]').forEach(x => x.onclick = () => { locNT.nhom = x.dataset.k; locNT.bo = 0; taiNhatTin(); });
   const ds = r.dong || [], nv = xemHet();
