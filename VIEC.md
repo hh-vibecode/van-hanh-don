@@ -223,6 +223,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **15/12/2026** — Ô tìm (thanh trên): kính lúp đè lên chữ gợi ý trên máy tính do `input[type=search]{padding:6px 9px}` (bản máy tính) ghi đè `padding-left` của `.tim-o input`. Sửa: tăng độ ưu tiên `.tim-o input[type=search]`, giữ dáng cũ (cao 34px, bo 7px).
 - **15/12/2026 chiều** — Luồng 8 bước (mục 3g). Chạy `supabase-schema-vh-8buoc.sql` (thêm cột / bước / hàm, chỉ cộng thêm — bản web cũ vẫn chạy trong lúc chờ), triển khai lại `vh-api`
   (giai_doan mới + định vị). Thử thật trên 1 đơn CŨ (DH002707, đặt 16/09) bằng tài khoản thử vai Kinh doanh: đi 01→02 (có điều chuyển)→03→04→05 (3 kiện)→06→mở vấn đề→đóng vấn đề
   →07→lưu lại bước 06→08: đúng bước, ct ghép đúng, nhật ký 11 dòng; trễ hẹn bật khi quá dự kiến; chip Vấn đề đếm đúng; chặn bước sai + vấn đề thiếu nội dung. Chụp Edge ẩn 1440px
