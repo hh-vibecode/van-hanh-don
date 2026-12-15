@@ -497,13 +497,14 @@ body{text-wrap-style:pretty}
 @container trai (max-width:600px){
   .so-lieu{grid-template-columns:1fr 1fr;grid-auto-flow:row}
   .so-lieu>*{grid-column:auto!important}.so-lieu>:first-child{grid-column:1/-1!important}
+  .bo-loc .bl-dem{grid-column:auto;align-self:center}
 }
 /* bộ lọc khung hẹp vừa (chia đôi màn nhỏ): lưới 4 ô 1 hàng, không để "Đến ngày" rơi lẻ */
 @container trai (min-width:601px) and (max-width:820px){
-  .bo-loc{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:8px 10px}
+  .bo-loc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}
   .bl-nhan{display:none}
   .bo-loc .bl-o :is(select,input){width:100%}
-  .bl-chk{grid-column:1/3}.bl-dem{grid-column:3/-1;justify-self:end}
+  .bl-chk{grid-column:auto}.bl-dem{grid-column:1/-1;justify-self:end}
 }
 /* phiếu đơn: cột bước rộng hơn để "01 · KINH DOANH" / "Yêu cầu xuất hàng" nằm 1 dòng; khung phải < 1080px thì "Hoạt động" xuống dưới */
 .pc-buoc{grid-template-columns:196px minmax(0,1fr)}
@@ -654,6 +655,10 @@ function chiaDeu(el) {
   while (hi - lo > 4) { const m = (lo + hi) / 2; el.style.paddingRight = (goc + m) + 'px'; if (hang() > R) hi = m; else lo = m; }
   el.style.paddingRight = (goc + lo) + 'px';
 }
+// Giai đoạn (ô chọn riêng, anh 15/12): [khoá lọc, chữ, ...bước tính số].
+const GIAI_DOAN = [['cho_dong', '01 Yêu cầu xuất', 'cho_dong'], ['da_nhan', '02 Tiếp nhận', 'da_nhan'], ['dc', '03–04 Điều chuyển', 'dieu_chuyen', 'da_dieu_chuyen'],
+  ['da_dong', '05 Đã đóng hàng', 'da_dong'], ['da_dat_vc', '06 Đặt vận chuyển', 'da_dat_vc'], ['da_gui', '07 Bàn giao VC', 'da_gui'],
+  ['dang_giao', 'Đang vận chuyển (hãng)', 'dang_giao'], ['da_giao', 'Hãng đã giao', 'da_giao'], ['khach_nhan', '08 Khách nhận đủ', 'khach_nhan']];
 const theSo = (ds, chon) => `<div class="so-lieu">${ds.map(([k, t, n, m]) => `<button class="sl-o t-${m} ${chon === k ? 'chon' : ''}" data-k="${k}"><span>${esc(t)}</span><b>${so(n || 0)}</b></button>`).join('')}</div>`;
 function bao(msg, loi) {
   const e = document.createElement('div'); e.className = 'bao' + (loi ? ' loi' : ''); e.textContent = msg;
@@ -958,6 +963,7 @@ async function veDanhSach() {
     <div class="bo-loc">
       <span class="bl-nhan">Bộ lọc</span>
       <label class="bl-o bl-cs"><span>Cơ sở</span><select id="oCs"><option value="">Tất cả cơ sở</option>${loc.cs ? `<option value="${esc(loc.cs)}" selected>${esc(loc.cs)}</option>` : ''}</select></label>
+      <label class="bl-o bl-gd"><span>Giai đoạn</span><select id="oGd"><option value="">Tất cả giai đoạn</option></select></label>
       <label class="bl-o"><span>Thời gian</span><select id="oKy">${Object.entries(KY).map(([k, t]) => `<option value="${k}" ${loc.ky === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <label class="bl-o"><span>Từ ngày</span><input type="date" id="oTu" value="${loc.tu}"></label>
       <label class="bl-o"><span>Đến ngày</span><input type="date" id="oDen" value="${loc.den}"></label>
@@ -978,6 +984,7 @@ async function veDanhSach() {
   $('oTu').onchange = e => { loc.tu = e.target.value || loc.tu; loc.ky = 'tuy'; $('oKy').value = 'tuy'; loc.bo = 0; taiDanhSach(); };
   $('oDen').onchange = e => { loc.den = e.target.value || loc.den; loc.ky = 'tuy'; $('oKy').value = 'tuy'; loc.bo = 0; taiDanhSach(); };
   $('oGiao').onchange = e => { loc.chiGiao = e.target.checked; loc.bo = 0; taiDanhSach(); };
+  $('oGd').onchange = e => { loc.buoc = e.target.value; loc.bo = 0; taiDanhSach(); };
   $('oCs').onchange = e => { loc.cs = e.target.value; localStorage.setItem('vh_cs', loc.cs); loc.bo = 0; taiDanhSach(); };
   await taiDanhSach();
 }
@@ -995,12 +1002,13 @@ async function taiDanhSach() {
   $('soLieu').innerHTML = theSo([['', 'Tổng đơn', tat, 'tat'], ['chua_xong', 'Chưa bàn giao VC', n(...CHUA_GUI), 'vang'],
     ['dang_di', 'Đang vận chuyển', n('da_gui', 'dang_giao'), 'la'], ['khach_nhan', 'Khách đã nhận đủ', n('khach_nhan'), 'tim'],
     ['van_de', 'Phát sinh vấn đề', r.van_de, 'do']], loc.buoc);
+  // anh 15/12: dải nút chỉ giữ TRẠNG THÁI CHÍNH; các bước 01–08 sang ô chọn Giai đoạn. Cùng 1 bộ lọc loc.buoc: chọn giai đoạn thì không nút nào sáng
+  // (trừ Hãng đã giao / Khách nhận đủ có ở cả 2 chỗ); bấm nút thì ô Giai đoạn về "Tất cả giai đoạn".
   $('tabs').innerHTML = chipMau([['', 'Tất cả', tat, 'tat'], ['chu_y', 'Cần chú ý', r.chu_y, r.chu_y ? 'do' : 'xam'], ['van_de', 'Vấn đề', r.van_de, r.van_de ? 'do' : 'xam'],
-    ['cho_dong', '01 Yêu cầu xuất', n('cho_dong'), 'vang'], ['da_nhan', '02 Tiếp nhận', n('da_nhan'), 'duong'],
-    ['dc', '03–04 Điều chuyển', n('dieu_chuyen', 'da_dieu_chuyen'), 'nau'], ['da_dong', '05 Đã đóng', n('da_dong'), 'cam'],
-    ['da_dat_vc', '06 Đặt VC', n('da_dat_vc'), 'ngoc'], ['dang_di', '07 Bàn giao / đang đi', n('da_gui', 'dang_giao'), 'la'],
-    ['da_giao', 'Hãng đã giao', n('da_giao'), 'la'], ['khach_nhan', '08 Khách nhận đủ', n('khach_nhan'), 'tim'],
-    ['hoan', 'Hoàn', n('hoan'), 'do'], ['huy', 'Huỷ', n('huy'), 'xam']], loc.buoc);
+    ['chua_xong', 'Chưa bàn giao VC', n(...CHUA_GUI), 'vang'], ['dang_di', 'Đang vận chuyển', n('da_gui', 'dang_giao'), 'la'], ['da_giao', 'Hãng đã giao', n('da_giao'), 'la'],
+    ['khach_nhan', 'Khách nhận đủ', n('khach_nhan'), 'tim'], ['hoan', 'Hoàn', n('hoan'), 'do'], ['huy', 'Huỷ', n('huy'), 'xam']], loc.buoc);
+  $('oGd').innerHTML = '<option value="">Tất cả giai đoạn</option>' + GIAI_DOAN.map(([k, t, ...b]) => `<option value="${k}" ${loc.buoc === k ? 'selected' : ''}>${esc(t)} (${n(...b)})</option>`).join('');
+  $('oGd').classList.toggle('dang-loc', GIAI_DOAN.some(g => g[0] === loc.buoc));
   if (r.chu_y && loc.buoc !== 'chu_y') $('tabs').querySelector('[data-k="chu_y"]').classList.add('noi');
   chiaDeu($('tabs'));
   $('trang').querySelectorAll('#soLieu [data-k], #tabs [data-k]').forEach(x => x.onclick = () => { loc.buoc = x.dataset.k; loc.bo = 0; taiDanhSach(); });
