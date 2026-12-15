@@ -35,7 +35,7 @@ async function layVai(req: Request, ma: string, ten: string): Promise<Vai | stri
 }
 // ── Nhất Tín (API đối tác bằng tài khoản của shop: secret VH_NT_USER / VH_NT_PASS). Monsieur Claude 14/12/2026 ──
 // Tra: GET /v3/bill/tracking?bill_code= — API khớp cả mã tham chiếu nên trả cả vận đơn của người khác
-// → CHỈ nhận dòng có bill_code KHỚP ĐÚNG. Chỉ lấy trạng thái + lịch sử (giờ, việc, tỉnh / quận); bỏ tên / SĐT / địa chỉ / tiền.
+// → CHỈ nhận dòng có bill_code KHỚP ĐÚNG. Lưu trạng thái + lịch sử + thông tin vận đơn (vh_vd.nt, bỏ SĐT — đợt 2, 15/12/2026).
 // Máy chủ Nhất Tín chỉ nhận kết nối từ vùng Singapore (thử 14/12: ap-southeast-1 được; ap-northeast-1, us-east-1 hết giờ)
 // → trang + lịch gọi vh-api kèm header x-region: ap-southeast-1.
 const NT = 'https://apiws.ntlogistics.vn';
@@ -121,13 +121,23 @@ async function ntKeo(mvd: string, epGhep = false): Promise<{ ma_van_don: string;
   }
   const ls = b ? (Array.isArray(b.histories) ? b.histories : []).map((h: any) => ({
       luc: ntGio(h.loc_time), tt: String(h.operation || '').trim().slice(0, 200), ma: String(h.log_status || ''),
+      tinh: String(h.city || '').trim(), quan: String(h.district || '').trim(),
       noi: [h.district, h.city].map((x: unknown) => String(x || '').trim()).filter(Boolean).join(', ') }))
     .filter((h: any) => h.luc).sort((x: any, y: any) => x.luc < y.luc ? -1 : x.luc > y.luc ? 1 : 0) : [];
-  // Chỉ lấy tỉnh người nhận, ngày lấy, mã tham chiếu — KHÔNG lấy tên / SĐT / địa chỉ / tiền.
+  // Thông tin vận đơn (anh 15/12: "collect toàn bộ thông tin đơn từ nền tảng vận chuyển"): giữ mọi trường trừ SĐT + hành trình
+  // (hành trình đã ở vc_ls). Tên / địa chỉ / chữ ký người nhận + tiền: chỉ vai Quản trị / Quản lý xem (vh__nt_xem trong SQL).
+  let nt: Record<string, unknown> | null = null;
+  if (b) {
+    nt = {};
+    for (const [k, x] of Object.entries(b)) {
+      if (/phone|^histories$/i.test(k) || x === null || x === undefined) continue;
+      nt[k] = typeof x === 'string' ? x.trim().slice(0, 500) : x;
+    }
+  }
   const kq = await rpc('vh__vc_ghi_sv', { p_ma_van_don: mvd, p_tt_id: b ? Number(b.bill_status_id) || null : null,
     p_tt: b ? String(b.bill_status_desc || '').trim() : null, p_du_kien: b ? ntNgay(b.date_expected) : null, p_ls: b ? ls : null, p_loi: loi,
     p_tinh_nhan: b ? String(b.receiver_province || '').trim() : null, p_ngay_lay: b ? ntNgay(b.date_pickup) : null,
-    p_ref: b ? String(b.ref_code || '').trim() : null, p_luc: null });
+    p_ref: b ? String(b.ref_code || '').trim() : null, p_luc: null, p_nt: nt });
   let gh: unknown;
   if (b && (kq?.can_ghep || epGhep)) gh = await ghep(mvd, b).catch(e => ({ loi: String((e as Error).message || e).slice(0, 160) }));
   return { ma_van_don: mvd, buoc: kq?.buoc, tt: b ? b.bill_status_desc : undefined, loi: loi || undefined, ghep: gh };

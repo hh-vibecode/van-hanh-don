@@ -23,7 +23,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
     hoặc dịch vụ tổng hợp trả phí (TrackingMore / AfterShip có hỗ trợ cả Viettel Post lẫn Nhất Tín).
 
 ## 3. Thiết kế (đang chạy từ 09/12 — `supabase-schema-vh.sql`, `supabase/functions/vh-api`, `index.html`)
-- Bước: Sale lên đơn (tự lấy từ `kiot_orders`, không ai nhập lại) → Chờ đóng → Đã đóng → Đã gửi VC → Đang giao → Đã giao / Hoàn.
+- Bước: Sale lên đơn (tự lấy từ `kiot_orders`, không ai nhập lại) → **Chờ kho nhận → Kho đã nhận** (thêm 15/12) → Đã đóng → Đã gửi VC → Đang giao → Đã giao / Hoàn.
   Đơn Kiot trạng thái Huỷ tự hiện "Đã huỷ (Kiot)". "Đang giao" / "Đã giao" / "Hoàn" tự chuyển theo API Nhất Tín (từ 14/12, `supabase-schema-vh-vc.sql`).
 - **Luồng vận hành (làm lại 14/12 theo tin gốc anh):** đơn DH tự vào từ Kiot → kho mở Đơn hàng → chip "Chưa gửi" → bấm đơn → phiếu
   bước 2 "✓ Xác nhận đã đóng" → bước 3 chọn hãng + mã vận đơn (hoặc cuối ngày bấm "Dán danh sách mã vận đơn" ở chip "Chưa gửi") → Nhất Tín tự chuyển Đang giao / Đã giao / Hoàn.
@@ -38,7 +38,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   dải trạng thái có số đếm → hàng **Bộ lọc** (**Cơ sở** — chi nhánh Kiot, có số đơn, nhớ trên máy; Thời gian, Từ / Đến ngày luôn hiện, Chỉ đơn giao đi, "Hiển thị x/y") → **bảng** (STT, mã + bước, khách, Sale · cơ sở,
   vận chuyển, ảnh / video, tiền cho Quản lý, nút Tra cứu / Xử lý). Cột danh sách hẹp (chia đôi) thì bỏ bớt cột, hẹp nữa thành thẻ (`@container trai`).
   Điện thoại = thanh xanh trên + **thanh dưới đáy** (Đơn hàng · Vận đơn · tên người → menu). Màu vẫn theo logo THT, không lấy màu GHN.
-- **Phiếu đơn (14/12 tối, anh: "đi từng bước giống phiếu thu kế toán")** — trang 1 đơn = PHIẾU 5 bước, khung như phiếu thu / chi app kế toán: cột mốc bên trái
+- **Phiếu đơn (14/12 tối, anh: "đi từng bước giống phiếu thu kế toán"; 15/12 thêm bước Kho xác nhận → 6 bước, xem mục 3f)** — trang 1 đơn = PHIẾU 5 bước, khung như phiếu thu / chi app kế toán: cột mốc bên trái
   (BƯỚC n, tên, trạng thái: xanh lá = xong, vàng = đang làm, đỏ = huỷ, xám = chưa tới) + ô xử lý bên phải, cột "Hoạt động" (nhật ký) bên phải trên máy tính.
   1 Lên đơn (Kiot, hàng) → 2 Đóng hàng (ảnh / video + "✓ Xác nhận đã đóng") → 3 Gửi vận chuyển (hãng + mã + ảnh bàn giao + "✓ Xác nhận đã gửi") →
   4 Vận chuyển (trạng thái hãng, 3 điểm hành trình gần nhất) → 5 Giao tới khách (Nhất Tín tự chốt khi hãng báo giao / hoàn; hãng khác bấm tay).
@@ -88,7 +88,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **Máy chủ Nhất Tín CHỈ nhận kết nối từ vùng Singapore** (thử 14/12: ap-southeast-1 được; ap-northeast-1, us-east-1, vùng mặc định gần VN → hết giờ).
   → trang + lịch gọi `vh-api` kèm header `x-region: ap-southeast-1`. Đổi / thêm Edge gọi Nhất Tín phải giữ header này.
 - **API tra khớp cả mã tham chiếu → trả vận đơn của shop khác** (gõ `123456789` ra 10 vận đơn lạ kèm tên / SĐT người nhận).
-  Edge chỉ nhận dòng bill_code KHỚP ĐÚNG; chỉ lưu trạng thái + hành trình (giờ, việc, quận / tỉnh), không lưu tên / SĐT / địa chỉ / tiền.
+  Edge chỉ nhận dòng bill_code KHỚP ĐÚNG. Đến 14/12 chỉ lưu trạng thái + hành trình; **từ 15/12 lưu đủ trường hãng trả vào `vh_vd.nt`** (mục 3f) — KHÔNG BAO GIỜ lưu SĐT (Edge bỏ mọi khoá có "phone").
   Chữ hành trình của hãng có thể chứa tên gọi người nhận ("Trả vận đơn cho …") và tên nhân viên hãng — chỉ hiện trong app (cần mã).
 - Tra được cả vận đơn không tạo qua API (đơn tạo trên web / gửi ở bưu cục) — đã thử bằng vận đơn có thật.
 - **Trang "Nhất Tín" (#/nt, 14/12 — anh: "giao diện theo dõi các đơn của mình đang được Nhất Tín xử lý")**: mọi vận đơn Nhất Tín của shop,
@@ -116,7 +116,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   đơn đã có mã vận đơn khác **−40** · đơn đã giao / huỷ **−30**. **Tự gắn khi COD > 0, ≥ 75 điểm và hơn đơn thứ 2 ≥ 25**; còn lại lưu 5 gợi ý.
 - Chạy tự động lần đầu Nhất Tín trả thông tin của vận đơn chưa gắn (dán mã, Excel, webhook → lịch kéo). Kho xem / chọn ở trang Vận đơn → chip "Chưa gắn đơn"
   hoặc trang vận đơn → thẻ "Ghép đơn Kiot" (Gắn / Dò lại / gõ mã DH tay). Gắn: đơn Chờ đóng / Đã đóng → Đã gửi VC rồi theo trạng thái hãng.
-- Tên người nhận chỉ dùng trong bộ nhớ Edge để chấm điểm, KHÔNG lưu. Gợi ý không trả tiền đơn cho vai Thủ kho.
+- Tên người nhận: đến 14/12 chỉ dùng trong bộ nhớ Edge để chấm điểm; từ 15/12 có lưu ở `vh_vd.nt` (chỉ Quản lý / Quản trị xem, mục 3f). Gợi ý không trả tiền đơn cho vai Thủ kho.
 - Thử thật 14/12 trên 8 vận đơn anh gửi ảnh: **7/8 tự gắn đúng** (trùng kết quả dò tay trước đó: DH003153, 3160, 3168, 3173, 3188, 3212, 3219 — 85–110 điểm);
   CP17786879999 (COD 6.568.000, Bình Dương) không có đơn Kiot khớp → để kho xem.
 - **14/12 chiều — nhập file anh để Desktop `COD_Report_01012026_31122026.xlsx`** (báo cáo thu hộ Nhất Tín cả năm: 72 vận đơn có COD, 06/01–10/12,
@@ -124,6 +124,26 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   · **34 không khớp đơn DH**, trong đó 5 khớp tiền hoá đơn BÁN THẲNG (app không theo — anh chốt chỉ DH) và **29 (COD 401.696.060đ) không có hoá đơn Kiot nào
   cùng số tiền** trong 30 ngày trước → 7 ngày sau ngày gửi. Vì sao ghép khó: đơn Kiot gần như không ghi tỉnh giao (giao_khu_vuc trống), tên khách Kiot
   là tên đại lý / mã, hay có 2 đơn cùng số tiền; hoá đơn lập trước ngày gửi tới 2–4 tuần; COD làm tròn.
+
+## 3f. Đợt 15/12/2026 — màu chuẩn, đủ trường Nhất Tín, số kiện, cảnh báo, bảng kê, bước Kho xác nhận (`supabase-schema-vh-dot2.sql`)
+- **Màu trạng thái chuẩn** (nhãn, chip lọc có chấm màu, thẻ số liệu): xám chưa làm · vàng chờ · xanh dương đang đi · xanh lá xong · cam hoàn / chậm · đỏ huỷ / sự cố.
+  Đơn hàng: 4 thẻ (Tổng đơn · Chưa gửi · Đang vận chuyển · Giao thành công) + chip Tất cả · Cần chú ý · Chờ kho nhận · Đang chuẩn bị · Đã gửi VC · Đang giao · Đã giao · Hoàn · Huỷ.
+  Vận đơn: 4 thẻ như web Nhất Tín (Tổng vận đơn · Chờ lấy hàng · Đang xử lý · Giao thành công) + chip có màu.
+- **Bước Kho xác nhận** (bước 2 phiếu): đơn mới = "Chờ kho nhận"; kho bấm "✓ Xác nhận nhận đơn" (kèm ghi chú: thiếu mã nào, hẹn ngày…) hoặc nút "Nhận đơn" ngay trên dòng danh sách
+  → "Kho đã nhận" (`vh_don.buoc = 'da_nhan'`). Không bắt buộc: đóng / khai mã từ Chờ kho nhận vẫn được (quét ghi chú HĐ / ghép vận đơn vẫn đẩy thẳng sang Đã gửi VC).
+- **Đóng hàng**: ô Số kiện (1–999) + Người kiểm → `vh_don.so_kien`, `nguoi_kiem`. Vận đơn Nhất Tín có `package_no` → `vh_vd.so_kien`; phiếu hiện "đã gửi x/y kiện".
+- **Đủ trường Nhất Tín** → `vh_vd.nt` (jsonb): cân, cân quy đổi, kích thước, số kiện, dịch vụ, HTTT, COD, từng loại phí, YC khi giao, nội dung hàng, ngày lấy / giao / dự kiến,
+  tên + địa chỉ + quận / tỉnh người gửi / nhận, người nhận ký, link ảnh hãng. Hành trình lưu thêm tỉnh / quận riêng. Đã kéo bù 72/73 vận đơn cũ (1 mã hãng chưa thấy).
+  API KHÔNG có: ngày tạo vận đơn, nhân viên giao, bưu cục giao. "Tổng cước" = total_fee − cod_fee (như web Nhất Tín).
+- **Ai xem gì** (`vh__nt_xem`): Thủ kho / mã chung KHÔNG thấy tên + địa chỉ người nhận, tiền thu hộ, các loại phí, tổng cước (chỉ thấy quận / tỉnh, HTTT, YC khi giao).
+  Quản lý / Quản trị thấy hết. SĐT người nhận: hãng che toàn bộ, app không lưu.
+- **Trang chi tiết vận đơn giống web Nhất Tín**: đầu trang mã + nút Chép + nhãn, mã tham chiếu / ngày giao dự kiến; khối người gửi → người nhận; "Thông tin thanh toán (ĐVT: VNĐ)";
+  "Thông tin dịch vụ & hàng hoá"; thẻ Ghép đơn Kiot; bảng "Hành trình đơn hàng" Thời gian · Vận hành · Tỉnh thành · Quận huyện (dòng mới nhất tô vàng).
+  Danh sách vận đơn: STT · Mã + nhãn · Đơn Kiot · Người nhận · Hành trình mới nhất · Dịch vụ / hàng hoá · HTTT · (Tiền thu hộ · Tổng cước: Quản lý) · Tra cứu.
+- **Cảnh báo "Cần chú ý"** (`vh__canh_don`, `vh__canh_vd`): sự cố / không phát được / huỷ / lỗi lấy (đỏ) · thiếu kiện (so với số kiện kho ghi) · quá ngày giao dự kiến ·
+  Nhất Tín: gửi > 4 tiếng hãng chưa lấy · đang đi mà 24 tiếng không đổi trạng thái · chưa gửi quá 1 ngày.
+- **Bảng kê bàn giao** (nút "In bảng kê" thanh trên, `vh_bang_ke`): chọn ngày + hãng → các đơn chuyển sang Đã gửi VC trong ngày (theo giờ VN, lọc theo cơ sở đang chọn):
+  STT · mã đơn · mã vận đơn · khách · điểm đến · số kiện (kho chưa ghi thì lấy số hãng báo, ghi "theo hãng") · dải số kiện · thực nhận · ghi chú + ô ký 2 bên. Tên khách che bớt với vai Thủ kho.
 
 ## 4. ĐANG CHỜ ANH
 1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
@@ -134,22 +154,18 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 3. 29 vận đơn Nhất Tín 2026 (COD 401.696.060đ) không có hoá đơn Kiot nào cùng số tiền — hàng gửi đi có lên hoá đơn Kiot không, hay COD gồm nhiều đơn /
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
-4. **15/12 — đề xuất đợt sửa mới, CHỜ ANH DUYỆT** (anh gửi 4 ảnh trang Nhất Tín: danh sách + chi tiết vận đơn; luồng ChatGPT "Quy chuẩn mã kiện hàng";
-   anh: "đồng bộ màu bộ filter cho chuẩn — đỏ huỷ, xanh lá hoàn thành, vàng…", "bổ sung các trường", "collect toàn bộ thông tin đơn từ nền tảng vận chuyển").
-   Em đã gửi anh đề xuất trong chat: (A) màu trạng thái chuẩn — xám chưa làm · vàng chờ · xanh dương đang đi · xanh lá xong · cam hoàn / chậm · đỏ huỷ / sự cố,
-   chip lọc mang màu trạng thái; (B) lưu đủ trường API Nhất Tín (cân, kích thước, số kiện, dịch vụ, COD, từng loại phí, HTTT, YC khi giao, ngày giao, quận / phường,
-   chữ ký) + trang chi tiết vận đơn như web Nhất Tín + danh sách thêm cột; (C) số kiện + "đã gửi x/y kiện"; (D) cảnh báo nội bộ mới; (E) bảng kê bàn giao in được.
-   Hỏi anh: lưu tên + địa chỉ người nhận? (API che SĐT người nhận hoàn toàn); tiền / phí cho vai nào xem; mã kiện + in tem, Zalo OA báo khách — làm sau hay không.
-   Kiểm API 15/12: KHÔNG có ngày tạo vận đơn, nhân viên giao, bưu cục giao (web có) → không lấy được; total_fee = cước + phí thu hộ (web "Tổng cước" không gồm phí thu hộ).
-
 ## 5. ĐANG NỢ
 - Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app — phiên MKT làm): bảng `vh_don/buoc/tep/ma/sai`, bucket `vh-don`,
   bảng `vh_vd/hd_quet/tk/phien`, Edge `vh-api`, lịch pg_cron `vh-xoa-video-90n` (2h40 sáng VN), secret Vault `vh_cron_key`. Đọc `kiot_orders` qua hàm security definer (bảng này từ nay chỉ `authenticated` đọc — đã kiểm 09/12, không lộ cho anon).
 - Viettel Post: nối webhook khi anh xác nhận mục Cấu hình webhook (mục 3b). Đăng ký thêm vào quy ước Supabase: lịch `vh-keo-nhattin`, secret `VH_NT_USER/PASS`.
 - Dung lượng: theo dõi bucket `vh-don` (gói Pro 100 GB chung). Ước 1 đơn ~1 MB ảnh + 10–40 MB video; video tự xoá sau 90 ngày.
 - Thử trên điện thoại thật (chụp / quay, tải video lớn qua 4G).
+- Để sau (anh chưa chốt làm, 15/12): mã kiện riêng + in tem 100×150, Zalo OA báo khách, quy trình 10 bước / khu tập kết, thao tác ghi sang Nhất Tín (in đơn, yêu cầu hoàn, huỷ).
+- Bước Kho xác nhận / số kiện CHƯA được thủ kho bấm thật lần nào — đợi đơn thật đầu tiên rồi soát nhật ký.
 
 ## 6. ĐÃ CHỐT
+- **15/12/2026 anh duyệt đề xuất A–E ("auke nhé, triển đi") + "thêm bước xác nhận của kho trước khi đóng hàng" + "giao diện xem trình bày giống Nhất Tín"** → mục 3f.
+  Câu em hỏi anh chưa trả lời, em làm theo đề xuất: LƯU tên + địa chỉ người nhận nhưng chỉ Quản lý / Quản trị xem; tiền / phí chỉ Quản lý trở lên; mã kiện + tem, Zalo OA để sau.
 - **14/12/2026 tối anh: "thêm bộ lọc từng cơ sở nữa"** → ô "Cơ sở" đầu hàng Bộ lọc trang Đơn hàng (cơ sở = chi nhánh Kiot `branch_name`: Tổng kho sỉ Shidai / Đồ Thờ Chánh Tâm / Đồ thờ Hiền Thủy). `vh_ds` thêm `p_cs` (`supabase-schema-vh-cs.sql`).
 - **14/12/2026 tối anh gửi ảnh trang quản lý đơn GHN: "giao diện về nang như này đi"** → khung menu trái + thanh tìm + bảng (mục 3). Nút "Dán mã vận đơn"
   lên thanh trên, hiện ở mọi chip (trước chỉ ở chip "Chưa gửi").
@@ -178,6 +194,14 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **15/12/2026** — Đợt sửa mục 3f. Chạy `supabase-schema-vh-dot2.sql` (lần 1 lỗi "function vh__vc_ghi_sv already exists" do em viết `create function` → sửa `create or replace`, chạy lại được;
+  file chạy lại nhiều lần không hỏng). Triển khai `vh-api` (lưu nt, bỏ SĐT). Kéo bù 72/73 vận đơn: 307 kiện; kiểm 0 dòng có "phone", 0 dòng còn histories.
+  Kiểm quyền bằng tài khoản thử tạm (vai Quản lý) + mã chung: Thủ kho không có tên / địa chỉ / COD / phí ở vh_vd_ds, vh_vd_ct, vh_don_ct, vh_bang_ke; Quản lý có; không ai có SĐT.
+  anon chỉ gọi được 14 hàm trang, hàm nội bộ đã thu quyền. Chụp Edge ẩn với dữ liệu THẬT (đăng nhập tài khoản thử, chỉ đọc) 1440px + khung 390px cả 2 vai, bảng kê ngày 08/12.
+  Lỗi gặp + đã sửa: khung thanh toán / dịch vụ 2 cột trong ô chia đôi làm số tiền xuống dòng ("270.06 / 5"); nhãn cảnh báo đè sang cột Khách khi chia đôi; bảng hành trình
+  trong phiếu tràn ngang → gộp tỉnh + quận 1 cột; nhãn "Sự cố · Sự cố" lặp; bảng kê hiện "chưa ghi" dù hãng báo số kiện; nút chép dùng ký tự lạ → chữ "Chép";
+  lỗi ghép mã do Git Bash đổi "//" đầu dòng thành "/" (2 chỗ chú thích, đã sửa trước khi chạy).
+  Tài khoản thử, phiên, ảnh chụp, hồ sơ trình duyệt tạm đã xoá. CHƯA: bấm ghi thật (Nhận đơn / số kiện / Đã đóng) — không muốn đổi đơn thật; chưa thử điện thoại thật; chưa in giấy thật.
 - **14/12/2026 tối** — Bộ lọc cơ sở (mục 6). Chạy `supabase-schema-vh-cs.sql` (vh_ds thêm p_cs, trả số đơn từng cơ sở). Gọi thật bằng mã chung 15/11–14/12: tất cả 55 = Shidai 40 + Chánh Tâm 11 + Hiền Thủy 4; lọc Chánh Tâm ra đúng 11 đơn, số trên dải trạng thái theo cơ sở; cơ sở lạ → 0. Trang Vận đơn Nhất Tín CHƯA lọc theo cơ sở (vận đơn chưa gắn đơn không biết cơ sở). CHƯA chụp thử giao diện.
 - **14/12/2026 tối** — Khung app kiểu trang quản lý đơn GHN (mục 3). Chụp thử bằng Edge ẩn + dữ liệu giả (không gọi máy chủ thật): 1440px danh sách /
   mở đơn / trang Vận đơn, 1920px mở đơn, 390px (khung nhúng — Edge ẩn không chụp hẹp hơn 492px) danh sách / phiếu. Lỗi gặp + đã sửa: chia đôi ở 1440px cột tiền
