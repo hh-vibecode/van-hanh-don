@@ -243,7 +243,8 @@ Deno.serve(async (req) => {
       const maDh = String(b.ma_dh || '').toUpperCase().trim(), gd = String(b.giai_doan || '');
       const duoi = String(b.duoi || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'bin';
       if (!MA_DH.test(maDh)) return traJ({ loi: 'Mã đơn không hợp lệ' }, 400);
-      if (!['dong', 'gui', 'khac'].includes(gd)) return traJ({ loi: 'Giai đoạn không hợp lệ' }, 400);
+      // giai đoạn = bước có ảnh của luồng 8 bước (15/12): yc · dieu_chuyen · dc_xong · dong · dat_vc · gui · nhan · van_de · khac
+      if (!['dong', 'gui', 'khac', 'yc', 'dieu_chuyen', 'dc_xong', 'dat_vc', 'nhan', 'van_de'].includes(gd)) return traJ({ loi: 'Giai đoạn không hợp lệ' }, 400);
       const path = `${maDh}/${gd}-${gioVN()}-${crypto.randomUUID().slice(0, 8)}.${duoi}`;
       const r = await fetch(`${SB}/storage/v1/object/upload/sign/${B}/${path}`, { method: 'POST', headers: hSK, body: '{}' });
       const j = await r.json().catch(() => ({}));
@@ -253,7 +254,10 @@ Deno.serve(async (req) => {
     if (b.viec === 'gan') {
       const id = await rpc('vh__them_tep_sv', { p_ma_dh: String(b.ma_dh || ''), p_giai_doan: String(b.giai_doan || ''),
         p_kieu: b.kieu === 'video' ? 'video' : 'anh', p_duong_dan: String(b.path || ''), p_kich_thuoc: Number(b.kich_thuoc) || null,
-        p_nguoi: v.ten, p_nguoi_id: v.id });
+        p_nguoi: v.ten, p_nguoi_id: v.id,
+        // định vị lúc chụp (nếu máy cho phép) — SQL kiểm khoảng hợp lệ
+        p_vi_do: Number.isFinite(Number(b.vi_do)) && b.vi_do !== null ? Number(b.vi_do) : null,
+        p_kinh_do: Number.isFinite(Number(b.kinh_do)) && b.kinh_do !== null ? Number(b.kinh_do) : null });
       return traJ({ id });
     }
     if (b.viec === 'xoa') {

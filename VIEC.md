@@ -150,18 +150,24 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **Bảng kê bàn giao** (nút "In bảng kê" thanh trên, `vh_bang_ke`): chọn ngày + hãng → các đơn chuyển sang Đã gửi VC trong ngày (theo giờ VN, lọc theo cơ sở đang chọn):
   STT · mã đơn · mã vận đơn · khách · điểm đến · số kiện (kho chưa ghi thì lấy số hãng báo, ghi "theo hãng") · dải số kiện · thực nhận · ghi chú + ô ký 2 bên. Tên khách che bớt với vai Thủ kho.
 
+## 3g. Luồng 8 bước theo bộ tin nhắn nhóm "THT - Hệ Thống" (15/12/2026 — `supabase-schema-vh-8buoc.sql`, Edge `vh-api`, `index.html`)
+- Bước đơn (`vh_don.buoc`): `cho_dong` 01 Yêu cầu xuất (vàng) → `da_nhan` 02 Tiếp nhận (xanh dương) → `dieu_chuyen` 03 (nâu) → `da_dieu_chuyen` 04 (trắng)
+  → `da_dong` 05 Đã đóng (cam) → `da_dat_vc` 06 Đặt vận chuyển (xanh ngọc) → `da_gui` 07 Bàn giao VC (xanh lá) → `dang_giao` / `da_giao` (hãng báo) → `khach_nhan` 08 Khách nhận đủ (tím).
+  `hoan` đỏ, `huy` (Kiot huỷ) xám. 03–04 chỉ hiện khi kho tích "Cần điều chuyển" lúc tiếp nhận; không thì ghi "Không cần điều chuyển".
+- Thông tin từng bước lưu `vh_don.ct` (jsonb, ghép theo khoá): `yc` (hãng, ai trả cước, COD, ngày xuất, ghi chú) · `nhan` (QL kho, phân công, điều chuyển, từ cơ sở, dự kiến xong) ·
+  `dc` (mã DC, từ → về, hàng – SL, thực hiện, yêu cầu, hạn) · `dc_xong` (x/y, kiểm nhận, KT cập nhật phần mềm) · `dong` (người đóng; số kiện + người kiểm vẫn ở cột riêng) ·
+  `dat_vc` (cước, ai trả, COD, dự kiến lấy; hãng + mã vận đơn ở cột riêng) · `ban_giao` (kiện, người bàn giao, xác nhận tài xế) · `nhan_hang` (x/y kiện, tình trạng, NVKD, giờ).
+  Nhật ký `vh_buoc.ct` giữ bản ghi từng lần; lưu lại 1 bước đã qua hiện "Cập nhật: <bước>".
+- Ảnh / video theo bước (`vh_tep.giai_doan`): yc, dieu_chuyen, dc_xong, dong, dat_vc, gui, nhan, van_de. **Kèm định vị**: lúc tải, trang xin vị trí máy (không cho vẫn tải được)
+  → `vh_tep.vi_do / kinh_do`; ô ảnh có nút "Vị trí" mở Google Maps.
+- **Phát sinh vấn đề**: `vh_don.van_de` {nd, so_lieu, de_xuat, nguoi, luc} — khung đỏ trên cùng phiếu tới khi bấm "Đã xử lý xong"; không đổi bước đơn. Chip + thẻ "Vấn đề".
+- Cảnh báo thêm (`vh__canh_them`): vấn đề đang mở; **trễ hẹn** = quá "dự kiến hoàn thành" (02) khi chưa đóng, quá hạn điều chuyển (03), quá giờ dự kiến lấy + 1 tiếng (06).
+- Vai tài khoản thêm **Kinh doanh** (`kd`), **Kế toán** (`kt`). Hiện mọi vai ghi được mọi bước (anh: "cứ mở hết ra"); nhãn bộ phận trên từng bước chỉ để biết bước của ai.
+  Khoá theo vai sau: kiểm `tk.vai` trong `vh_cap_nhat` theo khoá ct.
+- Nhất Tín: đơn ở 06 / 07 / đang giao tự sang Đang giao / Hãng đã giao theo hãng; 08 do Kinh doanh bấm (hãng báo giao chưa phải khách nhận đủ). Bảng kê bàn giao bỏ đơn trước 07.
+- Máy tính (≥ 1000px): chữ nhỏ + nhẹ hơn (13,5px, bớt đậm), danh sách rộng hết màn (bỏ giới hạn 1480px) — anh so với web Nhất Tín "nhìn gọn mà vừa đủ", "rộng hơn mình". Điện thoại giữ nút to.
+
 ## 4. ĐANG CHỜ ANH
-0. **15/12 — BỘ TIN NHẮN 8 BƯỚC (nhóm Zalo "THT - Hệ Thống", tin kèm: "Đây bộ tin nhắn a cần sử dụng") — em đã gửi đề xuất, CHỜ ANH DUYỆT.**
-   Mẫu (ví dụ HD001256 – ĐT ABC): 🟡01 Yêu cầu xuất hàng (KD: hãng + ai trả cước, COD, ngày yêu cầu xuất, NVKD, ghi chú đóng gói, đơn đính kèm) ·
-   🔵02 Đã tiếp nhận đơn (Kho: QL kho, phân công người đóng, có điều chuyển không – từ cơ sở nào, dự kiến xong) ·
-   🟤03 Yêu cầu điều chuyển (mã DC, cơ sở → kho tổng, hàng + SL, người làm, người yêu cầu, hạn, phiếu) ·
-   ⚪04 Đã hoàn tất điều chuyển (Kho – KT: SL x/y, kiểm nhận, KT cập nhật phần mềm, ảnh) ·
-   🟠05 Đã đóng hàng (tổng kiện + dải 01/08→08/08, người đóng, người kiểm, ảnh, @KT đặt vận chuyển) ·
-   🚛06 Đã đặt vận chuyển (KT: kiện, hãng + mã vận đơn, cước + ai trả, COD, dự kiến lấy, vận đơn) ·
-   🟢07 Đã bàn giao VC (kiện x/y, người bàn giao, người xác nhận, giờ, ảnh + chứng từ, @NVKD báo khách) ·
-   🟣08 Khách đã nhận đủ (KD: x/y kiện, tình trạng, người xác nhận, giờ, xác nhận của khách) ·
-   🔴 Phát sinh vấn đề – chờ xử lý (mọi bộ phận: nội dung, số liệu, người báo, đề xuất, ảnh, @3 người).
-   Trước đó anh gửi ảnh bảng 6 trạng thái (vàng / xanh dương / cam / xanh lá bàn giao / đỏ / tím khách nhận) + định vị kèm ảnh.
 1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
    phương thức POST, header Authorization = dòng `NT_WEBHOOK_TOKEN` trong `vh-keys.local.txt` (máy anh). Cài xong báo em soát vận đơn đầu tiên đẩy về.
    Nhất Tín đã nối API (14/12). Đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
@@ -177,9 +183,14 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Dung lượng: theo dõi bucket `vh-don` (gói Pro 100 GB chung). Ước 1 đơn ~1 MB ảnh + 10–40 MB video; video tự xoá sau 90 ngày.
 - Thử trên điện thoại thật (chụp / quay, tải video lớn qua 4G).
 - Để sau (anh chưa chốt làm, 15/12): mã kiện riêng + in tem 100×150, Zalo OA báo khách, quy trình 10 bước / khu tập kết, thao tác ghi sang Nhất Tín (in đơn, yêu cầu hoàn, huỷ).
-- Bước Kho xác nhận / số kiện CHƯA được thủ kho bấm thật lần nào — đợi đơn thật đầu tiên rồi soát nhật ký.
+- Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
+- Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **15/12/2026 anh: "auke xác nhận làm đi, phần zalo bỏ qua"** → làm luồng 8 bước theo bộ tin nhắn nhóm "THT - Hệ Thống" ("Đây bộ tin nhắn a cần sử dụng"; 🟡01 Yêu cầu xuất ·
+  🔵02 Tiếp nhận · 🟤03 Yêu cầu điều chuyển · ⚪04 Hoàn tất điều chuyển · 🟠05 Đã đóng · 🚛06 Đặt vận chuyển · 🟢07 Bàn giao VC · 🟣08 Khách nhận đủ · 🔴 Phát sinh vấn đề),
+  màu theo mẫu, vai Kinh doanh / Kế toán, ảnh kèm định vị (mục 3g). KHÔNG gửi tin Zalo. Anh hỏi chữ to hơn Nhất Tín + "nó rộng hơn mình" → chữ gọn, khung rộng (mục 3g).
+  "luồng này làm xong, tầm 30p hãn push lên".
 - **15/12/2026 chiều anh: "xem được hết nhé, cứ mở hết ra t xử lý sau"** → mọi vai xem hết dữ liệu (mục 3f). **"chia cột chia hàng chuẩn ra cho dễ nhìn" + "xem tham khảo thằng này"** (ảnh web Nhất Tín)
   → bảng kẻ ô. **"cột bên trái auto ẩn đi, để phần lộ ra bé thôi"** → menu trái tự thu.
 - **15/12/2026 anh duyệt đề xuất A–E ("auke nhé, triển đi") + "thêm bước xác nhận của kho trước khi đóng hàng" + "giao diện xem trình bày giống Nhất Tín"** → mục 3f.
@@ -212,6 +223,14 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **15/12/2026 chiều** — Luồng 8 bước (mục 3g). Chạy `supabase-schema-vh-8buoc.sql` (thêm cột / bước / hàm, chỉ cộng thêm — bản web cũ vẫn chạy trong lúc chờ), triển khai lại `vh-api`
+  (giai_doan mới + định vị). Thử thật trên 1 đơn CŨ (DH002707, đặt 16/09) bằng tài khoản thử vai Kinh doanh: đi 01→02 (có điều chuyển)→03→04→05 (3 kiện)→06→mở vấn đề→đóng vấn đề
+  →07→lưu lại bước 06→08: đúng bước, ct ghép đúng, nhật ký 11 dòng; trễ hẹn bật khi quá dự kiến; chip Vấn đề đếm đúng; chặn bước sai + vấn đề thiếu nội dung. Chụp Edge ẩn 1440px
+  (chia đôi) + 492px. Sau đó xoá hết dấu vết đơn đó (vh_don / vh_buoc = 0) + tài khoản / phiên thử + ảnh + hồ sơ tạm.
+  Lỗi gặp + đã sửa: script thử đọc sai trường đăng nhập + khoảng ngày > 400 (ghi dở 2 dòng, đã xoá trước khi chạy lại); nhãn "01 Yêu cầu xuất hàng" dài đè sang cột Khách
+  khi chia đôi → rút nhãn + cho xuống dòng; em đặt nhầm nhãn "Ghi chú Kiot" cho ghi chú của app → "Ghi chú gần nhất"; chụp Edge dùng lại 1 hồ sơ → ra ảnh cũ (dùng hồ sơ mới mỗi lần).
+  CHƯA: tải ảnh thật + định vị (cần điện thoại thật, Edge ẩn không chụp / không có GPS); Nhất Tín ở bước 06 (đơn thử dùng hãng "Khác" để không gọi Nhất Tín); điện thoại thật.
+  Lưu ý: ghi chú lúc "Đã xử lý xong" vấn đề cũng thành "Ghi chú gần nhất" của đơn (như ghi chú các bước khác).
 - **15/12/2026 chiều** — Mở xem hết cho mọi vai (`supabase-schema-vh-mo-xem.sql`, chạy 2 lần được; vh_vd_ds thêm người gửi + nội dung hàng), bảng kẻ ô kiểu Nhất Tín, menu trái tự thu.
   Chụp Edge ẩn dữ liệu thật vai Thủ kho (tài khoản thử, đã xoá): 1440 / 1366px trang Vận đơn, chia đôi Đơn hàng, khung 390px. Lỗi gặp + đã sửa: kiểu ô mới đè luật ẩn cột → khi chia đôi hiện đủ cột
   vỡ bảng (thêm !important); đầu cột "HTTT" dính "Tiền thu hộ"; 1366px tràn cột Thao tác (nới mốc ẩn cột). Menu bung khi rê chuột chỉ chụp ép (Edge ẩn không rê chuột được) — CHƯA thử chuột thật.
