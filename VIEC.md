@@ -151,10 +151,17 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   STT · mã đơn · mã vận đơn · khách · điểm đến · số kiện (kho chưa ghi thì lấy số hãng báo, ghi "theo hãng") · dải số kiện · thực nhận · ghi chú + ô ký 2 bên. Tên khách che bớt với vai Thủ kho.
 
 ## 4. ĐANG CHỜ ANH
-0. **15/12 anh gửi ảnh bảng trạng thái (không kèm lời)** — 6 trạng thái có màu + người làm + nơi làm + đính kèm: vàng Yêu cầu đóng hàng (NV kinh doanh, đơn + điểm giao) ·
-   xanh dương Đã tiếp nhận đơn (quản lý / điều phối kho, người phụ trách) · cam Đã đóng hàng chờ VC (NV kho, ảnh + định vị) · xanh lá Đã bàn giao VC (kho / giao vận, ảnh + định vị + vận đơn) ·
-   đỏ Phát sinh vấn đề (người xử lý, ảnh + định vị) · tím Khách đã nhận đủ hàng (Sale / giao vận, xác nhận + định vị). Khác app hiện tại: màu (app đang xanh lá = giao xong), có định vị,
-   người phụ trách, nút báo "Phát sinh vấn đề" tay, Sale xác nhận khách nhận đủ. Em hỏi anh có áp theo bảng này không — chưa làm.
+0. **15/12 — BỘ TIN NHẮN 8 BƯỚC (nhóm Zalo "THT - Hệ Thống", tin kèm: "Đây bộ tin nhắn a cần sử dụng") — em đã gửi đề xuất, CHỜ ANH DUYỆT.**
+   Mẫu (ví dụ HD001256 – ĐT ABC): 🟡01 Yêu cầu xuất hàng (KD: hãng + ai trả cước, COD, ngày yêu cầu xuất, NVKD, ghi chú đóng gói, đơn đính kèm) ·
+   🔵02 Đã tiếp nhận đơn (Kho: QL kho, phân công người đóng, có điều chuyển không – từ cơ sở nào, dự kiến xong) ·
+   🟤03 Yêu cầu điều chuyển (mã DC, cơ sở → kho tổng, hàng + SL, người làm, người yêu cầu, hạn, phiếu) ·
+   ⚪04 Đã hoàn tất điều chuyển (Kho – KT: SL x/y, kiểm nhận, KT cập nhật phần mềm, ảnh) ·
+   🟠05 Đã đóng hàng (tổng kiện + dải 01/08→08/08, người đóng, người kiểm, ảnh, @KT đặt vận chuyển) ·
+   🚛06 Đã đặt vận chuyển (KT: kiện, hãng + mã vận đơn, cước + ai trả, COD, dự kiến lấy, vận đơn) ·
+   🟢07 Đã bàn giao VC (kiện x/y, người bàn giao, người xác nhận, giờ, ảnh + chứng từ, @NVKD báo khách) ·
+   🟣08 Khách đã nhận đủ (KD: x/y kiện, tình trạng, người xác nhận, giờ, xác nhận của khách) ·
+   🔴 Phát sinh vấn đề – chờ xử lý (mọi bộ phận: nội dung, số liệu, người báo, đề xuất, ảnh, @3 người).
+   Trước đó anh gửi ảnh bảng 6 trạng thái (vàng / xanh dương / cam / xanh lá bàn giao / đỏ / tím khách nhận) + định vị kèm ảnh.
 1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
    phương thức POST, header Authorization = dòng `NT_WEBHOOK_TOKEN` trong `vh-keys.local.txt` (máy anh). Cài xong báo em soát vận đơn đầu tiên đẩy về.
    Nhất Tín đã nối API (14/12). Đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
