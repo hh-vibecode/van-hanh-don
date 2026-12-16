@@ -1144,6 +1144,15 @@ const vaoGio = s => { const t = Date.parse(s || ''); return isNaN(t) ? '' : new 
 // Ô nhập của phiếu: data-f="khoá" vào ct của bước; data-f="#cột" là cột riêng của đơn (so_kien, nguoi_kiem, hang_vc, ma_van_don).
 const oChu = (nhan, f, gt, goiY, them) => `<div><label class="mo">${nhan}</label><input type="text" data-f="${f}" maxlength="200" value="${esc(gt == null ? '' : gt)}" placeholder="${esc(goiY || '')}" ${them || ''}></div>`;
 const oSo = (nhan, f, gt, goiY) => `<div><label class="mo">${nhan}</label><input type="number" data-f="${f}" min="0" inputmode="numeric" value="${esc(gt == null ? '' : gt)}" placeholder="${esc(goiY || '')}"></div>`;
+// Ô tiền (anh 16/12: "COD có dấu ở phần trăm và triệu để tránh đánh nhầm"): gõ tới đâu tự chấm hàng nghìn tới đó (5.000.000); layO bỏ dấu → số.
+const oTien = (nhan, f, gt, goiY) => `<div><label class="mo">${nhan}</label><input type="text" data-f="${f}" data-tien inputmode="numeric" autocomplete="off" maxlength="15" value="${so(gt)}" placeholder="${esc(goiY || 'vd 5.000.000')}"></div>`;
+document.addEventListener('input', e => {
+  const x = e.target; if (!x.matches || !x.matches('input[data-tien]')) return;
+  const truoc = x.value.slice(0, x.selectionStart).replace(/\D/g, '').length, sach = x.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
+  x.value = sach ? Number(sach).toLocaleString('vi-VN') : '';
+  let i = 0, dem = 0; while (i < x.value.length && dem < truoc) { if (/\d/.test(x.value[i])) dem++; i++; }
+  x.setSelectionRange(i, i);
+});
 const oGio = (nhan, f, gt) => `<div><label class="mo">${nhan}</label><input type="datetime-local" data-f="${f}" value="${vaoGio(gt)}"></div>`;
 const oNgay = (nhan, f, gt) => `<div><label class="mo">${nhan}</label><input type="date" data-f="${f}" value="${esc(gt || '')}"></div>`;
 const oChon = (nhan, f, gt, ds) => `<div><label class="mo">${nhan}</label><select data-f="${f}">${ds.map(([k, t]) => `<option value="${k}" ${(gt || '') === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
@@ -1157,6 +1166,7 @@ function layO(khu) {
     let v = x.type === 'checkbox' ? x.checked : x.value.trim();
     if (x.type === 'datetime-local' && v) v += ':00+07:00';
     if (x.type === 'number' && v !== '') v = Number(v);
+    if ('tien' in x.dataset) { v = v.replace(/\D/g, ''); if (v !== '') v = Number(v); }
     const f = x.dataset.f;
     if (f[0] === '#') cot[f.slice(1)] = v; else if (v !== '' && v !== false) ct[f] = v;
   });
@@ -1234,7 +1244,7 @@ function vePhieu(r, moc) {
       ${nv && d.tong != null ? tt('Tổng tiền', `<span class="so">${tien(d.tong)}</span>`) : ''}${tt('Ghi chú gần nhất', d.ghi_chu ? esc(d.ghi_chu) : '')}</div>
     ${hangSp.length ? `<table class="hang-sp" style="margin-top:8px">${hangSp.map(h => `<tr><td>${esc(h.name || h.productName || h.code || '')}${h.code ? ' <span class="mo">' + esc(h.code) + '</span>' : ''}</td><td class="sl so">${esc(h.qty ?? h.quantity ?? '')}</td></tr>`).join('')}</table>` : ''}
     ${lam(0) ? `<div class="h-kh">Yêu cầu xuất hàng</div><div class="luoi-2">${oHang('Hãng vận chuyển', 'hang', yc.hang)}${oChon('Cước', 'tra_cuoc', yc.tra_cuoc, [['', '—'], ['khach', 'Khách trả'], ['shop', 'Shop trả']])}
-        ${oSo('COD (đ)', 'cod', yc.cod)}${oNgay('Yêu cầu xuất ngày', 'ngay_xuat', yc.ngay_xuat)}</div>${oChu('Ghi chú xuất', 'ghi_chu', yc.ghi_chu, 'vd: Đóng kiện gỗ')}
+        ${oTien('COD (đ)', 'cod', yc.cod)}${oNgay('Yêu cầu xuất ngày', 'ngay_xuat', yc.ngay_xuat)}</div>${oChu('Ghi chú xuất', 'ghi_chu', yc.ghi_chu, 'vd: Đóng kiện gỗ')}
         ${khuTep('yc', 'Đơn hàng đính kèm', 1)}${nutLuu(false, '', 'yc')}`
       : `${ycXem.trim() ? `<div class="h-kh">Yêu cầu xuất hàng</div><div class="luoi-tt">${ycXem}</div>` : ''}
         ${r.tep.some(t => t.giai_doan === 'yc') ? khuTep('yc', 'Đơn hàng đính kèm') : ''}${ghi && b !== 'huy' ? nutSua(0, ycXem.trim() ? 'Sửa yêu cầu xuất' : 'Bổ sung yêu cầu xuất (hãng, cước, COD…)') : ''}`}`;
@@ -1281,7 +1291,7 @@ function vePhieu(r, moc) {
   const b6 = choBo(5, 'Làm sau khi kho đóng hàng xong.') || (lam(5) ? `<div class="luoi-2">${oHang('Hãng vận chuyển', '#hang_vc', d.hang_vc || yc.hang || hangCuoi())}
         ${oChu('Mã vận đơn', '#ma_van_don', d.ma_van_don, 'Nhập / dán / quét mã', 'autocapitalize="characters"')}
         ${oSo('Cước (đ)', 'cuoc', dv.cuoc)}${oChon('Ai trả cước', 'tra_cuoc', dv.tra_cuoc || yc.tra_cuoc, [['', '—'], ['khach', 'Khách trả'], ['shop', 'Shop trả']])}
-        ${oSo('COD (đ)', 'cod', dv.cod != null ? dv.cod : yc.cod)}${oGio('Dự kiến lấy hàng', 'du_kien_lay', dv.du_kien_lay)}</div>
+        ${oTien('COD (đ)', 'cod', dv.cod != null ? dv.cod : yc.cod)}${oGio('Dự kiến lấy hàng', 'du_kien_lay', dv.du_kien_lay)}</div>
       ${khuTep('dat_vc', 'Vận đơn đính kèm', 1)}${nutLuu(s[5].tt === 'dang', 'da_dat_vc', 'dat_vc', '✓ Xác nhận đã đặt vận chuyển')}
       <div class="mo">Nhất Tín: app tự theo dõi trạng thái ngay sau khi lưu mã.</div>`
     : `<div class="luoi-tt">${tt('Hãng', esc(tenHang(d.hang_vc)) || '—')}${tt('Mã vận đơn', d.ma_van_don ? '<b>' + esc(d.ma_van_don) + '</b>' : '—')}${tt('Cước', tien_(dv.cuoc))}
