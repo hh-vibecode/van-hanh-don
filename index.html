@@ -1500,7 +1500,9 @@ async function veNhatTin() {
   $('trang').innerHTML = `<div class="the-ds">
     <div id="ntSo"></div>
     <div class="tab-tt" id="ntThe"></div>
-    <div class="bo-loc"><span class="bl-nhan">Vận đơn của shop · Nhất Tín · GHN · Viettel Post</span><span class="bl-dem" id="ntDem"></span></div>
+    <div class="bo-loc"><span class="bl-nhan">Bộ lọc</span>
+      <label class="bl-o bl-gd"><span>Trạng thái hãng</span><select id="ntTt"><option value="">Tất cả trạng thái</option></select></label>
+      <span class="bl-dem" id="ntDem"></span></div>
     <div class="ds bang vd" id="ntDs"><div class="trong">Đang tải…</div></div>
     <div id="ntTrang" class="trang-sau"></div></div>`;
   datTim('Tìm mã vận đơn / mã DH', locNT.tim, v => { locNT.tim = v; locNT.bo = 0; taiNhatTin(); }, async v => {
@@ -1522,11 +1524,16 @@ async function taiNhatTin() {
   // 4 thẻ số liệu như trang Nhất Tín (Tổng vận đơn · Chờ lấy hàng · Đang xử lý · Giao thành công) + chip từng trạng thái có màu chuẩn.
   $('ntSo').innerHTML = theSo([['', 'Tổng vận đơn', tat, 'tat'], ['cho_lay', 'Chờ lấy hàng', dem.cho_lay, 'vang'],
     ['dang_xl', 'Đang xử lý', xl, 'duong'], ['da_giao', 'Giao thành công', dem.da_giao, 'la']], locNT.nhom);
-  const the = [['', 'Tất cả', tat, 'tat'], ['chu_y', 'Cần chú ý', r.chu_y, r.chu_y ? 'do' : 'xam'], ['cho_lay', 'Chờ lấy hàng', dem.cho_lay, 'vang'],
-    ['dang_di', 'Đang vận chuyển', dem.dang_di, 'duong'], ['dang_giao', 'Đang giao hàng', dem.dang_giao, 'duong'], ['su_co', 'Sự cố / không phát được', dem.su_co, 'do'],
-    ['chua_thay', 'Hãng chưa thấy', dem.chua_thay, 'xam'], ['da_giao', 'Đã giao hàng', dem.da_giao, 'la'], ['hoan', 'Hoàn', dem.hoan, 'cam'], ['huy', 'Huỷ', dem.huy, 'do'],
-    ['chua_gan', 'Chưa gắn đơn', r.chua_gan, 'cam']];
+  // anh 17/12 ("nhiều quá rối quá"): như trang Đơn hàng — dải nút chỉ 5 nút chính; trạng thái chi tiết của hãng sang ô chọn "Trạng thái hãng".
+  // Cùng 1 bộ lọc locNT.nhom: chọn trong ô thì không nút nào sáng; bấm nút / thẻ thì ô về "Tất cả trạng thái".
+  const the = [['', 'Tất cả', tat, 'tat'], ['chu_y', 'Cần chú ý', r.chu_y, r.chu_y ? 'do' : 'xam'], ['chua_gan', 'Chưa gắn đơn', r.chua_gan, 'cam'],
+    ['hoan', 'Hoàn', dem.hoan, 'cam'], ['huy', 'Huỷ', dem.huy, 'do']];
   $('ntThe').innerHTML = chipMau(the, locNT.nhom); chiaDeu($('ntThe'));
+  const TT_HANG = [['cho_lay', 'Chờ lấy hàng'], ['dang_di', 'Đang vận chuyển'], ['dang_giao', 'Đang giao hàng'], ['su_co', 'Sự cố / không phát được'],
+    ['chua_thay', 'Hãng chưa thấy mã'], ['da_giao', 'Đã giao hàng']];
+  $('ntTt').innerHTML = '<option value="">Tất cả trạng thái</option>' + TT_HANG.map(([k, t]) => `<option value="${k}" ${locNT.nhom === k ? 'selected' : ''}>${esc(t)} (${dem[k] || 0})</option>`).join('');
+  $('ntTt').classList.toggle('dang-loc', TT_HANG.some(x => x[0] === locNT.nhom));
+  $('ntTt').onchange = () => { locNT.nhom = $('ntTt').value; locNT.bo = 0; taiNhatTin(); };
   ['chu_y', 'chua_gan'].forEach(k => { const c = $('ntThe').querySelector(`[data-k="${k}"]`); if (c && locNT.nhom !== k && (k === 'chu_y' ? r.chu_y : r.chua_gan)) c.classList.add('noi'); });
   $('trang').querySelectorAll('#ntSo [data-k], #ntThe [data-k]').forEach(x => x.onclick = () => { locNT.nhom = x.dataset.k; locNT.bo = 0; taiNhatTin(); });
   const ds = r.dong || [], nv = xemHet();

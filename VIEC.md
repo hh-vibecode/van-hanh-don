@@ -248,6 +248,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **17/12/2026** — Trang Vận đơn gọn lại (anh: "nhiều quá rối quá"): giữ 4 thẻ số liệu; dải nút còn Tất cả · Cần chú ý · Chưa gắn đơn · Hoàn · Huỷ; trạng thái chi tiết (chờ lấy, đang vận chuyển, đang giao, sự cố, hãng chưa thấy, đã giao) sang ô chọn "Trạng thái hãng" ở hàng Bộ lọc — như trang Đơn hàng. Chưa chụp màn hình.
 - **17/12/2026** — GHN + Viettel Post tự cập nhật trạng thái (mục 3h): SQL `supabase-schema-vh-hang.sql` (bỏ khoá cứng nhattin, mã chung theo bộ Nhất Tín), Edge `vh-api` (GHN tra theo mã, webhook VTP), trang Vận đơn nhiều hãng, cài webhook VTP. Thử bằng gói / mã giả rồi xoá. CHƯA thử đơn thật của 2 hãng, CHƯA chụp màn hình trang.
 - **17/12/2026** — Thử API Viettel Post (`scripts/vtp-thu.js`, POST partner.viettelpost.vn/v2/user/Login) bằng TK Hiền Thuỷ: sai tên / mật khẩu (thử 2 lần rồi dừng). GHN: trang đăng nhập có Cloudflare Turnstile → không tự đăng nhập, chờ Token API (mục 4). Đã đóng Edge ẩn + xoá hồ sơ tạm.
 - **17/12/2026** — Thử `VTP_TOKEN` anh gửi: listInventory báo thẻ không hợp lệ (giống thẻ bịa); listService trả OK cả khi không có thẻ nên không dùng để kiểm. Em làm sai: chạy lại `vtp-thu.js` nên thử mật khẩu VTP lần 3 (vẫn sai) → đã sửa script, có thẻ thì không thử mật khẩu.
