@@ -189,6 +189,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Thử API: `scripts/ghn-thu.js [mã]` (GHN), `scripts/vtp-thu.js` (VTP, đổi token qua LoginVTP). Token Quản lý token VTP (`VTP_TOKEN`) chỉ dùng cho script thử + cài webhook, Edge không cần.
 
 ## 4. ĐANG CHỜ ANH
+0. **Tài khoản API Nhất Tín của HIỀN THUỶ** (anh tạo 17/12, Nhất Tín ĐANG DUYỆT) — lưu `NT_HT_USER` / `NT_HT_PASS` trong vh-keys.local.txt. TK đang chạy (`NT_USER/PASS`) là Shidai.
+   Duyệt xong anh báo → em: thử đăng nhập; API tra theo mã trả được cả vận đơn shop khác nên 1 TK tra đủ, nhưng **webhook phải cài thêm trên TK Hiền Thuỷ** (khachhang.ntlogistics.vn, cùng URL + mã bí mật như Shidai) để vận đơn Hiền Thuỷ tự về.
 1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
    phương thức POST, header Authorization = dòng `NT_WEBHOOK_TOKEN` trong `vh-keys.local.txt` (máy anh). Cài xong báo em soát vận đơn đầu tiên đẩy về.
    Nhất Tín đã nối API (14/12). Đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
@@ -211,6 +213,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **17/12/2026 anh: "chưa cần tối ưu trên đt đâu, mất time" · "cái đt để dựng app sau"** → giao diện chỉ tối ưu cho MÁY TÍNH; điện thoại để sau, sẽ dựng app riêng. Không bỏ công sửa giao diện điện thoại trên web nữa (trừ khi vỡ hẳn).
 - **16/12/2026 anh: "phần trạng thái này để các trạng thái chính, bỏ hãng đã giao, khách nhận đủ, chưa bàn giao VC, vấn đề" + "toàn bộ màu sắc nút filter để full màu luôn"** → dải nút trang Đơn hàng còn Tất cả · Cần chú ý · Đang vận chuyển · Hoàn · Huỷ; mọi nút lọc (cả trang Vận đơn) tô kín màu.
 - **15/12/2026 anh: "auke xác nhận làm đi, phần zalo bỏ qua"** → làm luồng 8 bước theo bộ tin nhắn nhóm "THT - Hệ Thống" ("Đây bộ tin nhắn a cần sử dụng"; 🟡01 Yêu cầu xuất ·
   🔵02 Tiếp nhận · 🟤03 Yêu cầu điều chuyển · ⚪04 Hoàn tất điều chuyển · 🟠05 Đã đóng · 🚛06 Đặt vận chuyển · 🟢07 Bàn giao VC · 🟣08 Khách nhận đủ · 🔴 Phát sinh vấn đề),
@@ -248,6 +251,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **17/12/2026** — Tối ưu giao diện máy tính (anh: "tối ưu lại giao diện 1 lượt"): Đơn hàng + Vận đơn gộp thẻ số liệu và dải nút thành 1 hàng thẻ (Đơn: Tổng · Cần chú ý · Chưa bàn giao VC · Đang vận chuyển · Khách đã nhận đủ; Phát sinh vấn đề / Hoàn / Huỷ vào ô Giai đoạn. Vận đơn: Tổng · Cần chú ý · Chưa gắn đơn · Chờ lấy · Đang xử lý · Giao thành công; Hoàn / Huỷ vào ô Trạng thái hãng). Bảng vận đơn: bỏ cột Người gửi khi khung < 1600px (gần như luôn là shop), hành trình + người nhận tối đa 2 dòng. Chia đôi màn: thẻ xếp đều 3 cột. Chụp kiểm 1440px bằng dữ liệu thật (Edge ẩn, đã xoá ảnh + hồ sơ), không lỗi JS. Điện thoại KHÔNG sửa (anh chốt).
 - **17/12/2026** — Trang Vận đơn gọn lại (anh: "nhiều quá rối quá"): giữ 4 thẻ số liệu; dải nút còn Tất cả · Cần chú ý · Chưa gắn đơn · Hoàn · Huỷ; trạng thái chi tiết (chờ lấy, đang vận chuyển, đang giao, sự cố, hãng chưa thấy, đã giao) sang ô chọn "Trạng thái hãng" ở hàng Bộ lọc — như trang Đơn hàng. Chưa chụp màn hình.
 - **17/12/2026** — GHN + Viettel Post tự cập nhật trạng thái (mục 3h): SQL `supabase-schema-vh-hang.sql` (bỏ khoá cứng nhattin, mã chung theo bộ Nhất Tín), Edge `vh-api` (GHN tra theo mã, webhook VTP), trang Vận đơn nhiều hãng, cài webhook VTP. Thử bằng gói / mã giả rồi xoá. CHƯA thử đơn thật của 2 hãng, CHƯA chụp màn hình trang.
 - **17/12/2026** — Thử API Viettel Post (`scripts/vtp-thu.js`, POST partner.viettelpost.vn/v2/user/Login) bằng TK Hiền Thuỷ: sai tên / mật khẩu (thử 2 lần rồi dừng). GHN: trang đăng nhập có Cloudflare Turnstile → không tự đăng nhập, chờ Token API (mục 4). Đã đóng Edge ẩn + xoá hồ sơ tạm.
