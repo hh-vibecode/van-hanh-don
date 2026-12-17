@@ -492,6 +492,7 @@ body{text-wrap-style:pretty}
   .so-lieu{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:row}
   .so-lieu:has(>:nth-child(4):last-child)>*{grid-column:span 3!important}
   .so-lieu>:nth-child(-n+3){grid-column:span 2}.so-lieu>:nth-child(n+4){grid-column:span 3}
+  .so-lieu:has(>:nth-child(6):last-child)>*{grid-column:span 2!important}   /* 6 thẻ (trang Vận đơn, 17/12): 3 + 3 */
 }
 @container trai (max-width:600px){
   .so-lieu{grid-template-columns:1fr 1fr;grid-auto-flow:row}
@@ -514,12 +515,6 @@ body{text-wrap-style:pretty}
 .chuong{position:relative}
 .chuong b{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d92d20;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--tht)}
 @media (min-width:1000px){.chuong b{box-shadow:0 0 0 2px #fff}}
-/* 17/12: khung danh sách khi chia đôi màn máy tính (440–600px) — thẻ số liệu xếp đều 3 cột (5 thẻ = 3 + 2, 6 thẻ = 3 + 3), không còn thẻ lẻ kéo dài */
-@container trai (min-width:440px) and (max-width:600px){
-  .so-lieu{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-  .so-lieu>*{grid-column:auto!important}
-  .sl-o{padding:7px 10px}.sl-o b{font-size:18px}
-}
 .chuong b.cam{background:#e8912a}
 .chuong.rung svg{animation:rung .9s ease 2;transform-origin:50% 15%}
 @keyframes rung{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-13deg)}45%{transform:rotate(9deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
