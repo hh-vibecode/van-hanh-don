@@ -188,6 +188,16 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Trang: menu "Vận đơn" (bỏ chữ Nhất Tín), bảng ghi tên hãng dưới mã, Tra cứu / "Tra trên web" theo đúng hãng; VTP không có nút "Cập nhật từ hãng". Dán mã ở trang Vận đơn vẫn là mã Nhất Tín.
 - Thử API: `scripts/ghn-thu.js [mã]` (GHN), `scripts/vtp-thu.js` (VTP, đổi token qua LoginVTP). Token Quản lý token VTP (`VTP_TOKEN`) chỉ dùng cho script thử + cài webhook, Edge không cần.
 
+## 3i. Danh sách nhân sự để CHỌN (17/12/2026 — `supabase-schema-vh-nhan-su.sql`, `index.html`)
+- Anh 17/12 gửi ảnh "DANH SÁCH NHÂN VIÊN" — "tất cả khối vận hành và kế toán" → bảng riêng `vh_nhan_su` (16 người: Kho Shidai 4, Hiền Thủy 4, Chánh Tâm 3, BP Sales 2, Phòng Kế toán 3). Không mượn `kt_nhan_su` (trống).
+  Tên đọc từ ảnh mờ, đã đối chiếu tên Sale trên Kiot / tài khoản kế toán; CHƯA chắc: Nguyễn Tân Hảo (Tấn?), Đỗ Văn Văn, Vũ Mạnh Cường, Nguyễn Quang Duy, các mã THT.
+- Hàm: `vh_ns_ds(p_ma, p_het)` (mọi vai đọc; p_het = cả người đã ngừng, chỉ Quản trị) · `vh_ns_luu(...)` (chỉ Quản trị: thêm / sửa / ngừng).
+- Phiếu: ô người thành ô CHỌN, nhóm theo đơn vị (khối Kế toán lên đầu ở ô "Kế toán cập nhật"): Quản lý kho (02), Thực hiện / Yêu cầu (03), Thực hiện / Kiểm nhận / KT cập nhật (04), Bàn giao (07), Xác nhận NVKD (08 — điền sẵn Sale của đơn nếu có trong danh sách).
+  Phân công đóng hàng (02): chọn NHIỀU người (thẻ tên + "+ thêm người"), vẫn lưu chuỗi "A, B" như cũ. Bước 05 Đóng hàng / Kiểm hàng: GÕ ĐƯỢC + gợi ý tên (anh 16/12 "phần này gõ được").
+  Tên đã ghi trước mà không có trong danh sách vẫn giữ (hiện "(đã ghi)"). Điền sẵn người đang đăng nhập CHỈ khi tên trùng danh sách — đăng nhập mã chung thì để trống, phải chọn.
+- Quản trị: menu ☰ / cột trái → "Danh sách nhân sự" để thêm / sửa / ngừng (người ngừng không hiện trong ô chọn).
+- Phiếu 01: danh sách hàng > 4 mặt thì thu gọn còn 4, nút "Xem đủ N mặt hàng" / "Thu gọn".
+
 ## 4. ĐANG CHỜ ANH
 0. **Tài khoản API Nhất Tín của HIỀN THUỶ** (anh tạo 17/12, Nhất Tín ĐANG DUYỆT) — lưu `NT_HT_USER` / `NT_HT_PASS` trong vh-keys.local.txt. TK đang chạy (`NT_USER/PASS`) là Shidai.
    Duyệt xong anh báo → em: thử đăng nhập; API tra theo mã trả được cả vận đơn shop khác nên 1 TK tra đủ, nhưng **webhook phải cài thêm trên TK Hiền Thuỷ** (khachhang.ntlogistics.vn, cùng URL + mã bí mật như Shidai) để vận đơn Hiền Thuỷ tự về.
@@ -201,11 +211,10 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- **Ô tên người → chọn nhân sự thay vì gõ** (anh 16/12: "Tất cả nội dung ở đây ghi rõ thông tin. Phân quyền theo đúng account của từng nhân sự. Chỉ cần chọn nhân sự" · "Ưu tiên nhân sự chỉ cần chọn thay vì viết" · "Đóng hàng – Kiểm hàng: ghi rõ tên người chịu trách nhiệm theo phân công" · "danh sách nhân sự có thể mượn bên app kế toán"). Các ô: Quản lý kho, Phân công đóng hàng (02) · Thực hiện, Yêu cầu (03) · Thực hiện, Kiểm nhận, KT cập nhật (04) · Đóng hàng, Kiểm hàng (05) · Bàn giao (07) · NVKD (08). VƯỚNG: bảng nhân sự app kế toán `kt_nhan_su` đang TRỐNG (16/12); chỉ có `kt_nguoi_dung` (9 tài khoản kế toán) + `sale_nhan_su` (MKT, 12 Sale) — không bảng nào có thủ kho. **Anh 16/12: "phần nhân sự xử lý sau đi"** → ĐỂ SAU, chưa làm. Lúc làm hỏi anh nguồn: danh sách riêng app VH / `kt_nhan_su` kế toán / tài khoản `vh_tk`. Bước 05 Đóng hàng / Kiểm hàng: anh 16/12 "phần này gõ được" — em hỏi có bắt buộc ghi tên / điền sẵn người được phân công ở 02 không → anh "thôi để từ từ đã": giữ nguyên ô gõ.
 - Chuông cảnh báo: anh nói "các vấn đề trong luồng ChatGPT nó nêu rồi" — repo chưa lưu nguyên văn luồng đó; chuông đang dùng bộ cảnh báo hiện có. Anh dán lại phần vấn đề trong luồng ChatGPT thì em bổ sung loại còn thiếu. Báo khi trang đóng (Web Push) để sau.
 - Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app — phiên MKT làm): bảng `vh_don/buoc/tep/ma/sai`, bucket `vh-don`,
   bảng `vh_vd/hd_quet/tk/phien`, Edge `vh-api`, lịch pg_cron `vh-xoa-video-90n` (2h40 sáng VN), secret Vault `vh_cron_key`. Đọc `kiot_orders` qua hàm security definer (bảng này từ nay chỉ `authenticated` đọc — đã kiểm 09/12, không lộ cho anon).
-- Đăng ký thêm vào quy ước Supabase: lịch `vh-keo-nhattin` (nay hỏi cả GHN), secret `VH_NT_USER/PASS`, `VH_NT_WEBHOOK`, `VH_GHN_TOKEN`, `VH_VTP_WEBHOOK`.
+- Đăng ký thêm vào quy ước Supabase: lịch `vh-keo-nhattin` (nay hỏi cả GHN), secret `VH_NT_USER/PASS`, `VH_NT_WEBHOOK`, `VH_GHN_TOKEN`, `VH_VTP_WEBHOOK`; bảng `vh_nhan_su` + hàm `vh_ns_ds`, `vh_ns_luu` (17/12).
 - Dung lượng: theo dõi bucket `vh-don` (gói Pro 100 GB chung). Ước 1 đơn ~1 MB ảnh + 10–40 MB video; video tự xoá sau 90 ngày.
 - Thử trên điện thoại thật (chụp / quay, tải video lớn qua 4G).
 - Để sau (anh chưa chốt làm, 15/12): mã kiện riêng + in tem 100×150, Zalo OA báo khách, quy trình 10 bước / khu tập kết, thao tác ghi sang Nhất Tín (in đơn, yêu cầu hoàn, huỷ).
@@ -251,6 +260,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **17/12/2026** — Danh sách nhân sự để chọn + thu gọn danh sách hàng > 4 mặt (mục 3i). Thử trên Edge ẩn 1440px bằng mã chung, đơn thật DH003173 (7 mặt) + DH003291 (14 mặt): thu gọn / mở đúng, 16 nhân sự tải được, chọn nhiều người thêm / bỏ đúng, màn Danh sách nhân sự + Sửa hiện đúng, không lỗi JS. KHÔNG bấm Lưu trên đơn thật, CHƯA thử lưu nhân sự bằng tài khoản Quản trị, CHƯA thử ô gõ bước 05 trên trình duyệt (chỉ kiểm cú pháp). Em làm sai rồi sửa: nút sửa ký hiệu ✏ hiện thành vạch đen → đổi chữ "Sửa". Đã xoá hồ sơ + ảnh.
 - **17/12/2026** — Tối ưu giao diện máy tính (anh: "tối ưu lại giao diện 1 lượt"): Đơn hàng + Vận đơn gộp thẻ số liệu và dải nút thành 1 hàng thẻ (Đơn: Tổng · Cần chú ý · Chưa bàn giao VC · Đang vận chuyển · Khách đã nhận đủ; Phát sinh vấn đề / Hoàn / Huỷ vào ô Giai đoạn. Vận đơn: Tổng · Cần chú ý · Chưa gắn đơn · Chờ lấy · Đang xử lý · Giao thành công; Hoàn / Huỷ vào ô Trạng thái hãng). Bảng vận đơn: bỏ cột Người gửi khi khung < 1600px (gần như luôn là shop), hành trình + người nhận tối đa 2 dòng. Chia đôi màn: 6 thẻ Vận đơn xếp 3 + 3 (trước bị 3 + 2 + 1). Chụp kiểm 1440px bằng dữ liệu thật (Edge ẩn, đã xoá ảnh + hồ sơ), không lỗi JS. Điện thoại KHÔNG sửa (anh chốt).
 - **17/12/2026** — Trang Vận đơn gọn lại (anh: "nhiều quá rối quá"): giữ 4 thẻ số liệu; dải nút còn Tất cả · Cần chú ý · Chưa gắn đơn · Hoàn · Huỷ; trạng thái chi tiết (chờ lấy, đang vận chuyển, đang giao, sự cố, hãng chưa thấy, đã giao) sang ô chọn "Trạng thái hãng" ở hàng Bộ lọc — như trang Đơn hàng. Chưa chụp màn hình.
 - **17/12/2026** — GHN + Viettel Post tự cập nhật trạng thái (mục 3h): SQL `supabase-schema-vh-hang.sql` (bỏ khoá cứng nhattin, mã chung theo bộ Nhất Tín), Edge `vh-api` (GHN tra theo mã, webhook VTP), trang Vận đơn nhiều hãng, cài webhook VTP. Thử bằng gói / mã giả rồi xoá. CHƯA thử đơn thật của 2 hãng, CHƯA chụp màn hình trang.
