@@ -235,7 +235,7 @@ body:not(.sb-ghim) .sb:not(:hover) .sb-duoi button{padding:10px 14px}
 .nut-o:hover{border-color:var(--tht2);color:var(--tht)}
 .nut-o.chinh{background:var(--tht);color:#fff;border-color:var(--tht)}
 .sale-hep{display:none}
-@container trai (max-width:1320px){
+@container trai (max-width:1600px){   /* Người gửi gần như luôn là shop → khung < 1600px bỏ cột này (17/12) */
   .ds.bang.vd{--cot:40px 150px 104px 92px minmax(130px,1fr) minmax(150px,1.2fr) minmax(170px,1.4fr) 104px 64px 100px 84px}
   .ds.bang.vd .c-gui{display:none!important}
 }
@@ -959,7 +959,6 @@ async function veDanhSach() {
   $('nutChinh').innerHTML = '';
   $('trang').innerHTML = `<div class="the-ds">
     <div id="soLieu"></div>
-    <div class="tab-tt" id="tabs"></div>
     <div class="bo-loc">
       <span class="bl-nhan">Bộ lọc</span>
       <label class="bl-o bl-cs"><span>Cơ sở</span><select id="oCs"><option value="">Tất cả cơ sở</option>${loc.cs ? `<option value="${esc(loc.cs)}" selected>${esc(loc.cs)}</option>` : ''}</select></label>
@@ -998,19 +997,16 @@ async function taiDanhSach() {
   vaiHT = r.vai; veDau();
   const dem = r.dem || {}, n = (...b) => b.reduce((a, k) => a + (dem[k] || 0), 0);
   const tat = n(...THU_TU, 'hoan', 'huy');
-  // 5 thẻ số liệu (như trang Nhất Tín) + chip từng bước 01–08, màu theo bộ tin nhắn.
-  $('soLieu').innerHTML = theSo([['', 'Tổng đơn', tat, 'tat'], ['chua_xong', 'Chưa bàn giao VC', n(...CHUA_GUI), 'vang'],
-    ['dang_di', 'Đang vận chuyển', n('da_gui', 'dang_giao'), 'la'], ['khach_nhan', 'Khách đã nhận đủ', n('khach_nhan'), 'tim'],
-    ['van_de', 'Phát sinh vấn đề', r.van_de, 'do']], loc.buoc);
-  // anh 15/12: dải nút chỉ giữ TRẠNG THÁI CHÍNH; các bước 01–08 sang ô chọn Giai đoạn. Cùng 1 bộ lọc loc.buoc: chọn giai đoạn thì không nút nào sáng;
-  // bấm nút thì ô Giai đoạn về "Tất cả giai đoạn". Anh 16/12: bỏ nút Vấn đề, Chưa bàn giao VC, Hãng đã giao, Khách nhận đủ (vẫn lọc được qua thẻ số liệu / ô Giai đoạn).
-  $('tabs').innerHTML = chipMau([['', 'Tất cả', tat, 'tat'], ['chu_y', 'Cần chú ý', r.chu_y, r.chu_y ? 'do' : 'xam'],
-    ['dang_di', 'Đang vận chuyển', n('da_gui', 'dang_giao'), 'la'], ['hoan', 'Hoàn', n('hoan'), 'do'], ['huy', 'Huỷ', n('huy'), 'xam']], loc.buoc);
-  $('oGd').innerHTML = '<option value="">Tất cả giai đoạn</option>' + GIAI_DOAN.map(([k, t, ...b]) => `<option value="${k}" ${loc.buoc === k ? 'selected' : ''}>${esc(t)} (${n(...b)})</option>`).join('');
-  $('oGd').classList.toggle('dang-loc', GIAI_DOAN.some(g => g[0] === loc.buoc));
-  if (r.chu_y && loc.buoc !== 'chu_y') $('tabs').querySelector('[data-k="chu_y"]').classList.add('noi');
-  chiaDeu($('tabs'));
-  $('trang').querySelectorAll('#soLieu [data-k], #tabs [data-k]').forEach(x => x.onclick = () => { loc.buoc = x.dataset.k; loc.bo = 0; taiDanhSach(); });
+  // anh 17/12 ("tối ưu lại giao diện"): thẻ số liệu và dải nút đang lặp nhau → gộp còn 1 hàng thẻ; Phát sinh vấn đề / Hoàn / Huỷ vào ô Giai đoạn.
+  // Cùng 1 bộ lọc loc.buoc: bấm thẻ thì ô Giai đoạn về "Tất cả giai đoạn"; chọn trong ô thì không thẻ nào sáng (trừ Tổng = tất cả).
+  $('soLieu').innerHTML = theSo([['', 'Tổng đơn', tat, 'tat'], ['chu_y', 'Cần chú ý', r.chu_y, r.chu_y ? 'do' : 'xam'],
+    ['chua_xong', 'Chưa bàn giao VC', n(...CHUA_GUI), 'vang'], ['dang_di', 'Đang vận chuyển', n('da_gui', 'dang_giao'), 'la'],
+    ['khach_nhan', 'Khách đã nhận đủ', n('khach_nhan'), 'tim']], loc.buoc);
+  const GD_THEM = [['van_de', 'Phát sinh vấn đề', r.van_de || 0], ['hoan', 'Hoàn', n('hoan')], ['huy', 'Huỷ', n('huy')]];
+  $('oGd').innerHTML = '<option value="">Tất cả giai đoạn</option>' + GIAI_DOAN.map(([k, t, ...b]) => `<option value="${k}" ${loc.buoc === k ? 'selected' : ''}>${esc(t)} (${n(...b)})</option>`).join('')
+    + '<option disabled>──────────</option>' + GD_THEM.map(([k, t, c]) => `<option value="${k}" ${loc.buoc === k ? 'selected' : ''}>${esc(t)} (${c})</option>`).join('');
+  $('oGd').classList.toggle('dang-loc', [...GIAI_DOAN, ...GD_THEM].some(g => g[0] === loc.buoc));
+  $('trang').querySelectorAll('#soLieu [data-k]').forEach(x => x.onclick = () => { loc.buoc = x.dataset.k; loc.bo = 0; taiDanhSach(); });
   // Khai mã vận đơn hàng loạt cuối ngày + in bảng kê bàn giao: nút trên thanh đầu (như nút "Lên đơn" của trang hãng VC).
   $('nutChinh').innerHTML = ghiDuoc() ? '<button class="nut nho" onclick="moBangKe()" title="In bảng kê bàn giao cho hãng vận chuyển">In bảng kê</button> <button class="nut vang" onclick="moKhaiHangLoat()" title="Dán danh sách mã DH + mã vận đơn">✏ Dán mã vận đơn</button>' : '';
   // Ô Cơ sở: số đơn từng cơ sở trong khoảng ngày đang xem; cơ sở đang chọn mà kỳ này không có đơn vẫn giữ (số 0).
@@ -1499,7 +1495,6 @@ async function veNhatTin() {
   $('nutChinh').innerHTML = '';
   $('trang').innerHTML = `<div class="the-ds">
     <div id="ntSo"></div>
-    <div class="tab-tt" id="ntThe"></div>
     <div class="bo-loc"><span class="bl-nhan">Bộ lọc</span>
       <label class="bl-o bl-gd"><span>Trạng thái hãng</span><select id="ntTt"><option value="">Tất cả trạng thái</option></select></label>
       <span class="bl-dem" id="ntDem"></span></div>
@@ -1521,21 +1516,16 @@ async function taiNhatTin() {
   vaiHT = r.vai; veDau();
   $('nutChinh').innerHTML = ghiDuoc() ? '<button class="nut vang" onclick="moThemVanDon()">+ Thêm mã vận đơn</button>' : '';
   const dem = r.dem || {}, tat = Object.values(dem).reduce((a, b) => a + b, 0), xl = DANG_XL.reduce((a, k) => a + (dem[k] || 0), 0);
-  // 4 thẻ số liệu như trang Nhất Tín (Tổng vận đơn · Chờ lấy hàng · Đang xử lý · Giao thành công) + chip từng trạng thái có màu chuẩn.
-  $('ntSo').innerHTML = theSo([['', 'Tổng vận đơn', tat, 'tat'], ['cho_lay', 'Chờ lấy hàng', dem.cho_lay, 'vang'],
+  // anh 17/12: 1 hàng thẻ (bỏ dải nút lặp); trạng thái chi tiết + Hoàn / Huỷ ở ô chọn "Trạng thái hãng". Cùng 1 bộ lọc locNT.nhom.
+  $('ntSo').innerHTML = theSo([['', 'Tổng vận đơn', tat, 'tat'], ['chu_y', 'Cần chú ý', r.chu_y, r.chu_y ? 'do' : 'xam'],
+    ['chua_gan', 'Chưa gắn đơn', r.chua_gan, r.chua_gan ? 'cam' : 'xam'], ['cho_lay', 'Chờ lấy hàng', dem.cho_lay, 'vang'],
     ['dang_xl', 'Đang xử lý', xl, 'duong'], ['da_giao', 'Giao thành công', dem.da_giao, 'la']], locNT.nhom);
-  // anh 17/12 ("nhiều quá rối quá"): như trang Đơn hàng — dải nút chỉ 5 nút chính; trạng thái chi tiết của hãng sang ô chọn "Trạng thái hãng".
-  // Cùng 1 bộ lọc locNT.nhom: chọn trong ô thì không nút nào sáng; bấm nút / thẻ thì ô về "Tất cả trạng thái".
-  const the = [['', 'Tất cả', tat, 'tat'], ['chu_y', 'Cần chú ý', r.chu_y, r.chu_y ? 'do' : 'xam'], ['chua_gan', 'Chưa gắn đơn', r.chua_gan, 'cam'],
-    ['hoan', 'Hoàn', dem.hoan, 'cam'], ['huy', 'Huỷ', dem.huy, 'do']];
-  $('ntThe').innerHTML = chipMau(the, locNT.nhom); chiaDeu($('ntThe'));
   const TT_HANG = [['cho_lay', 'Chờ lấy hàng'], ['dang_di', 'Đang vận chuyển'], ['dang_giao', 'Đang giao hàng'], ['su_co', 'Sự cố / không phát được'],
-    ['chua_thay', 'Hãng chưa thấy mã'], ['da_giao', 'Đã giao hàng']];
+    ['chua_thay', 'Hãng chưa thấy mã'], ['da_giao', 'Đã giao hàng'], ['hoan', 'Hoàn'], ['huy', 'Huỷ']];
   $('ntTt').innerHTML = '<option value="">Tất cả trạng thái</option>' + TT_HANG.map(([k, t]) => `<option value="${k}" ${locNT.nhom === k ? 'selected' : ''}>${esc(t)} (${dem[k] || 0})</option>`).join('');
   $('ntTt').classList.toggle('dang-loc', TT_HANG.some(x => x[0] === locNT.nhom));
   $('ntTt').onchange = () => { locNT.nhom = $('ntTt').value; locNT.bo = 0; taiNhatTin(); };
-  ['chu_y', 'chua_gan'].forEach(k => { const c = $('ntThe').querySelector(`[data-k="${k}"]`); if (c && locNT.nhom !== k && (k === 'chu_y' ? r.chu_y : r.chua_gan)) c.classList.add('noi'); });
-  $('trang').querySelectorAll('#ntSo [data-k], #ntThe [data-k]').forEach(x => x.onclick = () => { locNT.nhom = x.dataset.k; locNT.bo = 0; taiNhatTin(); });
+  $('trang').querySelectorAll('#ntSo [data-k]').forEach(x => x.onclick = () => { locNT.nhom = x.dataset.k; locNT.bo = 0; taiNhatTin(); });
   const ds = r.dong || [], nv = xemHet();
   $('ntDs').classList.toggle('co-tien', nv);
   // Bảng vận đơn (cột như trang Nhất Tín, 15/12): STT · mã + trạng thái · đơn Kiot · tổng cước · người gửi · người nhận · địa chỉ nhận · hành trình mới nhất · dịch vụ / hàng · HTTT · COD · nút.
@@ -1553,9 +1543,9 @@ async function taiNhatTin() {
       <div class="c-cuoc c-tien so">${tongCuoc(nt) != null ? so(tongCuoc(nt)) + ' đ' : ''}</div>
       <div class="c-gui"><div class="dam">${esc(nt.sender_name || '—')}</div><div class="phu kep2">${esc([nt.sender_address, nt.sender_district, nt.sender_province].filter(Boolean).join(', '))}</div></div>
       <div class="c-kh"><div class="dam">${esc(nt.receiver_name || noiNhan || d.tinh_nhan || '—')}</div>
-        <div class="phu">${[nt.receiver_name ? noiNhan : '', d.ngay_lay ? 'lấy ' + gio(d.ngay_lay) : '', d.ref_code && d.ref_code !== d.ma_dh ? 'TC ' + d.ref_code : ''].filter(Boolean).map(esc).join(' · ')}</div></div>
+        <div class="phu kep2">${[nt.receiver_name ? noiNhan : '', d.ngay_lay ? 'lấy ' + gio(d.ngay_lay) : '', d.ref_code && d.ref_code !== d.ma_dh ? 'TC ' + d.ref_code : ''].filter(Boolean).map(esc).join(' · ')}</div></div>
       <div class="c-dc"><div class="kep2">${esc(nt.receiver_address || '')}</div></div>
-      <div class="c-vc">${e.tt ? `<div class="dam ${d.nhom === 'su_co' ? 'canh' : ''}">${esc(e.tt)}</div><div class="phu">${[e.noi, gio(e.luc)].filter(Boolean).map(esc).join(' · ')}</div>`
+      <div class="c-vc">${e.tt ? `<div class="dam kep2 ${d.nhom === 'su_co' ? 'canh' : ''}">${esc(e.tt)}</div><div class="phu">${[e.noi, gio(e.luc)].filter(Boolean).map(esc).join(' · ')}</div>`
           : d.vc_loi ? `<div class="canh">${esc(d.vc_loi)}</div>` : d.vc_tt ? `<div class="dam">${esc(d.vc_tt)}</div><div class="phu">${d.vc_luc ? gio(d.vc_luc) : ''}</div>` : '<div class="phu">Chưa kiểm</div>'}
         ${d.vc_du_kien && DANG_XL.includes(d.nhom) ? `<div class="phu so">dự kiến giao ${gio(d.vc_du_kien).slice(0, 5)}</div>` : ''}</div>
       <div class="c-dv"><div>${esc(nt.service || '')}</div>${nt.cargo_content ? `<div class="phu">${esc(nt.cargo_content)}</div>` : ''}<div class="phu so">${[d.so_kien ? d.so_kien + ' kiện' : '', nt.weight ? soKg(nt.weight) + ' kg' : ''].filter(Boolean).join(' · ')}</div></div>
