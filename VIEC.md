@@ -172,6 +172,10 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    phương thức POST, header Authorization = dòng `NT_WEBHOOK_TOKEN` trong `vh-keys.local.txt` (máy anh). Cài xong báo em soát vận đơn đầu tiên đẩy về.
    Nhất Tín đã nối API (14/12). Đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
    Viettel Post: mục Cấu hình webhook trên partner đang trống hay có URL? Shop còn gửi hãng nào khác không?
+   **Viettel Post + GHN của Hiền Thuỷ (anh gửi 17/12, lưu `VTP_USER/PASS`, `GHN_USER/PASS` trong vh-keys.local.txt):** API Viettel Post báo "Username or password is not valid!"
+   (thử SĐT dạng 09… và 849…, dừng để khỏi khoá TK) → nhờ Hiền Thuỷ đăng nhập thử partner.viettelpost.vn xem đúng mật khẩu / có phải TK partner không.
+   GHN: API không đăng nhập bằng mật khẩu mà cần **Token API**; trang đăng nhập khachhang.ghn.vn có captcha Cloudflare → em KHÔNG tự đăng nhập.
+   Cần: đăng nhập khachhang.ghn.vn → Chủ cửa hàng → Token API "Xem" → chép vào vh-keys.local.txt dòng `GHN_TOKEN=…` (hoặc anh mở trang, em làm phần còn lại).
 2. Đăng nhập `admin` rồi tạo tài khoản cho từng người (menu ☰ → Tài khoản & mã chung). Mọi người có tài khoản rồi thì tắt mã chung (anh quyết lúc nào).
 3. 29 vận đơn Nhất Tín 2026 (COD 401.696.060đ) không có hoá đơn Kiot nào cùng số tiền — hàng gửi đi có lên hoá đơn Kiot không, hay COD gồm nhiều đơn /
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
@@ -226,6 +230,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **17/12/2026** — Thử API Viettel Post (`scripts/vtp-thu.js`, POST partner.viettelpost.vn/v2/user/Login) bằng TK Hiền Thuỷ: sai tên / mật khẩu (thử 2 lần rồi dừng). GHN: trang đăng nhập có Cloudflare Turnstile → không tự đăng nhập, chờ Token API (mục 4). Đã đóng Edge ẩn + xoá hồ sơ tạm.
 - **16/12/2026** — Ô COD (01 Yêu cầu xuất + 06 Đặt vận chuyển) tự chấm hàng nghìn khi gõ (5.000.000), giữ đúng vị trí con trỏ khi chèn / xoá giữa số, lưu vẫn là số. Thử trên Chrome ẩn: gõ từng số, dán "12.345.678abc", "0005", chèn giữa số — đúng. CHƯA thử trên điện thoại thật. Ô Cước (đ) giữ nguyên (anh chỉ nói COD).
 - **16/12/2026** — Dải nút trạng thái trang Đơn hàng bỏ Vấn đề · Chưa bàn giao VC · Hãng đã giao · Khách nhận đủ (vẫn lọc được bằng thẻ số liệu phía trên + ô Giai đoạn), còn Tất cả · Cần chú ý · Đang vận chuyển · Hoàn · Huỷ. Mọi nút lọc `.tab-tt` (Đơn hàng + Vận đơn) tô kín màu trạng thái, số trong ô trắng; nút đang chọn = vòng viền ngoài cùng màu. Em làm sai rồi tự sửa: lần đầu nút chọn bị luật cũ `.chip.chon` đè thành xanh đậm. Chụp trang thử (chỉ dải nút, Chrome ẩn) — CHƯA chụp trên dữ liệu thật / điện thoại.
 - **15/12/2026 tối** — Bộ lọc giai đoạn tách riêng (anh: "filter giai đoạn để ở 1 dropdown riêng, còn bt chỉ có các trạng thái chính"). Dải nút còn: Tất cả · Cần chú ý · Vấn đề · Chưa bàn giao VC · Đang vận chuyển · Hãng đã giao · Khách nhận đủ · Hoàn · Huỷ. Ô "Giai đoạn" (Bộ lọc, có số đơn): 01 Yêu cầu xuất · 02 Tiếp nhận · 03–04 Điều chuyển · 05 Đã đóng · 06 Đặt VC · 07 Bàn giao VC · Đang vận chuyển (hãng) · Hãng đã giao · 08 Khách nhận đủ. Cùng 1 bộ lọc (chọn bên này thì bên kia về Tất cả), không đổi SQL. Chụp 1440 / 1366 chia đôi / 1920 / 390px + thử chọn "05 Đã đóng" ra đúng 1 đơn; không lỗi JS. Trang Vận đơn Nhất Tín giữ nguyên dải nút.
