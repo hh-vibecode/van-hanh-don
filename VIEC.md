@@ -179,9 +179,10 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    Thử: đọc được 5 kho của TK (Gốm Oánh Hà, Chị Thúy, Kho Shidai, Chánh Tâm, Đồ Thờ Hiền Thuỷ). `scripts/vtp-thu.js`.
    **Tài liệu VTP (partner2.viettelpost.vn/document) KHÔNG có API tra vận đơn theo mã** — chỉ tạo / sửa đơn, tính cước, in nhãn, và **webhook** đẩy trạng thái
    (rất đủ: trạng thái + vị trí, COD, phí, cân, bưu tá, ảnh giao hàng POD, tên người nhận, ngày giao dự kiến). → Muốn tự động phải dựng nhận webhook VTP trong `vh-api` + anh dán URL / mã bí mật trên partner.
-   GHN thì CÓ API tra theo mã (cần Token API GHN).
-   GHN: API không đăng nhập bằng mật khẩu mà cần **Token API**; trang đăng nhập khachhang.ghn.vn có captcha Cloudflare → em KHÔNG tự đăng nhập.
-   Cần: đăng nhập khachhang.ghn.vn → Chủ cửa hàng → Token API "Xem" → chép vào vh-keys.local.txt dòng `GHN_TOKEN=…` (hoặc anh mở trang, em làm phần còn lại).
+   **GHN ĐÃ KẾT NỐI API 17/12:** anh gửi Token API của **Shidai (công ty)** → `GHN_TOKEN`. `scripts/ghn-thu.js [mã]`: TK có 4 cửa hàng — 5217147 Siêu thị Đồ thờ Hiền Thủy ·
+   5217302 Tổng kho sỉ Shidai · 5217542 Shidai (Nam ra Bắc, trạng thái 2) · 5256384 Chánh Tâm. API tra theo mã (`/v2/shipping-order/detail`) gọi được (mã giả → "Đơn hàng không tồn tại");
+   CHƯA thử bằng mã GHN thật (app chưa có đơn GHN nào — 23 đơn đều Nhất Tín) → xin anh 1 mã GHN thật.
+   **Tài khoản hãng thuộc ai (anh nói 17/12):** Nhất Tín = Shidai (công ty) · GHN token = Shidai (công ty) · Viettel Post = Hiền Thuỷ. (`GHN_USER/PASS` trong vh-keys là TK Hiền Thuỷ, không dùng.)
 2. Đăng nhập `admin` rồi tạo tài khoản cho từng người (menu ☰ → Tài khoản & mã chung). Mọi người có tài khoản rồi thì tắt mã chung (anh quyết lúc nào).
 3. 29 vận đơn Nhất Tín 2026 (COD 401.696.060đ) không có hoá đơn Kiot nào cùng số tiền — hàng gửi đi có lên hoá đơn Kiot không, hay COD gồm nhiều đơn /
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
@@ -238,6 +239,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 ## 7. NHẬT KÝ
 - **17/12/2026** — Thử API Viettel Post (`scripts/vtp-thu.js`, POST partner.viettelpost.vn/v2/user/Login) bằng TK Hiền Thuỷ: sai tên / mật khẩu (thử 2 lần rồi dừng). GHN: trang đăng nhập có Cloudflare Turnstile → không tự đăng nhập, chờ Token API (mục 4). Đã đóng Edge ẩn + xoá hồ sơ tạm.
 - **17/12/2026** — Thử `VTP_TOKEN` anh gửi: listInventory báo thẻ không hợp lệ (giống thẻ bịa); listService trả OK cả khi không có thẻ nên không dùng để kiểm. Em làm sai: chạy lại `vtp-thu.js` nên thử mật khẩu VTP lần 3 (vẫn sai) → đã sửa script, có thẻ thì không thử mật khẩu.
+- **17/12/2026** — GHN: token Shidai nối API được (4 cửa hàng, `scripts/ghn-thu.js`), chưa có mã GHN thật để thử tra.
 - **17/12/2026** — Đọc tài liệu partner2.viettelpost.vn: token "Quản lý token" phải đổi qua `/v2/user/LoginVTP` → nối API Viettel Post được (5 kho). Không có API tra theo mã vận đơn, trạng thái chỉ về qua webhook. Đã xoá file tải về.
 - **16/12/2026** — Ô COD (01 Yêu cầu xuất + 06 Đặt vận chuyển) tự chấm hàng nghìn khi gõ (5.000.000), giữ đúng vị trí con trỏ khi chèn / xoá giữa số, lưu vẫn là số. Thử trên Chrome ẩn: gõ từng số, dán "12.345.678abc", "0005", chèn giữa số — đúng. CHƯA thử trên điện thoại thật. Ô Cước (đ) giữ nguyên (anh chỉ nói COD).
 - **16/12/2026** — Dải nút trạng thái trang Đơn hàng bỏ Vấn đề · Chưa bàn giao VC · Hãng đã giao · Khách nhận đủ (vẫn lọc được bằng thẻ số liệu phía trên + ô Giai đoạn), còn Tất cả · Cần chú ý · Đang vận chuyển · Hoàn · Huỷ. Mọi nút lọc `.tab-tt` (Đơn hàng + Vận đơn) tô kín màu trạng thái, số trong ô trắng; nút đang chọn = vòng viền ngoài cùng màu. Em làm sai rồi tự sửa: lần đầu nút chọn bị luật cũ `.chip.chon` đè thành xanh đậm. Chụp trang thử (chỉ dải nút, Chrome ẩn) — CHƯA chụp trên dữ liệu thật / điện thoại.
