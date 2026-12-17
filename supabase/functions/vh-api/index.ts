@@ -6,6 +6,7 @@
 //   xoa  : gỡ tệp (trong 30 phút, quản trị thì lúc nào cũng được) — mã KHO / tài khoản
 //   vc_keo : kéo trạng thái Nhất Tín cho 1 đơn / 1 vận đơn · vd_them : dán mã vận đơn Nhất Tín — mã KHO / tài khoản
 //   vc_cron : lịch mỗi giờ (khoá Vault) · webhook Nhất Tín (bill_no + status_id, header Authorization = VH_NT_WEBHOOK) — 14/12/2026
+//   17/12/2026: + GHN (tra theo mã, secret VH_GHN_TOKEN) · + webhook Viettel Post ({DATA, TOKEN}, TOKEN = VH_VTP_WEBHOOK)
 // Sai mã đếm theo IP (vh__vai_ip): 10 lần / 15 phút → khoá. verify_jwt = false (khách không có JWT).
 const SB = Deno.env.get('SUPABASE_URL')!, SK = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const B = 'vh-don';
@@ -143,6 +144,139 @@ async function ntKeo(mvd: string, epGhep = false): Promise<{ ma_van_don: string;
   return { ma_van_don: mvd, buoc: kq?.buoc, tt: b ? b.bill_status_desc : undefined, loi: loi || undefined, ghep: gh };
 }
 
+// ── GHN + Viettel Post (17/12/2026, supabase-schema-vh-hang.sql) ──
+// vc_tt_id dùng BỘ MÃ NHẤT TÍN làm mã chung (2 chờ lấy · 3 đã lấy · 15 đang vận chuyển · 13 đang giao · 7 không phát được ·
+// 11 sự cố · 4 đã giao · 9 đang hoàn · 10 hoàn xong · 6 huỷ) → màu, cảnh báo, tự chuyển bước dùng chung. vc_tt = chữ của hãng.
+// nt: tên khoá kiểu Nhất Tín (receiver_name, cod_amt, weight kg, date_pickup "yyyy-mm-dd HH:mm:ss" giờ VN…), mã gốc ở hang_tt. KHÔNG lưu SĐT.
+const isoVN = (s: unknown) => { const t = Date.parse(String(s || '')); if (!s || isNaN(t)) return null;
+  return new Date(t + 7 * 3600e3).toISOString().replace('T', ' ').slice(0, 19); };   // → "yyyy-mm-dd HH:mm:ss" giờ VN
+const sach = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, x]) => x !== null && x !== undefined && x !== ''));
+
+// GHN — API chính thức, Token API của TK Shidai (secret VH_GHN_TOKEN). POST /v2/shipping-order/detail {order_code}.
+const GHN = 'https://online-gateway.ghn.vn/shiip/public-api';
+const GHN_TT: Record<string, [number, string]> = {
+  ready_to_pick: [2, 'Chờ lấy hàng'], picking: [2, 'Đang lấy hàng'], money_collect_picking: [2, 'Đang tương tác với người gửi'],
+  picked: [3, 'Đã lấy hàng'], storing: [15, 'Hàng đang nằm ở kho'], transporting: [15, 'Đang luân chuyển hàng'], sorting: [15, 'Đang phân loại hàng'],
+  delivering: [13, 'Nhân viên đang giao hàng'], money_collect_delivering: [13, 'Nhân viên đang tương tác với người nhận'],
+  delivered: [4, 'Giao hàng thành công'], delivery_fail: [7, 'Giao hàng thất bại'],
+  waiting_to_return: [9, 'Chờ xác nhận giao lại / trả hàng'], return: [9, 'Trả hàng'], return_transporting: [9, 'Đang luân chuyển hàng trả'],
+  return_sorting: [9, 'Đang phân loại hàng trả'], returning: [9, 'Đang trả hàng'], return_fail: [11, 'Trả hàng thất bại'], returned: [10, 'Trả hàng thành công'],
+  cancel: [6, 'Huỷ đơn'], exception: [11, 'Đơn hàng ngoại lệ'], damage: [11, 'Hàng bị hư hỏng'], lost: [11, 'Hàng bị thất lạc'] };
+const GHN_NOTE: Record<string, string> = { CHOTHUHANG: 'Cho thử hàng', CHOXEMHANGKHONGTHU: 'Cho xem hàng, không cho thử', KHONGCHOXEMHANG: 'Không cho xem hàng' };
+async function ghnGoi(duong: string, body: unknown, get = false) {
+  const t = Deno.env.get('VH_GHN_TOKEN'); if (!t) throw new Error('Chưa cài Token API GHN');
+  const r = await fetch(GHN + duong, { method: get ? 'GET' : 'POST', body: get ? undefined : JSON.stringify(body || {}),
+    headers: { 'Content-Type': 'application/json', Token: t }, signal: AbortSignal.timeout(15000) });
+  return { http: r.status, ...(await r.json().catch(() => ({}))) } as any;
+}
+// Quận → tỉnh (GHN chỉ trả mã quận người nhận). Giữ trong bộ nhớ của lượt chạy Edge.
+let ghnQuan: Map<number, { quan: string; tinh: string }> | null = null;
+async function ghnNoi(id: unknown) {
+  if (!ghnQuan) {
+    try {
+      const [p, d] = await Promise.all([ghnGoi('/master-data/province', null, true), ghnGoi('/master-data/district', null, true)]);
+      const tinh = new Map<number, string>((p.data || []).map((x: any) => [Number(x.ProvinceID), String(x.ProvinceName || '')]));
+      ghnQuan = new Map((d.data || []).map((x: any) => [Number(x.DistrictID), { quan: String(x.DistrictName || ''), tinh: tinh.get(Number(x.ProvinceID)) || '' }]));
+    } catch (_) { return null; }
+  }
+  return ghnQuan.get(Number(id)) || null;
+}
+async function ghnKeo(mvd: string, epGhep = false) {
+  let loi: string | null = null, b: any = null;
+  try {
+    const j = await ghnGoi('/v2/shipping-order/detail', { order_code: mvd });
+    if (j.code === 200 && j.data && String(j.data.order_code || '').toUpperCase() === mvd.toUpperCase()) b = j.data;
+    else if (/không tồn tại|not found|not exist/i.test(String(j.message || ''))) loi = 'GHN chưa thấy mã vận đơn này';
+    else loi = 'GHN trả lỗi ' + (j.code || j.http) + (j.message ? ': ' + String(j.message).slice(0, 120) : '');
+  } catch (e) {
+    const m = String((e as Error).message || e);
+    loi = /timed out|timeout|abort|connect|network|dns/i.test(m) ? 'Không kết nối được máy chủ GHN — sẽ thử lại lượt sau' : m.slice(0, 200);
+  }
+  if (!b) { const kq = await rpc('vh__vc_ghi_sv', { p_ma_van_don: mvd, p_tt_id: null, p_tt: null, p_du_kien: null, p_ls: null, p_loi: loi }); return { ma_van_don: mvd, buoc: kq?.buoc, loi: loi || undefined }; }
+  const tt = GHN_TT[String(b.status)] || [15, String(b.status || '')];
+  const noi = await ghnNoi(b.to_district_id);
+  const ls = (Array.isArray(b.log) ? b.log : []).map((h: any) => { const x = GHN_TT[String(h.status)];
+      return { luc: h.updated_date ? new Date(h.updated_date).toISOString() : null, tt: x ? x[1] : String(h.status || ''), ma: String(h.status || ''), tinh: '', quan: '', noi: '' }; })
+    .filter((h: any) => h.luc).sort((x: any, y: any) => x.luc < y.luc ? -1 : x.luc > y.luc ? 1 : 0);
+  const kg = (g: unknown) => Number(g) > 0 ? Math.round(Number(g)) / 1000 : null;
+  const nt = sach({ hang_tt: b.status, shop_id: b.shop_id, client_order_code: b.client_order_code,
+    sender_name: b.from_name, sender_address: b.from_address,
+    receiver_name: b.to_name, receiver_address: b.to_address, receiver_district: noi?.quan, receiver_province: noi?.tinh,
+    cod_amt: Number(b.cod_amount) || 0, insurance_value: b.insurance_value,
+    weight: kg(b.weight), dimension_weight: kg(b.converted_weight), length: b.length, width: b.width, height: b.height,
+    service: b.service_type_id === 5 ? 'Hàng nặng' : b.service_type_id === 2 ? 'Hàng nhẹ' : b.service_type_id ? 'Dịch vụ ' + b.service_type_id : null,
+    pay_method: b.payment_type_id === 1 ? 'Người gửi trả cước' : b.payment_type_id === 2 ? 'Người nhận trả cước' : null,
+    note: [GHN_NOTE[b.required_note] || b.required_note, b.note].filter(Boolean).join(' · '),
+    cargo_content: b.content, description: (Array.isArray(b.items) ? b.items : []).map((x: any) => `${x.name || ''}${x.quantity ? ' × ' + x.quantity : ''}`).filter(Boolean).join('; ').slice(0, 500),
+    date_pickup: isoVN(b.pickup_time), date_expected: isoVN(b.leadtime), date_delivery: tt[0] === 4 ? isoVN(b.finish_date || b.updated_date) : null });
+  const kq = await rpc('vh__vc_ghi_sv', { p_ma_van_don: mvd, p_tt_id: tt[0], p_tt: tt[1], p_du_kien: b.leadtime ? new Date(b.leadtime).toISOString() : null,
+    p_ls: ls, p_loi: null, p_tinh_nhan: noi?.tinh || null, p_ngay_lay: b.pickup_time ? new Date(b.pickup_time).toISOString() : null,
+    p_ref: String(b.client_order_code || ''), p_luc: null, p_nt: nt });
+  let gh: unknown;
+  if (kq?.can_ghep || epGhep) gh = await ghep(mvd, nt).catch(e => ({ loi: String((e as Error).message || e).slice(0, 160) }));
+  return { ma_van_don: mvd, buoc: kq?.buoc, tt: tt[1], ghep: gh };
+}
+
+// Viettel Post — KHÔNG có API tra theo mã (tài liệu partner2.viettelpost.vn): trạng thái về qua webhook cài ở partner.viettelpost.vn
+// (TK Hiền Thuỷ) → Cấu hình webhook: URL = vh-api, SECRET = secret VH_VTP_WEBHOOK (VTP gửi lại trong gói tin, khoá TOKEN).
+// Gói: {DATA: {ORDER_NUMBER, ORDER_REFERENCE, ORDER_STATUSDATE "dd/mm/yyyy HH:mm:ss", ORDER_STATUS, STATUS_NAME, LOCATION_CURRENTLY, NOTE,
+//   MONEY_COLLECTION, MONEY_FEECOD, MONEY_TOTALFEE, MONEY_TOTAL, MONEY_TOTALVAT, PRODUCT_WEIGHT (g), ORDER_SERVICE, ORDER_PAYMENT,
+//   EXPECTED_DELIVERY(_DATE), RECEIVER_FULLNAME, ORDER_NOTE, EMPLOYEE_NAME, IS_RETURNING, POD.IMAGES, REASON_CODE, GROUPADDRESS_ID}, TOKEN}.
+// VTP đòi trả lời < 1 giây → trả ngay, ghi ở nền (EdgeRuntime.waitUntil). Mỗi gói = 1 mốc → gộp vào hành trình (p_ls_them).
+const VTP_HUY = [101, 107, 201, 503], VTP_THANH_TOAN: Record<number, string> = { 1: 'Không thu hộ', 2: 'Thu hộ tiền hàng + cước', 3: 'Thu hộ tiền hàng', 4: 'Thu hộ tiền cước' };
+function vtpMa(s: number): number {
+  if (VTP_HUY.includes(s)) return 6;
+  if (s === 501) return 4;
+  if (s === 504) return 10;
+  if ([502, 505, 515].includes(s)) return 9;
+  if ([506, 507].includes(s)) return 7;
+  if ([500, 508, 550].includes(s)) return 13;
+  if (s === 105) return 3;
+  if (s < 105) return 2;      // -100 / -108 / 100 / 102 / 103 / 104: chờ lấy
+  return 15;                  // 200–499, 509…: đang vận chuyển
+}
+const vtpGio = (s: unknown) => { const m = String(s || '').match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:${m[6] || '00'}+07:00` : null; };
+async function vtpNhan(D: any) {
+  const mvd = String(D.ORDER_NUMBER || '').trim().toUpperCase(), s = Number(D.ORDER_STATUS);
+  const luc = vtpGio(D.ORDER_STATUSDATE) || new Date().toISOString();
+  const ma = vtpMa(s), noiDu = String(D.LOCATION_CURRENTLY || D.LOCALION_CURRENTLY || '');
+  // "BDG, HBBDDA, Bưu cục Thắng Lợi - BDG - Bình Dương, 0335…, 824603, PHƯỜNG …" → chỉ lấy tên bưu cục + tỉnh (bỏ SĐT bưu cục)
+  const p = noiDu.split(', '), buuCuc = p[2] || '', tinh = buuCuc.split(' - ').slice(-1)[0] || '';
+  const ttChu = String(D.STATUS_NAME || '').trim() || 'Mã ' + s;
+  await rpc('vh__vd_webhook_sv', { p_ma_van_don: mvd, p_ref: String(D.ORDER_REFERENCE || ''), p_hang: 'viettelpost' });
+  const anh = (Array.isArray(D?.POD?.IMAGES) ? D.POD.IMAGES : []).map((x: any) => String(x?.URL || x?.url || x || '')).filter((x: string) => /^https:\/\//.test(x)).slice(0, 10);
+  const nt = sach({ hang_tt: s, kho_vtp: D.GROUPADDRESS_ID || null, receiver_name: D.RECEIVER_FULLNAME,
+    cod_amt: Number(D.MONEY_COLLECTION) || 0, cod_fee: D.MONEY_FEECOD, main_fee: D.MONEY_TOTALFEE, vat: D.MONEY_TOTALVAT, total_fee: D.MONEY_TOTAL,
+    weight: Number(D.PRODUCT_WEIGHT) > 0 ? Number(D.PRODUCT_WEIGHT) / 1000 : null,
+    service: [D.ORDER_SERVICE, D.ORDER_SERVICE_ADD].filter(Boolean).join(' + '), pay_method: VTP_THANH_TOAN[Number(D.ORDER_PAYMENT)] || D.ORDER_PAYMENT,
+    note: D.ORDER_NOTE, chi_tieu: D.EXPECTED_DELIVERY, buu_ta: D.EMPLOYEE_NAME, dang_hoan: D.IS_RETURNING || null, ly_do_that_bai: D.REASON_CODE,
+    anh_giao: anh.length ? anh : null, date_delivery: ma === 4 ? luc.replace('T', ' ').slice(0, 19) : null });
+  const duKien = vtpGio(D.EXPECTED_DELIVERY_DATE);
+  const kq = await rpc('vh__vc_ghi_sv', { p_ma_van_don: mvd, p_tt_id: ma, p_tt: ttChu, p_du_kien: duKien, p_ls: null, p_loi: null,
+    p_tinh_nhan: null, p_ngay_lay: [105, 200].includes(s) ? luc : null, p_ref: String(D.ORDER_REFERENCE || ''), p_luc: luc, p_nt: nt,
+    p_ls_them: { luc: new Date(luc).toISOString(), tt: (ttChu + (D.NOTE && D.NOTE !== ttChu ? ' — ' + String(D.NOTE).trim() : '')).slice(0, 200), ma: String(s),
+                 tinh, quan: '', noi: buuCuc } });
+  if (kq?.can_ghep && Number(D.MONEY_COLLECTION) > 0) {
+    const r = await fetch(`${SB}/rest/v1/vh_vd?select=ngay_lay&ma_van_don=eq.${encodeURIComponent(mvd)}`, { headers: hSK }).then(x => x.json()).catch(() => []);
+    const lay = r?.[0]?.ngay_lay ? isoVN(r[0].ngay_lay) : null;
+    if (lay) await ghep(mvd, { ...nt, date_pickup: lay }).catch(() => null);
+  }
+}
+
+// Hỏi hãng theo mã — chọn API theo hãng của vận đơn. Viettel Post không hỏi được (chỉ webhook).
+async function keo(mvd: string, hang: string, epGhep = false): Promise<any> {
+  if (hang === 'ghn') return ghnKeo(mvd, epGhep);
+  if (hang === 'nhattin' || !hang) return ntKeo(mvd, epGhep);
+  return { ma_van_don: mvd, loi: 'Viettel Post không có API tra theo mã — trạng thái tự về khi hãng đẩy sang' };
+}
+async function hangCua(ds: string[]): Promise<Map<string, any>> {
+  if (!ds.length) return new Map();
+  const r = await fetch(`${SB}/rest/v1/vh_vd?select=ma_van_don,hang_vc,ngay_lay,nt&ma_van_don=in.(${ds.map(m => encodeURIComponent(m)).join(',')})`, { headers: hSK });
+  const j = r.ok ? await r.json() : [];
+  return new Map((j as any[]).map(x => [x.ma_van_don, x]));
+}
+
 const MA_DH = /^[A-Z0-9_.-]{2,40}$/;
 const gioVN = () => new Date(Date.now() + 7 * 3600e3).toISOString().replace(/[-:T]/g, '').slice(0, 14);
 
@@ -164,6 +298,18 @@ Deno.serve(async (req) => {
       }
       return traJ({ da_xoa: tong });
     }
+    // Webhook Viettel Post (gói {DATA, TOKEN}, TOKEN = secret VH_VTP_WEBHOOK). Trả lời ngay (VTP đòi < 1 giây), ghi ở nền.
+    if (b && typeof b.DATA === 'object' && b.DATA && 'TOKEN' in b) {
+      const bm = Deno.env.get('VH_VTP_WEBHOOK') || '';
+      if (!bm || String(b.TOKEN || '') !== bm) return traJ({ status: 401, error: true, message: 'Sai mã webhook' }, 401);
+      const mvd = String(b.DATA.ORDER_NUMBER || '').trim().toUpperCase();
+      // Nút "Kiểm tra kết nối" trên partner gửi gói mẫu mã 123456789101112 → chỉ trả OK, không ghi.
+      if (mvd === '123456789101112' || !/^[A-Z0-9-]{4,40}$/.test(mvd)) return traJ({ status: 200, error: false, message: 'OK' });
+      const viec = vtpNhan(b.DATA).catch(e => console.error('vtp webhook', mvd, String((e as Error).message || e)));
+      const ER = (globalThis as any).EdgeRuntime;
+      if (ER?.waitUntil) ER.waitUntil(viec); else await viec;
+      return traJ({ status: 200, error: false, message: 'OK' });
+    }
     // Webhook Nhất Tín (cài trên khachhang.ntlogistics.vn): header Authorization = mã bí mật VH_NT_WEBHOOK; gói tin có bill_no + status_id.
     const bmWh = Deno.env.get('VH_NT_WEBHOOK') || '';
     const tokWh = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
@@ -184,9 +330,9 @@ Deno.serve(async (req) => {
     if (b.viec === 'vc_cron') {
       const khoa = await rpc('vh__khoa_cron', {});
       if (!khoa || b.khoa !== khoa) return traJ({ loi: 'Sai khoá lịch chạy' }, 403);
-      const ds: { ma_van_don: string }[] = await rpc('vh__vc_can_keo_sv', { p_lay: 300 });
+      const ds: { ma_van_don: string; hang_vc: string }[] = await rpc('vh__vc_can_keo_sv', { p_lay: 300 });
       const kq: any[] = [];
-      for (let i = 0; i < ds.length; i += 4) kq.push(...await Promise.all(ds.slice(i, i + 4).map(x => ntKeo(x.ma_van_don))));
+      for (let i = 0; i < ds.length; i += 4) kq.push(...await Promise.all(ds.slice(i, i + 4).map(x => keo(x.ma_van_don, x.hang_vc))));
       return traJ({ da_keo: kq.length, loi: kq.filter(x => x.loi).length });
     }
     const v = await layVai(req, String(b.ma || ''), String(b.ten || ''));
@@ -207,15 +353,21 @@ Deno.serve(async (req) => {
     if (b.viec === 'vc_keo') {   // theo mã DH (trang đơn) hoặc mã vận đơn (trang Nhất Tín)
       const maDh = String(b.ma_dh || '').toUpperCase().trim(), mvd = String(b.ma_van_don || '').toUpperCase().trim();
       if (maDh ? !MA_DH.test(maDh) : !/^[A-Z0-9-]{4,40}$/.test(mvd)) return traJ({ loi: 'Mã không hợp lệ' }, 400);
-      const ds: { ma_van_don: string }[] = await rpc('vh__vc_can_keo_sv', maDh ? { p_ma_dh: maDh, p_lay: 1 } : { p_ma_van_don: mvd, p_lay: 1 });
+      const ds: { ma_van_don: string; hang_vc: string }[] = await rpc('vh__vc_can_keo_sv', maDh ? { p_ma_dh: maDh, p_lay: 1 } : { p_ma_van_don: mvd, p_lay: 1 });
       if (!ds.length) return traJ({ bo_qua: true });
-      return traJ(await ntKeo(ds[0].ma_van_don));
+      return traJ(await keo(ds[0].ma_van_don, ds[0].hang_vc));
     }
-    // Trang vận đơn: "Tìm lại đơn Kiot" — hỏi lại Nhất Tín rồi chấm điểm ghép (vận đơn chưa gắn đơn).
+    // Trang vận đơn: "Tìm lại đơn Kiot" — hỏi lại hãng rồi chấm điểm ghép (vận đơn chưa gắn đơn). Viettel Post: chấm trên dữ liệu webhook đã lưu.
     if (b.viec === 'vd_ghep') {
       const mvd = String(b.ma_van_don || '').toUpperCase().trim();
       if (!/^[A-Z0-9-]{4,40}$/.test(mvd)) return traJ({ loi: 'Mã không hợp lệ' }, 400);
-      return traJ(await ntKeo(mvd, true));
+      const x = (await hangCua([mvd])).get(mvd);
+      if (x?.hang_vc === 'viettelpost') {
+        const lay = x.ngay_lay ? isoVN(x.ngay_lay) : null;
+        if (!x.nt || !lay) return traJ({ ma_van_don: mvd, loi: 'Viettel Post chưa báo ngày lấy hàng — chưa dò được' });
+        return traJ({ ma_van_don: mvd, ghep: await ghep(mvd, { ...x.nt, date_pickup: lay }) });
+      }
+      return traJ(await keo(mvd, x?.hang_vc || 'nhattin', true));
     }
     // Trang Nhất Tín: dán mã vận đơn (≤ 100 / lần) → thêm vào theo dõi rồi hỏi hãng ngay.
     if (b.viec === 'vd_them') {
@@ -234,8 +386,9 @@ Deno.serve(async (req) => {
     if (b.viec === 'vd_keo_lo') {
       const ds = (Array.isArray(b.ds) ? b.ds : []).map((x: unknown) => String(x || '').trim().toUpperCase()).filter((m: string) => /^[A-Z0-9-]{4,40}$/.test(m)).slice(0, 40);
       const co: string[] = ds.length ? await rpc('vh__vd_loc_sv', { p_ds: ds }) : [];
+      const hg = await hangCua(co), keoDuoc = co.filter(m => hg.get(m)?.hang_vc !== 'viettelpost');
       const kq: any[] = [];
-      for (let i = 0; i < co.length; i += 3) kq.push(...await Promise.all(co.slice(i, i + 3).map(m => ntKeo(m))));
+      for (let i = 0; i < keoDuoc.length; i += 3) kq.push(...await Promise.all(keoDuoc.slice(i, i + 3).map(m => keo(m, hg.get(m)?.hang_vc || 'nhattin'))));
       return traJ({ da_hoi: kq.length, chua_thay: kq.filter(x => x.loi).map(x => x.ma_van_don) });
     }
 

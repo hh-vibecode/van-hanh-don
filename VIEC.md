@@ -167,22 +167,33 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Nhất Tín: đơn ở 06 / 07 / đang giao tự sang Đang giao / Hãng đã giao theo hãng; 08 do Kinh doanh bấm (hãng báo giao chưa phải khách nhận đủ). Bảng kê bàn giao bỏ đơn trước 07.
 - Máy tính (≥ 1000px): chữ nhỏ + nhẹ hơn (13,5px, bớt đậm), danh sách rộng hết màn (bỏ giới hạn 1480px) — anh so với web Nhất Tín "nhìn gọn mà vừa đủ", "rộng hơn mình". Điện thoại giữ nút to.
 
+## 3h. GHN + Viettel Post tự cập nhật trạng thái (17/12/2026 — `supabase-schema-vh-hang.sql`, Edge `vh-api`, `index.html`)
+- Anh 17/12: "có" (làm tự cập nhật cho GHN + Viettel Post). **Tài khoản hãng (anh nói 17/12):** Nhất Tín = Shidai (công ty) · GHN = token Shidai (công ty) · Viettel Post = Hiền Thuỷ.
+- **Mã chung:** `vh_vd` dùng cho mọi hãng (`hang_vc` nhattin / ghn / viettelpost). `vc_tt_id` GIỮ BỘ MÃ NHẤT TÍN làm mã chung (2 chờ lấy · 3 đã lấy · 15 đang vận chuyển ·
+  13 đang giao · 7 không phát được · 11 sự cố · 4 đã giao · 9 đang hoàn · 10 hoàn xong · 6 huỷ) — Edge đổi mã hãng về bộ này → màu, cảnh báo, chuông, tự chuyển bước đơn dùng chung.
+  `vc_tt` = chữ của hãng, mã gốc ở `nt.hang_tt`. `nt` dùng tên khoá kiểu Nhất Tín (receiver_name, cod_amt, weight kg…). KHÔNG lưu SĐT (kể cả SĐT bưu tá / bưu cục).
+- **GHN** (API chính thức, secret `VH_GHN_TOKEN` ← `GHN_TOKEN`, đẩy bằng `scripts/dat-secret-hang.js`): `POST /v2/shipping-order/detail {order_code}` → trạng thái + log + người gửi / nhận,
+  COD, cân, dịch vụ, ngày lấy / dự kiến / giao; quận → tỉnh lấy từ master-data GHN. Hỏi giống Nhất Tín: lịch `vh-keo-nhattin` mỗi giờ phút 07 (giờ VN cũng phút 07) + nút "Cập nhật từ hãng"
+  + ngay khi kho khai mã. GHN: ready_to_pick/picking→2 · picked→3 · storing/transporting/sorting→15 · delivering→13 · delivered→4 · delivery_fail→7 · waiting_to_return…returning→9 ·
+  returned→10 · cancel→6 · exception/damage/lost/return_fail→11. Thử 17/12 bằng mã giả: lịch gọi GHN ra "GHN chưa thấy mã vận đơn này" (đúng). CHƯA thử mã thật.
+- **Viettel Post** (KHÔNG có API tra theo mã — chỉ webhook): `vh-api` nhận gói `{DATA, TOKEN}`, TOKEN = secret `VH_VTP_WEBHOOK` (← `VTP_WEBHOOK_SECRET` trong vh-keys.local.txt, tạo ngẫu nhiên 17/12).
+  Trả lời ngay (VTP đòi < 1 giây; đo ~0,1 giây), ghi ở nền. Mỗi gói = 1 mốc gộp vào hành trình; mốc về lệch thứ tự (cũ hơn) chỉ thêm hành trình, không đè trạng thái.
+  Gói "Kiểm tra kết nối" của VTP (mã 123456789101112) chỉ trả OK. Vận đơn VTP mới tự thêm vào trang Vận đơn (nguồn "Hãng đẩy về"), tự dò ghép đơn Kiot khi có COD + ngày lấy.
+  VTP: <105 →2 · 105→3 · 500/508/550→13 · 501→4 · 502/505/515→9 · 504→10 · 506/507→7 · 101/107/201/503→6 · còn lại 200–5xx→15. Lưu thêm bưu tá (tên), chỉ tiêu, ảnh giao hàng (POD).
+  **Webhook ĐÃ CÀI 17/12** (em cài bằng token Quản lý token, qua `POST partner.viettelpost.vn/v2/user/approvedWebhook {URL, SECRET}` — đọc trước `user/webhookInfo`: đang TRỐNG, không đè gì).
+  URL = `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`. **Mỗi TK VTP chỉ 1 URL** — sau này ai cài URL khác trên partner là app mất trạng thái VTP.
+  Webhook đẩy MỌI đơn của TK Hiền Thuỷ (5 kho: Gốm Oánh Hà, Chị Thúy, Kho Shidai, Chánh Tâm, Đồ Thờ Hiền Thuỷ) → trang Vận đơn sẽ có cả vận đơn không phải đơn DH Kiot (chip "Chưa gắn đơn").
+  Thử 17/12 bằng gói giả (mã VHTHU1712, GHNTHU1712 — đã xoá): sai mã → 401; đúng → ghi trạng thái, hành trình 2 mốc, không có SĐT; ghép không gắn nhầm đơn thật.
+  Còn có (chưa dùng): `order/list-data-push-his?orderNumber=` (lịch sử gói đã đẩy) + `order/re-push-message-with-file` — nếu lỡ mất gói thì xem lại.
+- Trang: menu "Vận đơn" (bỏ chữ Nhất Tín), bảng ghi tên hãng dưới mã, Tra cứu / "Tra trên web" theo đúng hãng; VTP không có nút "Cập nhật từ hãng". Dán mã ở trang Vận đơn vẫn là mã Nhất Tín.
+- Thử API: `scripts/ghn-thu.js [mã]` (GHN), `scripts/vtp-thu.js` (VTP, đổi token qua LoginVTP). Token Quản lý token VTP (`VTP_TOKEN`) chỉ dùng cho script thử + cài webhook, Edge không cần.
+
 ## 4. ĐANG CHỜ ANH
 1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
    phương thức POST, header Authorization = dòng `NT_WEBHOOK_TOKEN` trong `vh-keys.local.txt` (máy anh). Cài xong báo em soát vận đơn đầu tiên đẩy về.
    Nhất Tín đã nối API (14/12). Đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
-   Viettel Post: mục Cấu hình webhook trên partner đang trống hay có URL? Shop còn gửi hãng nào khác không?
-   **Viettel Post + GHN của Hiền Thuỷ (anh gửi 17/12, lưu `VTP_USER/PASS`, `GHN_USER/PASS` trong vh-keys.local.txt):** API Viettel Post báo "Username or password is not valid!"
-   (thử SĐT dạng 09… và 849…, dừng để khỏi khoá TK) → nhờ Hiền Thuỷ đăng nhập thử partner.viettelpost.vn xem đúng mật khẩu / có phải TK partner không.
-   **Viettel Post ĐÃ KẾT NỐI API 17/12:** token anh tạo ở viettelpost.vn → Cấu hình tài khoản → **Quản lý token** (tên "Vanhanhapp", lưu `VTP_TOKEN`)
-   KHÔNG dùng thẳng làm header — phải đổi qua `POST partner.viettelpost.vn/v2/user/LoginVTP {"token": …}` → thẻ partner (JWT, hạn ~24 tiếng) → header `Token`.
-   Thử: đọc được 5 kho của TK (Gốm Oánh Hà, Chị Thúy, Kho Shidai, Chánh Tâm, Đồ Thờ Hiền Thuỷ). `scripts/vtp-thu.js`.
-   **Tài liệu VTP (partner2.viettelpost.vn/document) KHÔNG có API tra vận đơn theo mã** — chỉ tạo / sửa đơn, tính cước, in nhãn, và **webhook** đẩy trạng thái
-   (rất đủ: trạng thái + vị trí, COD, phí, cân, bưu tá, ảnh giao hàng POD, tên người nhận, ngày giao dự kiến). → Muốn tự động phải dựng nhận webhook VTP trong `vh-api` + anh dán URL / mã bí mật trên partner.
-   **GHN ĐÃ KẾT NỐI API 17/12:** anh gửi Token API của **Shidai (công ty)** → `GHN_TOKEN`. `scripts/ghn-thu.js [mã]`: TK có 4 cửa hàng — 5217147 Siêu thị Đồ thờ Hiền Thủy ·
-   5217302 Tổng kho sỉ Shidai · 5217542 Shidai (Nam ra Bắc, trạng thái 2) · 5256384 Chánh Tâm. API tra theo mã (`/v2/shipping-order/detail`) gọi được (mã giả → "Đơn hàng không tồn tại");
-   CHƯA thử bằng mã GHN thật (app chưa có đơn GHN nào — 23 đơn đều Nhất Tín) → xin anh 1 mã GHN thật.
-   **Tài khoản hãng thuộc ai (anh nói 17/12):** Nhất Tín = Shidai (công ty) · GHN token = Shidai (công ty) · Viettel Post = Hiền Thuỷ. (`GHN_USER/PASS` trong vh-keys là TK Hiền Thuỷ, không dùng.)
+   **GHN + Viettel Post đã tự cập nhật (17/12, mục 3h)** — chờ: (a) 1 mã vận đơn GHN THẬT để soát trạng thái khớp web GHN (app chưa có đơn GHN nào);
+   (b) đơn Viettel Post thật đầu tiên đổi trạng thái → soát webhook về đúng (đơn tạo trên web / gửi bưu cục có đẩy không). Shop còn gửi hãng nào khác không?
 2. Đăng nhập `admin` rồi tạo tài khoản cho từng người (menu ☰ → Tài khoản & mã chung). Mọi người có tài khoản rồi thì tắt mã chung (anh quyết lúc nào).
 3. 29 vận đơn Nhất Tín 2026 (COD 401.696.060đ) không có hoá đơn Kiot nào cùng số tiền — hàng gửi đi có lên hoá đơn Kiot không, hay COD gồm nhiều đơn /
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
@@ -192,7 +203,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Chuông cảnh báo: anh nói "các vấn đề trong luồng ChatGPT nó nêu rồi" — repo chưa lưu nguyên văn luồng đó; chuông đang dùng bộ cảnh báo hiện có. Anh dán lại phần vấn đề trong luồng ChatGPT thì em bổ sung loại còn thiếu. Báo khi trang đóng (Web Push) để sau.
 - Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app — phiên MKT làm): bảng `vh_don/buoc/tep/ma/sai`, bucket `vh-don`,
   bảng `vh_vd/hd_quet/tk/phien`, Edge `vh-api`, lịch pg_cron `vh-xoa-video-90n` (2h40 sáng VN), secret Vault `vh_cron_key`. Đọc `kiot_orders` qua hàm security definer (bảng này từ nay chỉ `authenticated` đọc — đã kiểm 09/12, không lộ cho anon).
-- Viettel Post: nối webhook khi anh xác nhận mục Cấu hình webhook (mục 3b). Đăng ký thêm vào quy ước Supabase: lịch `vh-keo-nhattin`, secret `VH_NT_USER/PASS`.
+- Đăng ký thêm vào quy ước Supabase: lịch `vh-keo-nhattin` (nay hỏi cả GHN), secret `VH_NT_USER/PASS`, `VH_NT_WEBHOOK`, `VH_GHN_TOKEN`, `VH_VTP_WEBHOOK`.
 - Dung lượng: theo dõi bucket `vh-don` (gói Pro 100 GB chung). Ước 1 đơn ~1 MB ảnh + 10–40 MB video; video tự xoá sau 90 ngày.
 - Thử trên điện thoại thật (chụp / quay, tải video lớn qua 4G).
 - Để sau (anh chưa chốt làm, 15/12): mã kiện riêng + in tem 100×150, Zalo OA báo khách, quy trình 10 bước / khu tập kết, thao tác ghi sang Nhất Tín (in đơn, yêu cầu hoàn, huỷ).
@@ -237,6 +248,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **17/12/2026** — GHN + Viettel Post tự cập nhật trạng thái (mục 3h): SQL `supabase-schema-vh-hang.sql` (bỏ khoá cứng nhattin, mã chung theo bộ Nhất Tín), Edge `vh-api` (GHN tra theo mã, webhook VTP), trang Vận đơn nhiều hãng, cài webhook VTP. Thử bằng gói / mã giả rồi xoá. CHƯA thử đơn thật của 2 hãng, CHƯA chụp màn hình trang.
 - **17/12/2026** — Thử API Viettel Post (`scripts/vtp-thu.js`, POST partner.viettelpost.vn/v2/user/Login) bằng TK Hiền Thuỷ: sai tên / mật khẩu (thử 2 lần rồi dừng). GHN: trang đăng nhập có Cloudflare Turnstile → không tự đăng nhập, chờ Token API (mục 4). Đã đóng Edge ẩn + xoá hồ sơ tạm.
 - **17/12/2026** — Thử `VTP_TOKEN` anh gửi: listInventory báo thẻ không hợp lệ (giống thẻ bịa); listService trả OK cả khi không có thẻ nên không dùng để kiểm. Em làm sai: chạy lại `vtp-thu.js` nên thử mật khẩu VTP lần 3 (vẫn sai) → đã sửa script, có thẻ thì không thử mật khẩu.
 - **17/12/2026** — GHN: token Shidai nối API được (4 cửa hàng, `scripts/ghn-thu.js`), chưa có mã GHN thật để thử tra.
