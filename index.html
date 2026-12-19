@@ -558,17 +558,11 @@ body{text-wrap-style:pretty}
 .tai-o span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.7)}
 .tai-o.xong img{opacity:1}.tai-o.xong span{font-size:18px;color:#bff0c8}.tai-o.xong i{background:var(--la);width:100%!important}
 .tai-o.loi{outline:2px solid #d92d20}.tai-o.loi span{color:#ffb4ad;font-size:18px}
-.csp{margin-top:8px;border:1px solid var(--vien);border-radius:10px;padding:8px 10px;background:#fbfcfa}
-.csp-dau{font-size:12.5px;font-weight:700;color:var(--nhat);margin-bottom:6px}
-.csp-tim{min-height:38px!important;margin-bottom:6px}
-.csp-ds{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.csp-o{border:1px solid #cfdccf;background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;text-align:left;max-width:100%;line-height:1.3}
-.csp-o b{color:var(--tht)}.csp-o .so{color:var(--nhat);margin-left:2px}
-.csp-o.chon{background:var(--tht);border-color:var(--tht);color:#fff}.csp-o.chon b,.csp-o.chon .so{color:var(--vang)}
-.csp-chon:not(:empty){margin-top:8px;border-top:1px solid var(--vien);padding-top:6px;display:flex;flex-direction:column;gap:4px}
-.csp-dong{display:grid;grid-template-columns:minmax(0,1fr) 64px 34px;gap:6px;align-items:center;font-size:13.5px}
-.csp-dong input{min-height:34px!important;padding:4px 6px!important;text-align:center}
-.csp-dong button{border:0;background:none;color:var(--nhat);cursor:pointer;height:34px;font-size:14px}
+.csp:not(:empty){margin-top:4px;border:1px solid #cfdccf;border-radius:10px;background:#fff;box-shadow:0 8px 20px -12px rgba(0,0,0,.35);overflow:hidden}
+.csp-o{display:block;width:100%;border:0;border-bottom:1px solid var(--vien);background:#fff;padding:10px 12px;font-size:14px;cursor:pointer;text-align:left;line-height:1.35;min-height:44px}
+.csp-o:last-child{border-bottom:0}
+.csp-o:hover,.csp-o:first-child{background:#f4f8f2}
+.csp-o b{color:var(--tht)}.csp-o .so{color:var(--nhat)}
 .bl-them{display:none}
 body.dang-cam{overflow:hidden}
 .cam{position:fixed;inset:0;z-index:50;background:#000;color:#fff;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
@@ -1371,32 +1365,41 @@ document.addEventListener('click', e => {
 const oHop = (nhan, f, gt) => `<label class="o-hop"><input type="checkbox" data-f="${f}" ${gt ? 'checked' : ''}> ${nhan}</label>`;
 // Chọn hàng từ danh sách hàng của đơn (bước 01) thay vì gõ (anh 19/12: "lấy thẳng từ bước 1, đỡ phải gõ"; nhiều hàng thì gõ mã / tên để lọc).
 // dich = ô chữ nhận kết quả (trong cùng khung bước) — vẫn sửa tay được; tien = chữ đứng trước ("Thiếu: ").
-const oSp = (hang, dich, nhan, tien) => hang.length ? `<div class="csp" data-dich='${dich}' data-nhan="${esc(nhan)}" data-tien="${esc(tien)}"></div>` : '';
+const oSp = (hang, dich, tien) => hang.length ? `<div class="csp" data-dich='${dich}' data-tien="${esc(tien)}"></div>` : '';
 const boDau = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
 function ganSp(khung, hang) {
+  // anh 19/12 (ảnh danh sách 5 tượng bày sẵn): "lúc gõ hẵng gợi ý" → không bày sẵn; gõ vào chính ô ghi chú / hàng – SL,
+  // chữ sau dấu phẩy cuối cùng là chữ đang tìm; chạm gợi ý = thay chữ đó bằng "MÃ Tên xSL, " (sửa số lượng ngay trong ô).
   khung.querySelectorAll('.csp').forEach(el => {
     const dich = el.closest('.pc-kh') && el.closest('.pc-kh').querySelector(el.dataset.dich); if (!dich) return;
-    const ds = hang.map((h, i) => ({ i, ma: h.code || '', ten: h.name || h.productName || '', sl: Math.max(1, Math.round(+h.quantity || 1)) }));
-    const chon = new Map(), nhieu = ds.length > 6; let goc = dich.value.trim();
-    el.innerHTML = `<div class="csp-dau">${esc(el.dataset.nhan)}</div>${nhieu ? `<input type="search" class="csp-tim" placeholder="Gõ mã hoặc tên hàng (${ds.length} mặt)" autocomplete="off" enterkeyhint="done">` : ''}<div class="csp-ds"></div><div class="csp-chon"></div>`;
-    const tim = el.querySelector('.csp-tim'), oDs = el.querySelector('.csp-ds'), oChon = el.querySelector('.csp-chon');
-    const ten = x => `${x.ma ? `<b>${esc(x.ma)}</b> ` : ''}${esc(x.ten)}`;
-    const viet = () => { const t = [...chon.values()].map(x => `${x.ma ? x.ma + ' ' : ''}${x.ten} x${x.sl}`).join(', ');
-      dich.value = [goc, t ? (el.dataset.tien || '') + t : ''].filter(Boolean).join('; ').slice(0, 200); };
-    const khop = () => { const q = tim ? boDau(tim.value.trim()) : ''; return ds.filter(x => !q || boDau(x.ma + ' ' + x.ten).includes(q)); };
+    const ds = hang.map(h => ({ ma: h.code || '', ten: h.name || h.productName || '', sl: Math.max(1, Math.round(+h.quantity || 1)) }));
+    const tien = el.dataset.tien || '';
+    let goi = [];
+    const chuDang = () => { const v = dich.value, k = Math.max(v.lastIndexOf(','), v.lastIndexOf(';')); return { dau: v.slice(0, k + 1), q: v.slice(k + 1).replace(tien.trim(), '').trim() }; };
+    const an = () => { goi = []; el.innerHTML = ''; };
     const ve = () => {
-      const q = tim && tim.value.trim(), hien = khop(), cat = nhieu && !q ? hien.slice(0, 6) : hien;
-      oDs.innerHTML = cat.map(x => `<button type="button" class="csp-o${chon.has(x.i) ? ' chon' : ''}" data-i="${x.i}">${ten(x)} <span class="so">×${x.sl}</span></button>`).join('')
-        + (nhieu && !q ? `<span class="mo">+ ${ds.length - cat.length} mặt khác — gõ để tìm</span>` : '') + (q && !hien.length ? '<span class="mo">Không có hàng khớp</span>' : '');
-      oChon.innerHTML = [...chon.values()].map(x => `<div class="csp-dong"><span>${ten(x)}</span><input type="number" min="1" inputmode="numeric" value="${x.sl}" data-sl="${x.i}" aria-label="Số lượng"><button type="button" data-bo="${x.i}" title="Bỏ">✕</button></div>`).join('');
+      const { q } = chuDang(), qq = boDau(q);
+      if (!qq) return an();
+      const co = boDau(dich.value);
+      const tu = qq.split(/\s+/).filter(Boolean);   // "xanh 19" = có đủ các chữ, không cần liền nhau
+      goi = ds.filter(x => { const t = boDau(x.ma + ' ' + x.ten); return tu.every(w => t.includes(w)) && !(x.ma && co.includes(boDau(x.ma) + ' ')); }).slice(0, 6);
+      // không khớp hàng nào = đang gõ ghi chú tự do → không hiện gì
+      el.innerHTML = goi.map((x, i) => `<button type="button" class="csp-o" data-i="${i}">${x.ma ? `<b>${esc(x.ma)}</b> ` : ''}${esc(x.ten)} <span class="so">×${x.sl}</span></button>`).join('');
     };
-    const bam = i => { const x = ds[i]; if (chon.has(i)) chon.delete(i); else chon.set(i, { ...x }); viet(); ve(); };
-    oDs.onclick = e => { const b = e.target.closest('.csp-o'); if (b) bam(+b.dataset.i); };
-    oChon.oninput = e => { const i = e.target.dataset.sl; if (i == null || e.target.value === '') return; chon.get(+i).sl = Math.max(1, Math.round(+e.target.value || 1)); viet(); };
-    oChon.onclick = e => { const b = e.target.closest('[data-bo]'); if (b) bam(+b.dataset.bo); };
-    if (tim) { tim.oninput = ve; tim.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); const h = khop(); if (h.length === 1) { if (!chon.has(h[0].i)) bam(h[0].i); tim.value = ''; ve(); } }; }
-    dich.addEventListener('input', () => { goc = dich.value.trim(); chon.clear(); ve(); });   // gõ tay vào ô = giữ chữ đã gõ, bỏ đánh dấu
-    ve();
+    const chon = x => {
+      // tên Kiot rất dài ("Tượng Quan Âm Tọa Đài Sen … 16inch 40cm (tượng)") → có mã thì rút tên còn ~40 ký tự, mã vẫn đủ để tra
+      const ngan = x.ma && x.ten.length > 42 ? x.ten.slice(0, 40).replace(/\s+\S*$/, '') + '…' : x.ten;
+      const { dau } = chuDang(), them = `${x.ma ? x.ma + ' ' : ''}${ngan} x${x.sl}, `;
+      dich.value = (dau ? dau.replace(/\s*$/, ' ') : tien) + them;
+      an(); dich.focus(); const n = dich.value.length; try { dich.setSelectionRange(n, n); } catch (_) { /* ô không đặt được con trỏ */ }
+    };
+    el.addEventListener('pointerdown', e => e.preventDefault());   // chạm gợi ý không làm ô mất con trỏ
+    el.onclick = e => { const b = e.target.closest('.csp-o'); if (b) chon(goi[+b.dataset.i]); };
+    dich.addEventListener('input', ve);
+    dich.addEventListener('focus', ve);
+    dich.addEventListener('keydown', e => { if (e.key === 'Enter' && goi.length) { e.preventDefault(); chon(goi[0]); } else if (e.key === 'Escape') an(); });
+    dich.addEventListener('blur', () => setTimeout(an, 150));
+    dich.setAttribute('autocomplete', 'off'); dich.maxLength = 1000;   // nhiều mặt hàng thiếu không bị cắt (máy chủ không giới hạn)
   });
 }
 const oGc = goiY => `<input type="text" data-gc maxlength="200" placeholder="${esc(goiY || 'Ghi chú (tuỳ chọn)')}" style="margin-top:8px">`;
@@ -1500,7 +1503,7 @@ function vePhieu(r, moc) {
   const nh = ct.nhan || {}, lNhan = lan('da_nhan');
   const b2 = choBo(1, '') || (lam(1) ? `<div class="luoi-2">${oNguoi('Quản lý kho', 'ql', nh.ql, tenNguoi(), 'Vận hành')}${oNhieuNguoi('Phân công đóng hàng', 'phan_cong', nh.phan_cong)}
         ${oGio('Dự kiến hoàn thành', 'du_kien', nh.du_kien)}${oChu('Điều chuyển từ cơ sở (nếu có)', 'tu_cs', nh.tu_cs, 'vd: Cơ sở 01')}</div>
-      ${oHop('Cần điều chuyển hàng từ cơ sở khác về', 'dieu_chuyen', nh.dieu_chuyen)}${s[1].tt === 'dang' ? oGc('Ghi chú (tuỳ chọn): thiếu mã nào…') + oSp(hangSp, '[data-gc]', 'Thiếu hàng nào? Chạm để chọn từ đơn', 'Thiếu: ') : ''}
+      ${oHop('Cần điều chuyển hàng từ cơ sở khác về', 'dieu_chuyen', nh.dieu_chuyen)}${s[1].tt === 'dang' ? oGc(hangSp.length ? 'Ghi chú (tuỳ chọn) — thiếu hàng: gõ mã / tên để chọn' : 'Ghi chú (tuỳ chọn): thiếu mã nào…') + oSp(hangSp, '[data-gc]', 'Thiếu: ') : ''}
       ${nutLuu(s[1].tt === 'dang', 'da_nhan', 'nhan', '✓ Xác nhận tiếp nhận')}`
     : s[1].tt === 'dang' ? '<div class="mo">Chờ kho tiếp nhận.</div>'
     : `<div class="luoi-tt">${tt('Tiếp nhận', lNhan ? ai(lNhan) : '<span class="mo">đơn làm trước khi có bước này</span>')}${tt('Quản lý kho', esc(nh.ql || ''))}${tt('Phân công', esc(nh.phan_cong || ''))}
@@ -1511,7 +1514,7 @@ function vePhieu(r, moc) {
   const b3 = choBo(2, 'Làm sau khi kho tiếp nhận.') || (lam(2) ? `<div class="luoi-2">${oChu('Mã điều chuyển', 'ma', dcv.ma, 'vd: DC00125', 'autocapitalize="characters"')}${oNguoi('Thực hiện', 'thuc_hien', dcv.thuc_hien, '', 'Vận hành')}
         ${oChu('Từ', 'tu', dcv.tu || nh.tu_cs, 'vd: Cơ sở 01')}${oChu('Về', 'den', dcv.den || 'Kho tổng')}
         ${oNguoi('Yêu cầu (QL kho)', 'yeu_cau', dcv.yeu_cau || nh.ql, tenNguoi(), 'Vận hành')}${oGio('Hoàn thành trước', 'han', dcv.han)}</div>
-      ${oChu('Hàng – số lượng', 'hang', dcv.hang, 'vd: Tủ A x2, Bàn B x1')}${oSp(hangSp, '[data-f="hang"]', 'Chạm để chọn hàng từ đơn', '')}${khuTep('dieu_chuyen', 'Phiếu điều chuyển', 1)}
+      ${oChu('Hàng – số lượng', 'hang', dcv.hang, hangSp.length ? 'Gõ mã / tên hàng để chọn' : 'vd: Tủ A x2, Bàn B x1')}${oSp(hangSp, '[data-f="hang"]', '')}${khuTep('dieu_chuyen', 'Phiếu điều chuyển', 1)}
       ${nutLuu(s[2].tt === 'dang', 'dieu_chuyen', 'dc', '✓ Gửi yêu cầu điều chuyển')}`
     : `<div class="luoi-tt">${tt('Mã điều chuyển', dcv.ma ? '<b>' + esc(dcv.ma) + '</b>' : '')}${tt('Tuyến', esc([dcv.tu, dcv.den].filter(Boolean).join(' → ')))}${tt('Hàng – SL', esc(dcv.hang || ''))}
         ${tt('Thực hiện', esc(dcv.thuc_hien || ''))}${tt('Yêu cầu', esc(dcv.yeu_cau || ''))}${tt('Hoàn thành trước', dcv.han ? gio(dcv.han) + tre(dcv.han, b === 'dieu_chuyen') : '')}</div>

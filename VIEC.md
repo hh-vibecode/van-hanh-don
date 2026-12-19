@@ -262,6 +262,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **19/12/2026** — Chọn hàng từ đơn làm lại (anh gửi ảnh 5 tượng bày sẵn: "lúc gõ hẵng gợi ý"): bỏ danh sách bày sẵn; gõ thẳng vào ô ghi chú (02) / hàng – SL (03), chữ sau dấu phẩy cuối là chữ tìm
+  (không dấu, đủ các chữ là khớp, không cần liền nhau) → tối đa 6 gợi ý dưới ô; chạm / Enter = điền "MÃ Tên rút gọn ~40 ký tự… xSL, "; món đã chọn không gợi ý lại; gõ ghi chú tự do (không khớp hàng) thì không hiện gì.
+  2 ô này nới 200 → 1000 ký tự (máy chủ không giới hạn ghi_chu). Em làm sai rồi tự sửa: lần đầu so cả cụm liền nhau nên "xanh 19" không ra. Kiểm dữ liệu giả 390 + 1440px.
 - **19/12/2026** — Ẩn bước không cần (anh: "nhận diện các tình huống, bước nào không cần thiết phải hiện thì chủ động hide đi"): đơn không điều chuyển → không vẽ 03 + 04 (02 đã ghi "Điều chuyển: Không"; bấm Sửa ở 02 tích "Cần điều chuyển" thì 03–04 hiện lại);
   đơn huỷ → chỉ còn 01 "Đã huỷ trên Kiot"; bước đã xong mà không có ảnh thì bỏ dòng "Chưa có ảnh / video". Áp dụng cả máy tính lẫn điện thoại. Kiểm dữ liệu giả 1440 + 390px.
 - **19/12/2026** — Tối ưu điện thoại + camera trong trang + chọn hàng từ đơn + ảnh nhẹ (chỉ `index.html`, không đổi SQL / Edge).
