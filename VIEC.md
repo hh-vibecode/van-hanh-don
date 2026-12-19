@@ -211,6 +211,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- **19/12 anh: "ảnh video up lên cho thành khuôn nhỏ, chất lượng thấp nhưng đủ nhìn, nhẹ cho đỡ lag, chứ k để chữ"** — đã làm phần trên trang (ảnh nhẹ hơn, ô ảnh nhỏ lúc tải, ô video hiện khung hình). CHƯA: cột "Ảnh/video" ở danh sách đơn vẫn là chữ "4 ảnh · 1 video" — muốn thành ảnh nhỏ phải sửa `vh_ds` (trả 3 đường dẫn ảnh đầu) + ký link → chờ anh xác nhận đúng ý chưa.
 - Chuông cảnh báo: anh nói "các vấn đề trong luồng ChatGPT nó nêu rồi" — repo chưa lưu nguyên văn luồng đó; chuông đang dùng bộ cảnh báo hiện có. Anh dán lại phần vấn đề trong luồng ChatGPT thì em bổ sung loại còn thiếu. Báo khi trang đóng (Web Push) để sau.
 - Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app — phiên MKT làm): bảng `vh_don/buoc/tep/ma/sai`, bucket `vh-don`,
   bảng `vh_vd/hd_quet/tk/phien`, Edge `vh-api`, lịch pg_cron `vh-xoa-video-90n` (2h40 sáng VN), secret Vault `vh_cron_key`. Đọc `kiot_orders` qua hàm security definer (bảng này từ nay chỉ `authenticated` đọc — đã kiểm 09/12, không lộ cho anon).
@@ -222,7 +223,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
-- **17/12/2026 anh: "chưa cần tối ưu trên đt đâu, mất time" · "cái đt để dựng app sau"** → giao diện chỉ tối ưu cho MÁY TÍNH; điện thoại để sau, sẽ dựng app riêng. Không bỏ công sửa giao diện điện thoại trên web nữa (trừ khi vỡ hẳn).
+- **19/12/2026 anh: "tối ưu cho t theo hướng có thể xài cho đt web, focus nhiều vào tối ưu cho đt hơn"** → BỎ chốt 17/12 bên dưới: từ nay sửa giao diện phải tính điện thoại (< 1000px) trước. Bỏ mọi chữ "quét mã" trên giao diện (anh: "làm hiểu lầm").
+- (cũ, đã bỏ 19/12) **17/12/2026 anh: "chưa cần tối ưu trên đt đâu, mất time" · "cái đt để dựng app sau"** → giao diện chỉ tối ưu cho MÁY TÍNH; điện thoại để sau, sẽ dựng app riêng. Không bỏ công sửa giao diện điện thoại trên web nữa (trừ khi vỡ hẳn).
 - **16/12/2026 anh: "phần trạng thái này để các trạng thái chính, bỏ hãng đã giao, khách nhận đủ, chưa bàn giao VC, vấn đề" + "toàn bộ màu sắc nút filter để full màu luôn"** → dải nút trang Đơn hàng còn Tất cả · Cần chú ý · Đang vận chuyển · Hoàn · Huỷ; mọi nút lọc (cả trang Vận đơn) tô kín màu.
 - **15/12/2026 anh: "auke xác nhận làm đi, phần zalo bỏ qua"** → làm luồng 8 bước theo bộ tin nhắn nhóm "THT - Hệ Thống" ("Đây bộ tin nhắn a cần sử dụng"; 🟡01 Yêu cầu xuất ·
   🔵02 Tiếp nhận · 🟤03 Yêu cầu điều chuyển · ⚪04 Hoàn tất điều chuyển · 🟠05 Đã đóng · 🚛06 Đặt vận chuyển · 🟢07 Bàn giao VC · 🟣08 Khách nhận đủ · 🔴 Phát sinh vấn đề),
@@ -260,6 +262,14 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **19/12/2026** — Tối ưu điện thoại + camera trong trang + chọn hàng từ đơn + ảnh nhẹ (chỉ `index.html`, không đổi SQL / Edge).
+  Điện thoại (< 1000px): thanh đầu gọn ("In bảng kê" vào menu Tài khoản, nút "Dán mã" / "+ Thêm mã" ngắn); thẻ số liệu thành 1 hàng trượt ngang; bộ lọc Đơn hàng thu gọn (Thời gian + nút "Bộ lọc" có số bộ lọc đang bật);
+  thẻ đơn có nút "Tiếp nhận" to; mở đơn thì ẩn thanh xanh, thanh mã đơn dính đỉnh màn; phiếu: bước đã xong / chưa tới thu 1 dòng (chạm mở), bước đang làm luôn mở; bảng hành trình vận đơn gọn (không trượt ngang).
+  Sửa lỗi cũ: trang Vận đơn khung ≤ 600px 6 thẻ mỗi thẻ 1 hàng. Ảnh / video: 3 nút to Chụp ảnh · Quay video · Thư viện; Chụp / Quay mở **camera ngay trong trang** (trình duyệt hỏi quyền camera; chụp liên tiếp, quay ≤ 2 phút 720p ~1,2 Mbit/s,
+  xem lại / bỏ từng tấm, "Tải lên (n)" 1 lượt; không cho phép / máy không hỗ trợ → nút "Camera của máy" như cũ). Ảnh nén 1280px chất 0,7 (trước 1600px / 0,8). Lúc tải: ô ảnh nhỏ từng tệp + thanh %. Ô video trong lưới hiện khung hình đầu.
+  Bước 02 (ghi chú thiếu hàng) + 03 (hàng – số lượng): ô chọn hàng từ danh sách hàng bước 01 (chạm chọn, sửa số lượng, > 6 mặt thì gõ mã / tên không dấu để lọc, Enter chọn khi còn 1 kết quả) → tự điền "Thiếu: MÃ Tên xSL, …"; ô chữ vẫn sửa tay được.
+  Kiểm: Chrome ẩn trên Mac, dữ liệu GIẢ (máy Mac không có khoá / mã chung), camera giả của Chrome: 390px danh sách / bộ lọc / phiếu / chọn hàng / camera chụp 2 + quay 3s / tải lên (giả) / Vận đơn / chi tiết vận đơn; 1440px chia đôi vẫn như cũ. Không lỗi JS.
+  CHƯA: điện thoại thật (iPhone Safari / Android Chrome: quyền camera, quay mp4 / webm, khung hình video trong lưới — iPhone có thể vẫn hiện ô đen ▶), chưa tải tệp thật lên máy chủ, chưa bấm Lưu trên đơn thật.
 - **17/12/2026** — Danh sách nhân sự để chọn + thu gọn danh sách hàng > 4 mặt (mục 3i). Thử trên Edge ẩn 1440px bằng mã chung, đơn thật DH003173 (7 mặt) + DH003291 (14 mặt): thu gọn / mở đúng, 16 nhân sự tải được, chọn nhiều người thêm / bỏ đúng, màn Danh sách nhân sự + Sửa hiện đúng, không lỗi JS. KHÔNG bấm Lưu trên đơn thật, CHƯA thử lưu nhân sự bằng tài khoản Quản trị, CHƯA thử ô gõ bước 05 trên trình duyệt (chỉ kiểm cú pháp). Em làm sai rồi sửa: nút sửa ký hiệu ✏ hiện thành vạch đen → đổi chữ "Sửa". Đã xoá hồ sơ + ảnh.
 - **17/12/2026** — Tối ưu giao diện máy tính (anh: "tối ưu lại giao diện 1 lượt"): Đơn hàng + Vận đơn gộp thẻ số liệu và dải nút thành 1 hàng thẻ (Đơn: Tổng · Cần chú ý · Chưa bàn giao VC · Đang vận chuyển · Khách đã nhận đủ; Phát sinh vấn đề / Hoàn / Huỷ vào ô Giai đoạn. Vận đơn: Tổng · Cần chú ý · Chưa gắn đơn · Chờ lấy · Đang xử lý · Giao thành công; Hoàn / Huỷ vào ô Trạng thái hãng). Bảng vận đơn: bỏ cột Người gửi khi khung < 1600px (gần như luôn là shop), hành trình + người nhận tối đa 2 dòng. Chia đôi màn: 6 thẻ Vận đơn xếp 3 + 3 (trước bị 3 + 2 + 1). Chụp kiểm 1440px bằng dữ liệu thật (Edge ẩn, đã xoá ảnh + hồ sơ), không lỗi JS. Điện thoại KHÔNG sửa (anh chốt).
 - **17/12/2026** — Trang Vận đơn gọn lại (anh: "nhiều quá rối quá"): giữ 4 thẻ số liệu; dải nút còn Tất cả · Cần chú ý · Chưa gắn đơn · Hoàn · Huỷ; trạng thái chi tiết (chờ lấy, đang vận chuyển, đang giao, sự cố, hãng chưa thấy, đã giao) sang ô chọn "Trạng thái hãng" ở hàng Bộ lọc — như trang Đơn hàng. Chưa chụp màn hình.
