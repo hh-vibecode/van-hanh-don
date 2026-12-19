@@ -1477,7 +1477,9 @@ function vePhieu(r, moc) {
   const lan = x => r.buoc.filter(y => y.buoc === x).pop() || null, ai = x => x ? esc(x.nguoi || '') + ' · ' + gio(x.luc) : '';
   const tien_ = v => v != null && v !== '' ? `<span class="so">${so(v)} đ</span>` : '';
   const tre = (iso, con, bu) => iso && con && Date.parse(iso) < Date.now() - (bu || 0) ? ' ' + canhTag('tre_hen', 'trễ hẹn') : '';
-  const khuTep = (gd, tieuDe, moTai) => `<div class="h-kh">${tieuDe}</div><div>${luoiTep(r.tep, gd)}</div>${moTai ? nutTai(gd) : ''}`;
+  // 19/12 (anh: "bước nào không cần thiết thì chủ động ẩn đi"): bước 03–04 khi không điều chuyển, các bước sau khi đơn huỷ (tt 'bo') không vẽ;
+  // khung ảnh của bước đã xong mà không có ảnh thì bỏ (không hiện "Chưa có ảnh / video.").
+  const khuTep = (gd, tieuDe, moTai) => !moTai && !r.tep.some(t => t.giai_doan === gd) ? '' : `<div class="h-kh">${tieuDe}</div><div>${luoiTep(r.tep, gd)}</div>${moTai ? nutTai(gd) : ''}`;
   const dsVdDon = r.vd || [], vdChinh = dsVdDon.find(x => x.ma_van_don === d.ma_van_don) || null, nt = (vdChinh && vdChinh.nt) || {};
   const choBo = (i, chu) => s[i].tt === 'bo' ? `<div class="mo">${b === 'huy' ? 'Đơn đã huỷ.' : 'Không cần điều chuyển — hàng có sẵn tại kho.'}</div>` : s[i].tt === 'chua' ? `<div class="mo">${chu}</div>` : '';
   // 01 — Kinh doanh: thông tin đơn Kiot + yêu cầu xuất (hãng, ai trả cước, COD, ngày xuất, ghi chú, đơn đính kèm)
@@ -1603,7 +1605,7 @@ function vePhieu(r, moc) {
       ${nv && d.tong != null ? `<div class="pd-tien"><span>Tổng tiền</span><b class="so">${tien(d.tong)}</b></div>` : ''}
     </div>
     <div class="phieu-cot">
-      <div class="pc-bs">${vdPan}${[b1, b2, b3, b4, b5, b6, b7, b8].map((n, i) => veBuoc(i, s[i], n, thuGon(i))).join('')}
+      <div class="pc-bs">${vdPan}${[b1, b2, b3, b4, b5, b6, b7, b8].map((n, i) => (s[i].tt === 'bo' && !moSua.has(i) ? '' : veBuoc(i, s[i], n, thuGon(i)))).join('')}
         ${ghi && b !== 'huy' ? `<div class="hang-nut">${!vd && !moSua.has('vd') ? '<button class="nut nho" data-bao-vd style="color:#a8231a">Báo phát sinh vấn đề</button>' : ''}
           ${b !== 'cho_dong' ? '<button class="nut nho nhe" data-buoc="cho_dong">Đưa đơn về 01 Yêu cầu xuất hàng</button>' : ''}</div>` : ''}</div>
       <div class="pc-hd"><div class="the"><h2>Hoạt động</h2><div class="moc">${nhatKy.map((m, i) => `<div class="m ${i === 0 ? 'cuoi' : ''}${m.buoc === 'van_de' ? ' vd' : ''}"><b>${esc(m.nhan)}</b>

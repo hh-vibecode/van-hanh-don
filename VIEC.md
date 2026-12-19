@@ -262,6 +262,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **19/12/2026** — Ẩn bước không cần (anh: "nhận diện các tình huống, bước nào không cần thiết phải hiện thì chủ động hide đi"): đơn không điều chuyển → không vẽ 03 + 04 (02 đã ghi "Điều chuyển: Không"; bấm Sửa ở 02 tích "Cần điều chuyển" thì 03–04 hiện lại);
+  đơn huỷ → chỉ còn 01 "Đã huỷ trên Kiot"; bước đã xong mà không có ảnh thì bỏ dòng "Chưa có ảnh / video". Áp dụng cả máy tính lẫn điện thoại. Kiểm dữ liệu giả 1440 + 390px.
 - **19/12/2026** — Tối ưu điện thoại + camera trong trang + chọn hàng từ đơn + ảnh nhẹ (chỉ `index.html`, không đổi SQL / Edge).
   Điện thoại (< 1000px): thanh đầu gọn ("In bảng kê" vào menu Tài khoản, nút "Dán mã" / "+ Thêm mã" ngắn); thẻ số liệu thành 1 hàng trượt ngang; bộ lọc Đơn hàng thu gọn (Thời gian + nút "Bộ lọc" có số bộ lọc đang bật);
   thẻ đơn có nút "Tiếp nhận" to; mở đơn thì ẩn thanh xanh, thanh mã đơn dính đỉnh màn; phiếu: bước đã xong / chưa tới thu 1 dòng (chạm mở), bước đang làm luôn mở; bảng hành trình vận đơn gọn (không trượt ngang).
