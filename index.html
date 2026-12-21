@@ -649,6 +649,10 @@ body.dang-cam{overflow:hidden}
   .luoi-2{gap:2px 10px}
   .kv{font-size:14px}
 }
+/* Nút "Có bản mới": vàng, nháy nhẹ cho dễ thấy */
+.dau .ban-moi{animation:banMoi 1.6s ease-in-out infinite}
+@keyframes banMoi{50%{box-shadow:0 0 0 4px rgba(242,194,48,.45)}}
+@media (prefers-reduced-motion:reduce){.dau .ban-moi{animation:none}}
 /* Hộp Lên đơn: danh sách đơn Kiot để chọn — mỗi dòng 1 nút to (bấm được trên điện thoại) */
 .ld-ds{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:min(55vh,460px);overflow:auto}
 .ld-dong{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;border:1px solid var(--vien);background:#fff;border-radius:10px;padding:9px 12px;cursor:pointer}
@@ -704,6 +708,7 @@ body.dang-cam{overflow:hidden}
     <h1 id="tieuDe">Quản lý đơn hàng</h1>
     <label class="tim-o can-vai"><svg class="ic"><use href="#icTim"/></svg><input type="search" id="oTim" enterkeyhint="search" autocomplete="off"></label>
     <span class="khoang"></span>
+    <button class="nut vang ban-moi an" id="nutBanMoi" onclick="location.reload()" title="Đã có bản app mới — bấm để tải lại (như F5)">Có bản mới<span class="rong"> · Tải lại</span></button>
     <button class="nut-icon chuong can-vai" id="nutChuong" onclick="moChuong(event)" title="Cảnh báo" aria-label="Cảnh báo"><svg class="ic"><use href="#icChuong"/></svg><b id="soChuong" class="an"></b></button>
     <span id="nutChinh"></span>
   </div>
@@ -2267,6 +2272,23 @@ window.addEventListener('hashchange', chay);
 // Số đỏ = cảnh báo máy này chưa xem (nhớ trên máy). Cảnh báo MỚI xuất hiện trong lúc mở trang: chuông rung + kêu + thông báo trình duyệt (nếu đã cho phép).
 // Trang đóng hẳn thì không báo được (cần Web Push / Zalo OA — chưa làm).
 const CANH_THU = ['van_de', 'su_co', 'thieu_kien', 'qua_hen', 'tre_hen', 'dung_im', 'chua_lay', 'chua_gui'];
+// Báo bản mới (anh 21/12: "cho nút hiện có bản mới đề xuất F5"): hỏi GitHub Pages dấu phiên bản (ETag / Last-Modified, chỉ HEAD — không tải cả trang),
+// 3 phút / lần + khi quay lại tab; khác lúc mở trang thì hiện nút vàng "Có bản mới · Tải lại". Mở bằng file:// (thử trên máy) thì bỏ qua.
+let banDau = null, banLuc = 0;
+async function kiemBanMoi() {
+  if (location.protocol !== 'https:' || !$('nutBanMoi').classList.contains('an') || Date.now() - banLuc < 60e3) return;
+  banLuc = Date.now();
+  try {
+    const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
+    const dau = r.ok && (r.headers.get('etag') || r.headers.get('last-modified'));
+    if (!dau) return;
+    if (banDau === null) banDau = dau;
+    else if (dau !== banDau) $('nutBanMoi').classList.remove('an');
+  } catch (_) { /* mất mạng: lần sau hỏi lại */ }
+}
+kiemBanMoi(); setInterval(kiemBanMoi, 180e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) kiemBanMoi(); });
+
 let chDs = [], chTruoc = null, chHen = null, chLuc = 0, chMoiKhiMo = new Set(), chMo = new Set(), amThanh = null;
 const chKhoa = d => d.loai + ':' + d.ma + ':' + d.canh;
 const chDaXem = () => { try { return new Set(JSON.parse(localStorage.getItem('vh_ch_xem') || '[]')); } catch (_) { return new Set(); } };

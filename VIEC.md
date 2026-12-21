@@ -267,6 +267,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **21/12/2026** — Nút "Có bản mới · Tải lại" (anh: "cho nút hiện có bản mới đề xuất f5 nhé"): trang hỏi GitHub Pages ETag (HEAD, 3 phút / lần + khi quay lại tab), khác lúc mở → nút vàng nháy cạnh chuông, bấm = F5.
+  Pages để cache 10 phút (max-age=600) nên nút có thể hiện chậm tới ~10 phút sau khi đẩy. Máy đang mở bản cũ phải F5 tay 1 lần để có nút này.
 - **21/12/2026** — Đơn mẫu (anh: "tạo cho t 1 cái quản lý đơn hàng mẫu điền đủ tất cả các bước"): **DH003212** (đơn Kiot thật, vận đơn Nhất Tín thật CP17686604105 đã giao) đủ 01 → 08 có điều chuyển,
   ghi trực tiếp `vh_don` + 11 dòng `vh_buoc` (`supabase-schema-vh-don-mau.sql`, nguoi_id 'mau'). Người làm / mã DC00125 / cước 185.000 / giờ các bước là SỐ LIỆU MẪU; không có ảnh / video. Lệnh xoá ghi ở đầu file.
 - **21/12/2026** — Đơn hàng: bỏ tự hiện đơn Kiot, thêm "+ Đề xuất đơn hàng mới" (`supabase-schema-vh-len-don.sql`: cột `vh_don.len_luc/len_boi`, hàm mới `vh_tim_kiot`, `vh_len_don`; sửa `vh__loc`, `vh_cap_nhat` (chỉ ghi đơn đã đề xuất), `vh_don_ct` (cờ `chua_len`), `vh__vd_gan`, `vh__quet_ghi_chu_hd` (đơn chưa đề xuất → kq `chua_len`, chỉ nối vận đơn)).
