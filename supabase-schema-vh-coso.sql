@@ -5,6 +5,15 @@
 -- (b) vh_tim_kiot thêm p_cs: chỉ tìm đơn đặt hàng của cơ sở đó.
 -- (c) vh_tim_chuyen thêm p_tu: chỉ phiếu chuyển hàng XUẤT từ cơ sở đó (cơ sở đó soạn / đóng hàng).
 
+-- (d) 21/12 anh: "Quán Trữ là Shidai, Lương Khánh Thiện là Chánh Tâm, Phan Bội Châu là Hiền Thủy" → vận đơn CHƯA gắn đơn xếp cơ sở theo địa chỉ người gửi.
+--     Đã gắn đơn thì vẫn theo chi nhánh Kiot của đơn (ưu tiên). Không khớp địa chỉ nào (vd Viettel Post không có địa chỉ gửi) = "chưa rõ".
+create or replace function public.vh__cs_dia_chi(p_nt jsonb) returns text language sql immutable as $$
+  select case when x ~* 'qu[áa]n\s*tr[ữu]' then 'Tổng kho sỉ Shidai'
+              when x ~* 'l[ưu][ơo]ng\s*kh[áa]nh\s*thi[ệe]n' then 'Đồ Thờ Chánh Tâm'
+              when x ~* 'phan\s*b[ộo]i\s*ch[âa]u' then 'Đồ thờ Hiền Thủy' end
+  from (select coalesce(p_nt ->> 'sender_address', '') || ' ' || coalesce(p_nt ->> 'sender_name', '') x) z $$;
+revoke all on function public.vh__cs_dia_chi(jsonb) from public, anon, authenticated;
+
 drop function if exists public.vh_vd_ds(text, text, text, integer, integer);
 create or replace function public.vh_vd_ds(p_ma text, p_nhom text default 'dang_xl', p_tim text default '', p_bo integer default 0, p_lay integer default 50, p_cs text default '')
 returns jsonb language plpgsql security definer set search_path to 'public' as $function$
@@ -12,7 +21,7 @@ declare v text := vh__vai(p_ma); q text := nullif(replace(replace(trim(coalesce(
 begin
   if v is null or v = 'khoa' then return vh__loi_vai(v, p_ma); end if;
   with xa as (
-    select vd.*, vh__vd_nhom(vd.vc_tt_id, vd.vc_loi) nhom, o.customer_name, o.giao_khu_vuc, o.branch_name cs
+    select vd.*, vh__vd_nhom(vd.vc_tt_id, vd.vc_loi) nhom, o.customer_name, o.giao_khu_vuc, coalesce(o.branch_name, vh__cs_dia_chi(vd.nt)) cs
     from vh_vd vd
     left join lateral (select k.customer_name, k.giao_khu_vuc, k.branch_name from kiot_orders k where k.code = vd.ma_dh and k.kiot_da_xoa is null
                        order by k.modified_date desc nulls last limit 1) o on true

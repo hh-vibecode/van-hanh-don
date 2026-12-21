@@ -2130,7 +2130,7 @@ async function taiNhatTin() {
     return `<div class="dong" data-vd="${esc(d.ma_van_don)}">
       <div class="c-stt so">${locNT.bo + i + 1}</div>
       <div class="c-ma"><span class="ma">${esc(d.ma_van_don)}</span><span class="phu">${esc(tenHang(d.hang_vc))}</span><span class="c-tt">${badgeNhom(d.nhom)}${d.nhom === d.canh ? "" : canhTag(d.canh)}</span></div>
-      <div class="c-dh">${d.ma_dh ? `<span class="badge">${esc(d.ma_dh)}</span>${d.chi_nhanh && !locNT.cs ? `<span class="phu">${esc(tenCs(d.chi_nhanh))}</span>` : ''}` : d.goi_y ? `<span class="badge t-vang">gợi ý ${esc(d.goi_y.dh)}</span>` : '<span class="badge t-cam">chưa gắn đơn</span>'}</div>
+      <div class="c-dh">${d.ma_dh ? `<span class="badge">${esc(d.ma_dh)}</span>` : d.goi_y ? `<span class="badge t-vang">gợi ý ${esc(d.goi_y.dh)}</span>` : '<span class="badge t-cam">chưa gắn đơn</span>'}${d.chi_nhanh && !locNT.cs ? `<span class="phu">${esc(tenCs(d.chi_nhanh))}</span>` : ''}</div>
       <div class="c-cuoc c-tien so">${tongCuoc(nt) != null ? so(tongCuoc(nt)) + ' đ' : ''}</div>
       <div class="c-gui"><div class="dam">${esc(nt.sender_name || '—')}</div><div class="phu kep2">${esc([nt.sender_address, nt.sender_district, nt.sender_province].filter(Boolean).join(', '))}</div></div>
       <div class="c-kh"><div class="dam">${esc(nt.receiver_name || noiNhan || d.tinh_nhan || '—')}</div>

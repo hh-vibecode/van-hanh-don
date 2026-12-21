@@ -224,8 +224,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 
 ## 4. ĐANG CHỜ ANH
 - **Ảnh mẫu "phiếu yêu cầu xuất kho" trên Kiot** (Jaycie muốn in theo đúng mẫu đó) — em chưa xem được mẫu, đang in theo bố cục phiếu xuất kho thường dùng. Anh / Jaycie chụp 1 phiếu in từ Kiot gửi em để chỉnh cho giống.
-- **Vận đơn "Chưa rõ cơ sở" (55)**: vận đơn chưa gắn đơn thì app không biết của cơ sở nào. Địa chỉ người gửi trên Nhất Tín: 91 Quán Trữ (Kiến An) · 121C Lương Khánh Thiện · 23 Lương Khánh Thiện —
-  anh xác nhận địa chỉ nào là cơ sở nào thì em tự xếp theo địa chỉ gửi (hiện dữ liệu lẫn: 121C có cả đơn Chánh Tâm lẫn Tổng kho). Viettel Post chỉ có mã kho `kho_vtp` (16300996), chưa rõ cơ sở.
+- 5 vận đơn Viettel Post chưa gắn đơn vẫn "Chưa rõ cơ sở" (VTP không gửi địa chỉ người gửi, chỉ mã kho `kho_vtp` 16300996) — gắn đơn là tự vào đúng cơ sở.
 0. **Tài khoản API Nhất Tín của HIỀN THUỶ** (anh tạo 17/12, Nhất Tín ĐANG DUYỆT) — lưu `NT_HT_USER` / `NT_HT_PASS` trong vh-keys.local.txt. TK đang chạy (`NT_USER/PASS`) là Shidai.
    Duyệt xong anh báo → em: thử đăng nhập; API tra theo mã trả được cả vận đơn shop khác nên 1 TK tra đủ, nhưng **webhook phải cài thêm trên TK Hiền Thuỷ** (khachhang.ntlogistics.vn, cùng URL + mã bí mật như Shidai) để vận đơn Hiền Thuỷ tự về.
 1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
@@ -254,6 +253,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **21/12/2026 anh: "Quán Trữ là Shidai, Lương Khánh Thiện là Chánh Tâm, Phan Bội Châu là Hiền Thủy"** → vận đơn chưa gắn đơn xếp cơ sở theo địa chỉ người gửi (`vh__cs_dia_chi`); đã gắn đơn thì theo chi nhánh Kiot của đơn (ưu tiên).
+  Sau khi áp: Tổng kho 51 · Chánh Tâm 22 · chưa rõ 5 (đều Viettel Post).
 - **21/12/2026 anh: "sao lại app mkt, m là app vận đơn riêng mà, chủ động lấy api của kiot muốn gì tự xử lý luôn" · "t cho phép"** → app này được TỰ GỌI API Kiot (chỉ ĐỌC, không ghi / sửa gì trên Kiot),
   không phụ thuộc app MKT/Sale. Phiếu điều chuyển nội bộ = phiếu chuyển hàng Kiot (TRF…), không tạo tay. **"làm hết đi, và thêm cả cột STT nhé"** → làm cả 6 đề xuất Jaycie (mục 3j).
 - **21/12/2026 anh: "sửa lại màu sắc cho dễ nhìn toàn bộ app, k cần theo logo nữa"** → bỏ chốt 14/12 "màu theo logo": màu chính xanh dương #1d5fd6 (nút chính, mục menu đang chọn, chữ mã đơn), menu trái + thanh đầu điện thoại xanh than #111c33,
