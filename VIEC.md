@@ -222,7 +222,20 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   (5) chọn **cách 2**: nút "In phiếu yêu cầu xuất kho" (phiếu nội bộ: "In phiếu xuất kho điều chuyển") — đầu phiếu cơ sở + số = mã DH + ngày, khách / khu vực / NVKD / hãng / ngày xuất / nơi đóng / ghi chú,
   bảng STT · Mã · Tên · SL yêu cầu · SL thực xuất · Ghi chú, 4 ô ký (Người lập · Thủ kho · Người kiểm · Người nhận / vận chuyển). Không in SĐT / địa chỉ đầy đủ. **Bỏ link "Mở đơn trên Kiot"** (không vào thẳng đơn được).
 
+## 3l. Đợt 3 Jaycie — Đang treo + thanh 8 bước, tài khoản (21/12/2026 — `supabase-schema-vh-treo.sql`, `index.html`)
+- Jaycie: "Phần tổng đơn này khi đã thực hiện đóng hàng xong thì cho biến mất … để khi mở màn hình ra cái mỗi cơ sở biết ngay có bn đơn đang treo"
+  · "các bước này sẽ phải tương ứng với 8 bước mình đã chốt đúng chưa" · "em cho tạo account đi để c brief trainning test luôn".
+- **Đang treo = bước 01–04 (chưa đóng hàng)**. Trang Đơn hàng mở ra mặc định lọc Đang treo; thanh thẻ: [Đang treo] → 01 Yêu cầu xuất → 02 Tiếp nhận → 03 Điều chuyển → 04 Đã điều chuyển
+  → 05 Đóng hàng → 06 Đặt VC → 07 Bàn giao VC (gồm hãng đang chở / hãng báo đã giao) → 08 Khách nhận · [Cần chú ý] tách riêng cuối hàng. Đóng hàng xong đơn rời "Đang treo", sang ô 05.
+  Số trên thẻ thư mục cơ sở = số đơn ĐANG TREO của cơ sở. "Tất cả giai đoạn" vẫn chọn ở ô Giai đoạn.
+- **Bước 01–06 luôn hiện đủ, không theo khoảng ngày** (đơn treo lâu không bị khuất); 07, 08, hoàn, huỷ theo khoảng ngày. `vh_ds`: p_buoc mới `treo`, `bg`; trả thêm `treo`; `cs[].so` = đang treo, `cs[].tong` = tổng.
+- **Tài khoản (21/12)**: 16 nhân sự `vh_nhan_su` + `jaycie` = 17 tài khoản, tên đăng nhập = mã nhân sự viết thường (tht25…), mật khẩu ngẫu nhiên 8 ký tự,
+  danh sách + mật khẩu CHỈ ở `vh-tk.local.txt` máy anh (gitignore). Vai: QL kho / QL cửa hàng = Quản lý; NV kho / cửa hàng = Thủ kho; BP Sales = Kinh doanh; Kế toán = Kế toán; Jaycie = Quản lý.
+  (kd / kt / nv khi đăng nhập đều là quyền "Quản lý" — xem tiền; Thủ kho xem địa chỉ giao, không xem tiền.) Thử đăng nhập 5 tài khoản OK, đã xoá phiên thử.
+
 ## 4. ĐANG CHỜ ANH
+- **Xoá đơn đang test** (Jaycie: "các đơn đang test thì xoá đi hay ntn?"): DH003306 (05, Admin), TRF002643 (02, Admin), TRF002640 (01, Admin) — 8 dòng nhật ký, 0 ảnh. Giữ đơn MẪU DH003212. Chờ anh "xoá" → sao lưu bảng `vh_don_bk_…` rồi xoá.
+- **Mục Giao vận nội bộ** (Jaycie 21/12: "có cả trường hợp nhân sự nội bộ của mình đi giao trực tiếp cho khách nữa chứ ko phải mỗi bên thứ 3. khả năng cần tách thêm 1 mục giao vận để nắm lịch nữa") — chờ anh duyệt hướng làm (xem ĐANG NỢ).
 - **SĐT khách trên phiếu yêu cầu xuất kho**: mẫu Kiot có SĐT người nhận, app CHƯA in (app chưa hiện SĐT khách ở đâu cả). Anh muốn in thì em đọc thêm SĐT (kiot_customers / API Kiot).
 - 5 vận đơn Viettel Post chưa gắn đơn vẫn "Chưa rõ cơ sở" (VTP không gửi địa chỉ người gửi, chỉ mã kho `kho_vtp` 16300996) — gắn đơn là tự vào đúng cơ sở.
 0. **Tài khoản API Nhất Tín của HIỀN THUỶ** (anh tạo 17/12, Nhất Tín ĐANG DUYỆT) — lưu `NT_HT_USER` / `NT_HT_PASS` trong vh-keys.local.txt. TK đang chạy (`NT_USER/PASS`) là Shidai.
@@ -232,11 +245,14 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    Nhất Tín đã nối API (14/12). Đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
    **GHN + Viettel Post đã tự cập nhật (17/12, mục 3h)** — chờ: (a) 1 mã vận đơn GHN THẬT để soát trạng thái khớp web GHN (app chưa có đơn GHN nào);
    (b) đơn Viettel Post thật đầu tiên đổi trạng thái → soát webhook về đúng (đơn tạo trên web / gửi bưu cục có đẩy không). Shop còn gửi hãng nào khác không?
-2. Đăng nhập `admin` rồi tạo tài khoản cho từng người (menu ☰ → Tài khoản & mã chung). Mọi người có tài khoản rồi thì tắt mã chung (anh quyết lúc nào).
+2. ~~Tạo tài khoản~~ ĐÃ TẠO 21/12 (mục 3l, file `vh-tk.local.txt`). Gửi riêng từng người; mọi người vào được rồi thì tắt mã chung (anh quyết lúc nào).
 3. 29 vận đơn Nhất Tín 2026 (COD 401.696.060đ) không có hoá đơn Kiot nào cùng số tiền — hàng gửi đi có lên hoá đơn Kiot không, hay COD gồm nhiều đơn /
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- **Giao vận nội bộ (Jaycie 21/12) — CHƯA LÀM, chờ duyệt hướng**: bước 06 chọn "Nội bộ giao" (đang có "Shop tự giao") → người giao (chọn nhân sự), ngày + giờ hẹn giao, ghi chú;
+  bước 07 = ảnh giao tận tay khách; menu mới **Giao vận**: lịch theo ngày (hôm nay / mai / tuần), nhóm theo người giao, mỗi chuyến: giờ hẹn, khách, khu vực, số kiện, COD, trạng thái; lọc cơ sở.
+- Báo Sales chọn 1 đơn thật để đóng thử (Jaycie nhờ) — việc của anh / Sales, app sẵn sàng.
 - Đợt 2 Jaycie (mục 3k): phiếu yêu cầu xuất kho CHƯA in thử trên máy in thật; CHƯA chụp thử bằng Chrome của anh (extension mất kết nối — em chụp bằng Chrome ẩn hồ sơ tạm, đã xoá).
 - 6 đề xuất Jaycie (mục 3j) CHƯA thử trên đơn thật: chờ phiếu chuyển hàng / đơn cửa hàng đầu tiên đi hết luồng; tem chưa in thử trên máy in tem thật (khổ 100×150) — chưa kiểm máy quét đọc được mã vạch.
 - Đăng ký thêm vào quy ước Supabase (21/12): bảng `vh_kiot_chuyen`, `vh_kiot_moc`, cột `vh_don.loai/len_luc/len_boi/mau`, lịch `vh-kiot-chuyen`, secret `VH_KIOT_CLIENT_ID/SECRET/RETAILER`, hàm `vh_tim_chuyen`, `vh_len_nb`, `vh_tim_kiot`, `vh_len_don`, `vh__kiot_chuyen_ghi_sv`, `vh__kiot_moc_sv`, `vh__goi_kiot`.
@@ -306,6 +322,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **21/12/2026** — Đợt 3 Jaycie (mục 3l): trang Đơn hàng mở ra = Đang treo (01–04), thanh thẻ đúng 8 bước + Cần chú ý riêng, thư mục cơ sở đếm đơn treo, đơn 01–06 không bị khoảng ngày che.
+  Lỗi tự bắt khi thử: bản đầu làm đơn MẪU mất khi chọn khoảng ngày cũ → đã sửa. Tạo 17 tài khoản (mật khẩu chỉ trong `vh-tk.local.txt`). Chụp 1600 + 390px (Chrome ẩn, đã xoá).
 - **21/12/2026** — Phiếu yêu cầu xuất kho: anh bảo bỏ ô chữ "SHIDAI" rồi "nhầm, thay logo này vào" → đầu phiếu dùng ảnh logo anh gửi (`logo-shidai.png`, 137×56 — ảnh nhỏ, in ra hơi mờ; có file logo nét hơn thì gửi em thay). Mọi phiếu (cả Chánh Tâm / Hiền Thủy) dùng chung logo này như mẫu Kiot.
 - **21/12/2026** — Phiếu yêu cầu xuất kho theo đúng mẫu Kiot anh gửi (ảnh phiếu DH003288): logo cơ sở, Mã phiếu, Ngày chuyển, Người gửi (NVKD) / Kênh bán / Ghi chú đơn Kiot | Người nhận + địa chỉ,
   bảng STT · Mã · Hình ảnh · Tên · ĐVT · SL Đặt · SL chuyển · Thực nhận, dòng "Hàng nhận nguyên đai nguyên kiện…", 6 ô ký (Bên Nhận · NV Giao Vận · QL Kho · NV Thủ Kho · NV Soạn Hàng · NV Lập Phiếu).

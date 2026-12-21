@@ -751,7 +751,15 @@ body:has(.ban-moi:not(.an)) .bao{transform:translate(-50%,-58px)}
 .so-lieu.mui>.sl-o:hover{opacity:.92;filter:none}
 .so-lieu.mui>.sl-o.chon{opacity:1;filter:none;box-shadow:none}
 .so-lieu.mui>.sl-o.chon span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-@media (max-width:999px){.so-lieu.mui>.sl-o{min-width:132px;min-height:64px}.so-lieu.mui>.sl-o b{font-size:22px!important}.so-lieu.mui>.sl-o span{font-size:13px!important}}
+/* 21/12 (2): Đang treo + 8 bước + Cần chú ý (tách riêng) */
+.so-lieu.mui>.sl-o{min-width:108px;padding-right:28px}
+.so-lieu.mui>.sl-o span{white-space:normal!important;line-height:1.2;font-size:13px!important}
+.so-lieu.mui>.sl-o span i{font-style:normal;display:block;font-size:11px;font-weight:800;opacity:.85;letter-spacing:.5px}
+.so-lieu.mui>.sl-o.treo{flex:1.25 1 0;min-width:128px}
+.so-lieu.mui>.sl-o.treo span{font-size:15px!important}
+.so-lieu.mui>.sl-o.rieng{flex:0 0 auto;min-width:104px;margin-left:12px;padding:10px 16px;border-radius:10px;clip-path:none}
+.so-lieu.mui>.sl-o.t-trang span,.so-lieu.mui>.sl-o.t-trang b{color:#fff}
+@media (max-width:999px){.so-lieu.mui>.sl-o{min-width:112px;min-height:64px}.so-lieu.mui>.sl-o b{font-size:22px!important}.so-lieu.mui>.sl-o span{font-size:13px!important}}
 /* (4) Cột Loại: điều chuyển nội bộ / gửi khách */
 .loai-o{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12.5px;font-weight:700;white-space:normal;line-height:1.35}
 .loai-o.t-nb{background:#e8f0ff;color:#174db0}.loai-o.t-kh{background:#e9f6ec;color:#15703a}
@@ -897,9 +905,13 @@ function chiaDeu(el) {
   el.style.paddingRight = (goc + lo) + 'px';
 }
 // Giai đoạn (ô chọn riêng, anh 15/12): [khoá lọc, chữ, ...bước tính số].
-const GIAI_DOAN = [['cho_dong', '01 Yêu cầu xuất', 'cho_dong'], ['da_nhan', '02 Tiếp nhận', 'da_nhan'], ['dc', '03–04 Điều chuyển', 'dieu_chuyen', 'da_dieu_chuyen'],
-  ['da_dong', '05 Đã đóng hàng', 'da_dong'], ['da_dat_vc', '06 Đặt vận chuyển', 'da_dat_vc'], ['da_gui', '07 Bàn giao VC', 'da_gui'],
-  ['dang_giao', 'Đang vận chuyển (hãng)', 'dang_giao'], ['da_giao', 'Hãng đã giao', 'da_giao'], ['khach_nhan', '08 Khách nhận đủ', 'khach_nhan']];
+// Jaycie 21/12: thanh thẻ = đúng 8 bước đã chốt. 07 Bàn giao VC gồm cả lúc hãng đang chở / hãng báo đã giao (tới khi Sale xác nhận 08).
+const GIAI_DOAN = [['cho_dong', '01 Yêu cầu xuất', 'cho_dong'], ['da_nhan', '02 Tiếp nhận', 'da_nhan'], ['dieu_chuyen', '03 Điều chuyển', 'dieu_chuyen'],
+  ['da_dieu_chuyen', '04 Đã điều chuyển', 'da_dieu_chuyen'], ['da_dong', '05 Đóng hàng', 'da_dong'], ['da_dat_vc', '06 Đặt vận chuyển', 'da_dat_vc'],
+  ['bg', '07 Bàn giao VC', 'da_gui', 'dang_giao', 'da_giao'], ['dang_giao', '· 07 hãng đang chở', 'dang_giao'], ['da_giao', '· 07 hãng báo đã giao', 'da_giao'],
+  ['khach_nhan', '08 Khách nhận', 'khach_nhan']];
+const TREO = ['cho_dong', 'da_nhan', 'dieu_chuyen', 'da_dieu_chuyen'];   // 01–04 chưa đóng hàng = "đang treo"
+const TONE_GD = { cho_dong: 'vang', da_nhan: 'duong', dieu_chuyen: 'nau', da_dieu_chuyen: 'trang', da_dong: 'cam', da_dat_vc: 'ngoc', bg: 'la', khach_nhan: 'tim' };
 const theSo = (ds, chon) => `<div class="so-lieu">${ds.map(([k, t, n, m]) => `<button class="sl-o t-${m} ${chon === k ? 'chon' : ''}" data-k="${k}"><span>${esc(t)}</span><b>${so(n || 0)}</b></button>`).join('')}</div>`;
 function bao(msg, loi) {
   const e = document.createElement('div'); e.className = 'bao' + (loi ? ' loi' : ''); e.textContent = msg;
@@ -1166,7 +1178,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') dongHop(); }
 // ── Đơn hàng (theo dõi — ai có quyền xem cũng dùng được) ──────────────────────
 const homNay = ngayVN();
 // cs = cơ sở (chi nhánh Kiot), nhớ trên máy — mỗi kho thường chỉ xem cơ sở của mình (anh 14/12).
-const loc = { ky: '7', tu: congNgay(homNay, -6), den: homNay, buoc: '', tim: '', chiGiao: false, bo: 0, cs: localStorage.getItem('vh_cs') || '', loai: '' };
+const loc = { ky: '7', tu: congNgay(homNay, -6), den: homNay, buoc: 'treo', tim: '', chiGiao: false, bo: 0, cs: localStorage.getItem('vh_cs') || '', loai: '' };
 const LAY = 50;
 const KY = { '0': 'Hôm nay', '7': '7 ngày', '30': '30 ngày', 'thang': 'Tháng này', 'tuy': 'Tuỳ chọn' };
 const datKy = k => { loc.ky = k; if (k === 'tuy') return; loc.den = homNay;
@@ -1310,17 +1322,21 @@ async function taiDanhSach() {
   // anh 17/12 ("tối ưu lại giao diện"): thẻ số liệu và dải nút đang lặp nhau → gộp còn 1 hàng thẻ; Phát sinh vấn đề / Hoàn / Huỷ vào ô Giai đoạn.
   // Cùng 1 bộ lọc loc.buoc: bấm thẻ thì ô Giai đoạn về "Tất cả giai đoạn"; chọn trong ô thì không thẻ nào sáng (trừ Tổng = tất cả).
   // Jaycie 21/12: hàng thẻ Tổng đơn → Cần chú ý → Chưa bàn giao … to, kín ngang màn, dạng ô mũi tên nối nhau (.so-lieu.mui).
-  $('soLieu').innerHTML = theSo([['', 'Tổng đơn', tat, 'tat'], ['chu_y', 'Cần chú ý', r.chu_y, r.chu_y ? 'do' : 'xam'],
-    ['chua_xong', 'Chưa bàn giao VC', n(...CHUA_GUI), 'vang'], ['dang_di', 'Đang vận chuyển', n('da_gui', 'dang_giao'), 'la'],
-    ['khach_nhan', 'Khách đã nhận đủ', n('khach_nhan'), 'tim']], loc.buoc).replace('class="so-lieu"', 'class="so-lieu mui"');
+  // Jaycie 21/12 (2): "đóng hàng xong thì cho biến mất … mỗi cơ sở biết ngay có bn đơn đang treo" + "tương ứng với 8 bước mình đã chốt"
+  // → thẻ đầu = Đang treo (01–04, mở app là thấy), rồi 8 ô mũi tên đúng 8 bước; đơn qua bước nào thì sang ô đó. Cần chú ý tách riêng cuối hàng.
+  // Bước 01–06 luôn hiện đủ (không theo khoảng ngày — SQL vh_ds); 07, 08, hoàn, huỷ theo khoảng ngày.
+  const o8 = (k, so2, t, c, m, lop) => `<button class="sl-o t-${m}${loc.buoc === k ? ' chon' : ''}${lop ? ' ' + lop : ''}" data-k="${k}" title="${esc(so2 ? so2 + ' ' + t : t)}"><span>${so2 ? `<i>${so2}</i>` : ''}${esc(t)}</span><b>${so(c || 0)}</b></button>`;
+  $('soLieu').innerHTML = `<div class="so-lieu mui">${o8('treo', '', 'Đang treo', r.treo, 'tat', 'treo')}`
+    + GIAI_DOAN.filter(g => TONE_GD[g[0]]).map(([k, t, ...b]) => o8(k, t.slice(0, 2), t.slice(3), n(...b), TONE_GD[k])).join('')
+    + o8('chu_y', '', 'Cần chú ý', r.chu_y, r.chu_y ? 'do' : 'xam', 'rieng') + '</div>';
   const GD_THEM = [['van_de', 'Phát sinh vấn đề', r.van_de || 0], ['hoan', 'Hoàn', n('hoan')], ['huy', 'Huỷ', n('huy')]];
-  $('oGd').innerHTML = '<option value="">Tất cả giai đoạn</option>' + GIAI_DOAN.map(([k, t, ...b]) => `<option value="${k}" ${loc.buoc === k ? 'selected' : ''}>${esc(t)} (${n(...b)})</option>`).join('')
+  $('oGd').innerHTML = `<option value="">Tất cả giai đoạn (${tat})</option><option value="treo" ${loc.buoc === 'treo' ? 'selected' : ''}>Đang treo 01–04 (${r.treo || 0})</option>` + GIAI_DOAN.map(([k, t, ...b]) => `<option value="${k}" ${loc.buoc === k ? 'selected' : ''}>${esc(t)} (${n(...b)})</option>`).join('')
     + '<option disabled>──────────</option>' + GD_THEM.map(([k, t, c]) => `<option value="${k}" ${loc.buoc === k ? 'selected' : ''}>${esc(t)} (${c})</option>`).join('');
   $('oGd').classList.toggle('dang-loc', [...GIAI_DOAN, ...GD_THEM].some(g => g[0] === loc.buoc));
   $('trang').querySelectorAll('#soLieu [data-k]').forEach(x => x.onclick = () => { loc.buoc = x.dataset.k; loc.bo = 0; taiDanhSach(); });
   // Thanh đầu: Đề xuất đơn hàng mới (anh 21/12: đơn Kiot không tự hiện — "làm đơn nào thì đẩy đơn đấy") + in bảng kê. Bỏ nút "Dán mã vận đơn" (anh 21/12).
   $('nutChinh').innerHTML = ghiDuoc() ? '<button class="nut nho v-rong" onclick="moBangKe()" title="In bảng kê bàn giao cho hãng vận chuyển">In bảng kê</button> <button class="nut vang" onclick="moLenDon()" title="Chọn đơn Kiot để tạo luồng xử lý (bước 01)">+ Đề xuất đơn<span class="rong"> hàng mới</span></button>' : '';
-  // Thư mục cơ sở (Jaycie 21/12): số đơn từng cơ sở trong khoảng ngày đang xem; chọn = nhớ trên máy.
+  // Thư mục cơ sở (Jaycie 21/12): số trên thẻ = đơn ĐANG TREO (01–04) của cơ sở; chọn = nhớ trên máy.
   veThuMuc('tmDon', r.cs, loc.cs, null, c => { loc.cs = c; localStorage.setItem('vh_cs', c); loc.bo = 0; taiDanhSach(); });
   // Loại đơn (anh 21/12, đề xuất Jaycie): đơn gửi khách / phiếu điều chuyển nội bộ (phiếu chuyển hàng Kiot)
   const sl = r.loai || {};
@@ -1331,8 +1347,8 @@ async function taiDanhSach() {
   $('ds').classList.toggle('co-tien', nv);
   const soMau = dsHienTai.filter(d => d.mau).length, soThat = dsHienTai.length - soMau;
   $('ds').innerHTML = dsHienTai.length ? dauBangDon(nv) + dsHienTai.map((d, i) => dongDon(d, loc.bo + i + 1 - soMau)).join('')
-      + (soThat ? '' : `<div class="trong">Không có đơn nào${loc.tim ? ' khớp "' + esc(loc.tim) + '"' : ' trong khoảng ngày này'}.${ghiDuoc() ? ' Bấm <b>+ Đề xuất đơn hàng mới</b> để đưa đơn Kiot vào app.' : ''}</div>`)
-    : `<div class="trong">Không có đơn nào${loc.tim ? ' khớp "' + esc(loc.tim) + '"' : ' trong khoảng ngày này'}.${ghiDuoc() ? ' Đơn Kiot không tự vào app — bấm <b>+ Đề xuất đơn hàng mới</b> rồi chọn đơn.' : ''}</div>`;
+      + (soThat ? '' : `<div class="trong">Không có đơn nào${loc.tim ? ' khớp "' + esc(loc.tim) + '"' : loc.buoc === 'treo' ? ' đang treo' : ' trong khoảng ngày này'}.${ghiDuoc() ? ' Bấm <b>+ Đề xuất đơn hàng mới</b> để đưa đơn Kiot vào app.' : ''}</div>`)
+    : `<div class="trong">Không có đơn nào${loc.tim ? ' khớp "' + esc(loc.tim) + '"' : loc.buoc === 'treo' ? ' đang treo' : ' trong khoảng ngày này'}.${ghiDuoc() ? ' Đơn Kiot không tự vào app — bấm <b>+ Đề xuất đơn hàng mới</b> rồi chọn đơn.' : ''}</div>`;
   $('ds').querySelectorAll('.dong[data-ma]').forEach(x => x.onclick = () => { location.hash = '#/don/' + encodeURIComponent(x.dataset.ma); });
   ganTra($('ds')); ganNhan($('ds'));
   const tong = r.tong || 0;
