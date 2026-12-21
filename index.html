@@ -717,7 +717,7 @@ body:has(.ban-moi:not(.an)) .bao{transform:translate(-50%,-58px)}
 .hang-sp2 tr:nth-child(even) td{background:#fafbfd}
 .hang-sp2 .g{text-align:right;width:44px;color:var(--nhat)}.hang-sp2 .s{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.hang-sp2 .nw{white-space:nowrap;color:var(--nhat)}
 /* Cột Ngày (ngày đề xuất + ngày đặt) — anh 21/12 */
-.ds.bang{--cot:44px 112px 136px minmax(170px,1.5fr) minmax(150px,1.1fr) minmax(140px,1.3fr) 84px var(--ctien,) 112px}
+.ds.bang{--cot:44px 104px 136px minmax(170px,1.5fr) minmax(150px,1.1fr) minmax(140px,1.3fr) 84px var(--ctien,) 112px}
 .c-ngay .dam{font-size:13px}.c-ngay .phu{font-size:12px}
 .ds.bang .dau-bang .c-ngay{white-space:nowrap}
 @container trai (max-width:1100px) and (min-width:901px){
@@ -1149,7 +1149,7 @@ async function keoNen(ds) {
 }
 // 1 dòng bảng đơn: STT · mã + bước · khách (tỉnh, giờ) · Sale · vận chuyển (hãng · mã · trạng thái hãng) · ảnh / video · [tiền] · nút.
 // Cột danh sách hẹp thì bỏ bớt cột, hẹp nữa thì thành thẻ (CSS @container trai).
-const dauBangDon = nv => `<div class="dong dau-bang"><div class="c-stt">STT</div><div class="c-ngay">Ngày</div><div class="c-ma">Mã đơn</div><div class="c-kh">Khách hàng</div>
+const dauBangDon = nv => `<div class="dong dau-bang"><div class="c-stt">STT</div><div class="c-ngay">Ngày tạo</div><div class="c-ma">Mã đơn</div><div class="c-kh">Khách hàng</div>
   <div class="c-sale">Sale · cơ sở</div><div class="c-vc">Vận chuyển</div><div class="c-tep">Ảnh/video</div>${nv ? '<div class="c-tien">Tổng tiền</div>' : ''}<div class="c-nut"></div></div>`;
 function dongDon(d, stt) {
   const lo = VC_LO.includes(d.vc_tt_id), tinh = d.khu_vuc ? String(d.khu_vuc).split(' - ')[0] : '';
@@ -1158,7 +1158,7 @@ function dongDon(d, stt) {
   const lam = ghi && (CHUA_GUI.includes(d.buoc) || d.buoc === 'da_giao' || !!d.van_de), kien = kienDon(d);
   return `<div class="dong${d.mau ? ' mau' : ''}" data-ma="${esc(d.ma_dh)}">
     <div class="c-stt so">${d.mau ? '' : stt}</div>
-    <div class="c-ngay"><div class="dam nw">${d.len_luc ? esc(gio(d.len_luc)) : ''}</div><div class="phu nw">${d.loai === 'nb' ? 'Phiếu Kiot' : d.ngay ? 'Đặt ' + esc(gio(d.ngay).slice(0, 5)) : ''}</div></div>
+    <div class="c-ngay"><div class="dam nw">${d.len_luc ? esc(gio(d.len_luc)) : ''}</div></div>
     <div class="c-ma"><span class="ma">${esc(d.ma_dh)}</span>${d.mau ? '<span class="tag-mau">MẪU</span>' : ''}${d.loai === 'nb' ? '<span class="tag-nb">NỘI BỘ</span>' : d.noi_dong === 'cua_hang' ? '<span class="tag-ch">CỬA HÀNG ĐÓNG</span>' : ''}<span class="c-tt">${badge(d.buoc)}${canhDon(d)}</span></div>
     <div class="c-kh"><div class="dam">${esc(d.khach || '—')}</div><div class="phu">${[tinh, gio(d.ngay)].filter(Boolean).map(esc).join(' · ')}<span class="sale-hep"> · Sale <span class="nw">${esc(d.sale || '—')}</span>${d.chi_nhanh && !loc.cs ? ' · <span class="nw">' + esc(d.chi_nhanh) + '</span>' : ''}</span></div></div>
     <div class="c-sale"><div class="dam">${esc(d.sale || '—')}</div>${d.chi_nhanh ? `<div class="phu cs-ten">${esc(d.chi_nhanh)}</div>` : ''}</div>

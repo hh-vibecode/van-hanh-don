@@ -207,7 +207,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **Phiếu nội bộ**: 01 thông tin phiếu Kiot (tuyến, trạng thái Kiot, cho đơn khách nào, bảng hàng SL gửi / đã nhận) → 02 kho tiếp nhận → 05 soạn / đóng → 07 bàn giao chuyển đi (không hãng) → 08 cơ sở nhận:
   **Kiot báo "Đã nhận" thì app tự chốt 08** ("Kiot (tự động)"), hoặc bấm tay. 03 / 04 / 06 bỏ.
 - **Đơn khách cần điều chuyển**: 02 chỉ còn ô tick "Cần điều chuyển" (bỏ ô gõ cơ sở). 03 = **gắn phiếu chuyển hàng Kiot** (nút "+ Gắn phiếu chuyển hàng Kiot" → mở thẻ nội bộ lọc sẵn cơ sở đến; chưa gắn thì không xác nhận được). 04 hiện trạng thái Kiot từng phiếu, kho bấm "Hàng đã về kho".
-- **Cột Ngày** ở danh sách (ngày đề xuất + ngày đặt Kiot), sắp theo ngày đề xuất mới nhất. Cột STT ở danh sách có từ trước; **thêm STT ở bảng hàng**.
+- **Cột "Ngày tạo"** ở danh sách = ngày tạo (đề xuất) trên app, sắp mới nhất trước. Anh 21/12: "ngày tạo trên app, bỏ ngày đặt đi" → bỏ dòng ngày đặt Kiot (ngày đặt vẫn ở cột Khách hàng + phiếu đơn). Cột STT ở danh sách có từ trước; **thêm STT ở bảng hàng**.
 - **Bảng hàng** (bước 01): STT · Mã · Tên · SL (+ Đơn giá / Thành tiền cho Quản lý; phiếu nội bộ: Đã nhận), cuộn trong khung, đầu bảng đứng yên. Nút **"Mở đơn trên Kiot ▶"** (`sieuthidotho285.kiotviet.vn/man/#/Order?Code=DH…`) và **"In danh sách hàng"** (STT, ô Đã soạn, ký Người soạn / Người kiểm).
 - **In tem dán thùng** (bước 06 / 07; phiếu nội bộ 05 / 07): 100×150 mm, mỗi kiện 1 tem "Kiện 01/N", mã DH + mã vận đơn có **mã vạch Code 128** (tự vẽ, không gói ngoài), gửi từ, người nhận + tỉnh (KHÔNG SĐT / địa chỉ), NVKD, ghi chú xuất, ngày đóng.
 
