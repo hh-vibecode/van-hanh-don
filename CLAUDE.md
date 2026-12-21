@@ -17,7 +17,7 @@ Mỗi đơn gắn với **mã đơn đặt hàng Kiot** (DHxxxxx). Thủ kho đ�
   Tiền tố của app này: **`vh_` / `vh-`** (bảng, view, hàm, lịch pg_cron, Edge Function, bucket Storage). Chỉ GHI bảng `vh_*`.
   Bảng của app khác (vd `kiot_orders`, `kiot_invoices` của MKT/Sale) chỉ ĐỌC.
   KHÔNG đổi / tắt khoá cũ (legacy anon, service_role), JWT secret, Edge Function `dang-nhap`, hàm `la_quan_tri()`.
-- Không tự gọi API Kiot ghi / sửa đơn. Đơn Kiot đã được app MKT/Sale đồng bộ sẵn vào `kiot_orders` (15 phút / lượt) — đọc từ đó.
+- Không gọi API Kiot để GHI / sửa gì. Được tự ĐỌC API Kiot (anh cho phép 21/12): phiếu chuyển hàng → `vh_kiot_chuyen`. Đơn đặt hàng thì app MKT/Sale đã đồng bộ sẵn vào `kiot_orders` (15 phút / lượt) — đọc từ đó.
 
 ## Cách làm việc (giống các app khác của anh)
 - **Giờ luôn theo giờ Việt Nam (UTC+7)**: hiển thị, "hôm nay", báo cáo. pg_cron / GitHub Actions chạy UTC → ghi chú giờ VN cạnh lịch.

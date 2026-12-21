@@ -7,6 +7,7 @@
 //   vc_keo : kéo trạng thái Nhất Tín cho 1 đơn / 1 vận đơn · vd_them : dán mã vận đơn Nhất Tín — mã KHO / tài khoản
 //   vc_cron : lịch mỗi giờ (khoá Vault) · webhook Nhất Tín (bill_no + status_id, header Authorization = VH_NT_WEBHOOK) — 14/12/2026
 //   17/12/2026: + GHN (tra theo mã, secret VH_GHN_TOKEN) · + webhook Viettel Post ({DATA, TOKEN}, TOKEN = VH_VTP_WEBHOOK)
+//   21/12/2026: + kiot_cron (lịch 15 phút) / kiot_chuyen (nút trên trang): đọc phiếu chuyển hàng Kiot — CHỈ ĐỌC (anh cho phép 21/12), secret VH_KIOT_*
 // Sai mã đếm theo IP (vh__vai_ip): 10 lần / 15 phút → khoá. verify_jwt = false (khách không có JWT).
 const SB = Deno.env.get('SUPABASE_URL')!, SK = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const B = 'vh-don';
@@ -278,6 +279,46 @@ async function hangCua(ds: string[]): Promise<Map<string, any>> {
 }
 
 const MA_DH = /^[A-Z0-9_.-]{2,40}$/;
+// ── Kiot API (CHỈ ĐỌC — không bao giờ gọi POST/PUT/DELETE sang Kiot). Monsieur Claude 21/12/2026 ──
+let kvThe = '', kvHan = 0;
+async function kvGet(duong: string) {
+  if (!kvThe || Date.now() > kvHan) {
+    const id = Deno.env.get('VH_KIOT_CLIENT_ID'), sec = Deno.env.get('VH_KIOT_CLIENT_SECRET');
+    if (!id || !sec) throw new Error('Chưa cài khoá API Kiot');
+    const r = await fetch('https://id.kiotviet.vn/connect/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ scopes: 'PublicApi.Access', grant_type: 'client_credentials', client_id: id, client_secret: sec }), signal: AbortSignal.timeout(15000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.access_token) throw new Error('Đăng nhập API Kiot lỗi ' + r.status);
+    kvThe = j.access_token; kvHan = Date.now() + (Number(j.expires_in) || 3600) * 900;
+  }
+  const r = await fetch('https://public.kiotapi.com/' + duong, { method: 'GET', headers: { Retailer: Deno.env.get('VH_KIOT_RETAILER') || '', Authorization: 'Bearer ' + kvThe },
+    signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error('API Kiot ' + duong.split('?')[0] + ' lỗi ' + r.status);
+  return await r.json();
+}
+// giờ Kiot "2026-12-20T13:30:00.0030000" (giờ VN, không múi) → ISO
+const kvGio = (s: unknown) => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})/); return m ? `${m[1]}T${m[2]}+07:00` : null; };
+// Đồng bộ phiếu chuyển hàng đổi từ mốc lần trước (lùi 15 phút cho chắc); lần đầu lấy 60 ngày.
+async function dongBoChuyen() {
+  const batDau = new Date().toISOString();
+  const moc: string | null = await rpc('vh__kiot_moc_sv', {});
+  const tu = moc ? Date.parse(moc) - 15 * 60e3 : Date.now() - 60 * 864e5;
+  const tuVN = new Date(tu + 7 * 3600e3).toISOString().slice(0, 19);
+  const cn: Record<string, string> = {};
+  for (const x of (await kvGet('branches?pageSize=100')).data || []) cn[String(x.id)] = x.branchName;
+  let n = 0;
+  for (let i = 0; i < 5000; i += 100) {
+    const j = await kvGet(`transfers?pageSize=100&currentItem=${i}&lastModifiedFrom=${encodeURIComponent(tuVN)}&orderBy=id&orderDirection=Asc`);
+    const ds = (j.data || []).map((x: any) => ({ id: x.id, ma: String(x.code || '').toUpperCase(), tu: cn[String(x.fromBranchId)] || null, den: cn[String(x.toBranchId)] || null,
+      tt: x.status, ghi_chu: String(x.description || '').slice(0, 500), ngay_chuyen: kvGio(x.dispatchedDate), ngay_nhan: kvGio(x.receivedDate),
+      hang: (x.transferDetails || []).map((h: any) => ({ productCode: h.productCode, productName: h.productName, sendQuantity: h.sendQuantity, receiveQuantity: h.receiveQuantity })) }))
+      .filter((x: any) => x.id && x.ma);
+    if (ds.length) n += await rpc('vh__kiot_chuyen_ghi_sv', { p_ds: ds, p_moc: null });
+    if ((j.data || []).length < 100) break;
+  }
+  await rpc('vh__kiot_chuyen_ghi_sv', { p_ds: [], p_moc: batDau });
+  return n;
+}
 const gioVN = () => new Date(Date.now() + 7 * 3600e3).toISOString().replace(/[-:T]/g, '').slice(0, 14);
 
 Deno.serve(async (req) => {
@@ -335,9 +376,22 @@ Deno.serve(async (req) => {
       for (let i = 0; i < ds.length; i += 4) kq.push(...await Promise.all(ds.slice(i, i + 4).map(x => keo(x.ma_van_don, x.hang_vc))));
       return traJ({ da_keo: kq.length, loi: kq.filter(x => x.loi).length });
     }
+    // Lịch pg_cron 'vh-kiot-chuyen' (15 phút): đọc phiếu chuyển hàng Kiot.
+    if (b.viec === 'kiot_cron') {
+      const khoa = await rpc('vh__khoa_cron', {});
+      if (!khoa || b.khoa !== khoa) return traJ({ loi: 'Sai khoá lịch chạy' }, 403);
+      return traJ({ da_ghi: await dongBoChuyen() });
+    }
     const v = await layVai(req, String(b.ma || ''), String(b.ten || ''));
     if (typeof v === 'string') return traJ({ loi: v, can_ma: true }, 403);
     const ghi = v.vai === 'kho' || v.vai === 'nv';
+    // Nút "Tải lại từ Kiot" ở hộp đề xuất phiếu điều chuyển: lần gần nhất < 1 phút thì thôi.
+    if (b.viec === 'kiot_chuyen') {
+      if (!ghi) return traJ({ loi: 'Không có quyền' }, 403);
+      const moc: string | null = await rpc('vh__kiot_moc_sv', {});
+      if (moc && Date.now() - Date.parse(moc) < 60e3) return traJ({ bo_qua: true });
+      return traJ({ da_ghi: await dongBoChuyen() });
+    }
 
     if (b.viec === 'ky') {
       const paths = (Array.isArray(b.paths) ? b.paths : []).filter((p: unknown) => typeof p === 'string' && /^[A-Z0-9_.-]{2,40}\/[\w.-]{1,80}$/.test(p as string)).slice(0, 200);

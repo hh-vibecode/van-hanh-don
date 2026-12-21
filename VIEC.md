@@ -198,12 +198,20 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Quản trị: menu ☰ / cột trái → "Danh sách nhân sự" để thêm / sửa / ngừng (người ngừng không hiện trong ô chọn).
 - Phiếu 01: danh sách hàng > 4 mặt thì thu gọn còn 4, nút "Xem đủ N mặt hàng" / "Thu gọn".
 
+## 3j. 6 đề xuất Jaycie + cột STT (21/12/2026 — `supabase-schema-vh-jaycie.sql`, Edge `vh-api`, `scripts/dat-secret-kiot.js`, `index.html`)
+- **App tự đọc API Kiot (CHỈ ĐỌC)** — anh 21/12 cho phép. Secret `VH_KIOT_CLIENT_ID/SECRET/RETAILER` (chép từ khoá app MKT trên máy anh bằng `scripts/dat-secret-kiot.js`, không in).
+  Edge `vh-api` việc `kiot_cron` (pg_cron `vh-kiot-chuyen` phút 3/18/33/48 mỗi giờ, giờ VN cũng vậy) + việc `kiot_chuyen` (nút "Tải lại từ Kiot", ≥ 60 giây / lần): đọc `/transfers` đổi từ mốc − 15 phút → bảng `vh_kiot_chuyen` (+ mốc `vh_kiot_moc`). Lần đầu lấy 60 ngày: 197 phiếu.
+- **Loại đơn** `vh_don.loai`: `khach` (đơn gửi khách, như cũ) | `nb` (điều chuyển nội bộ = 1 phiếu chuyển hàng Kiot, mã TRF…). Bộ lọc "Loại đơn" + nhãn NỘI BỘ ở dòng / phiếu.
+- Hộp "+ Đề xuất đơn hàng mới" có 2 thẻ: **Đơn gửi khách** (chọn **Kho đóng / Cửa hàng tự đóng** → `ct.yc.noi_dong`) | **Điều chuyển nội bộ** (`vh_tim_chuyen`: trống = phiếu tạm / đang chuyển; lọc cơ sở đến; `vh_len_nb`).
+- **Cửa hàng tự đóng**: bỏ 02–04, đơn đi thẳng 05 (bộ phận ghi "Cửa hàng"), rồi 06 kế toán đặt VC, 07 cửa hàng bàn giao, 08 KD. Nhãn "CỬA HÀNG ĐÓNG"; dòng không có nút "Tiếp nhận".
+- **Phiếu nội bộ**: 01 thông tin phiếu Kiot (tuyến, trạng thái Kiot, cho đơn khách nào, bảng hàng SL gửi / đã nhận) → 02 kho tiếp nhận → 05 soạn / đóng → 07 bàn giao chuyển đi (không hãng) → 08 cơ sở nhận:
+  **Kiot báo "Đã nhận" thì app tự chốt 08** ("Kiot (tự động)"), hoặc bấm tay. 03 / 04 / 06 bỏ.
+- **Đơn khách cần điều chuyển**: 02 chỉ còn ô tick "Cần điều chuyển" (bỏ ô gõ cơ sở). 03 = **gắn phiếu chuyển hàng Kiot** (nút "+ Gắn phiếu chuyển hàng Kiot" → mở thẻ nội bộ lọc sẵn cơ sở đến; chưa gắn thì không xác nhận được). 04 hiện trạng thái Kiot từng phiếu, kho bấm "Hàng đã về kho".
+- **Cột Ngày** ở danh sách (ngày đề xuất + ngày đặt Kiot), sắp theo ngày đề xuất mới nhất. Cột STT ở danh sách có từ trước; **thêm STT ở bảng hàng**.
+- **Bảng hàng** (bước 01): STT · Mã · Tên · SL (+ Đơn giá / Thành tiền cho Quản lý; phiếu nội bộ: Đã nhận), cuộn trong khung, đầu bảng đứng yên. Nút **"Mở đơn trên Kiot ▶"** (`sieuthidotho285.kiotviet.vn/man/#/Order?Code=DH…`) và **"In danh sách hàng"** (STT, ô Đã soạn, ký Người soạn / Người kiểm).
+- **In tem dán thùng** (bước 06 / 07; phiếu nội bộ 05 / 07): 100×150 mm, mỗi kiện 1 tem "Kiện 01/N", mã DH + mã vận đơn có **mã vạch Code 128** (tự vẽ, không gói ngoài), gửi từ, người nhận + tỉnh (KHÔNG SĐT / địa chỉ), NVKD, ghi chú xuất, ngày đóng.
+
 ## 4. ĐANG CHỜ ANH
-- **21/12 anh gửi 6 đề xuất của Jaycie ("xem lại mấy cái đề xuất này nữa")** — em đã nhận xét trong chat, chờ anh chọn làm ý nào:
-  1) Bước 01 Sale chọn **kho đóng / cửa hàng tự đóng** (không phải đơn nào cũng qua kho) · 2) thêm **cột Ngày** ở bảng danh sách ·
-  3) thêm **đơn điều chuyển nội bộ** giữa cơ sở (kho cũng soạn), tách khỏi đơn gửi khách · 4) nếu lấy phiếu chuyển hàng từ Kiot thì bỏ khai điều chuyển tay ở bước tiếp nhận (đỡ lằng nhằng) ·
-  5) danh sách hàng ở "Yêu cầu xuất hàng" khó nhìn / dài → link sang đơn Kiot, bấm ra đủ danh sách, in được · 6) sau bước đặt vận chuyển có **file in dán ngoài thùng** (tem).
-  Đã kiểm 21/12: Supabase CHƯA có bảng phiếu chuyển hàng Kiot (chỉ kiot_orders / invoices / customers / hang…) → ý 3–4 cần app MKT/Sale đồng bộ thêm phiếu chuyển hàng (repo khác). Link sâu tới 1 đơn trên Kiot chưa xác nhận được dạng URL.
 0. **Tài khoản API Nhất Tín của HIỀN THUỶ** (anh tạo 17/12, Nhất Tín ĐANG DUYỆT) — lưu `NT_HT_USER` / `NT_HT_PASS` trong vh-keys.local.txt. TK đang chạy (`NT_USER/PASS`) là Shidai.
    Duyệt xong anh báo → em: thử đăng nhập; API tra theo mã trả được cả vận đơn shop khác nên 1 TK tra đủ, nhưng **webhook phải cài thêm trên TK Hiền Thuỷ** (khachhang.ntlogistics.vn, cùng URL + mã bí mật như Shidai) để vận đơn Hiền Thuỷ tự về.
 1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
@@ -216,6 +224,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- 6 đề xuất Jaycie (mục 3j) CHƯA thử trên đơn thật: chờ phiếu chuyển hàng / đơn cửa hàng đầu tiên đi hết luồng; tem chưa in thử trên máy in tem thật (khổ 100×150) — chưa kiểm máy quét đọc được mã vạch.
+  Link "Mở đơn trên Kiot" lấy theo dạng URL app MKT, chưa bấm thử khi đã đăng nhập Kiot.
+- Đăng ký thêm vào quy ước Supabase (21/12): bảng `vh_kiot_chuyen`, `vh_kiot_moc`, cột `vh_don.loai/len_luc/len_boi/mau`, lịch `vh-kiot-chuyen`, secret `VH_KIOT_CLIENT_ID/SECRET/RETAILER`, hàm `vh_tim_chuyen`, `vh_len_nb`, `vh_tim_kiot`, `vh_len_don`, `vh__kiot_chuyen_ghi_sv`, `vh__kiot_moc_sv`, `vh__goi_kiot`.
 - **21/12 anh: "giao diện đơn hàng t cần nó trông y hệt như này, k đc nhỏ hơn"** (ảnh trang chi tiết vận đơn Nhất Tín: người gửi → người nhận + ảnh thùng hàng · Thông tin thanh toán | Thông tin dịch vụ & hàng hoá · bảng Hành trình đơn hàng, chữ to, khung rộng) — CHƯA LÀM.
 - **19/12 anh: "ảnh video up lên cho thành khuôn nhỏ, chất lượng thấp nhưng đủ nhìn, nhẹ cho đỡ lag, chứ k để chữ"** — đã làm phần trên trang (ảnh nhẹ hơn, ô ảnh nhỏ lúc tải, ô video hiện khung hình). CHƯA: cột "Ảnh/video" ở danh sách đơn vẫn là chữ "4 ảnh · 1 video" — muốn thành ảnh nhỏ phải sửa `vh_ds` (trả 3 đường dẫn ảnh đầu) + ký link → chờ anh xác nhận đúng ý chưa.
 - Chuông cảnh báo: anh nói "các vấn đề trong luồng ChatGPT nó nêu rồi" — repo chưa lưu nguyên văn luồng đó; chuông đang dùng bộ cảnh báo hiện có. Anh dán lại phần vấn đề trong luồng ChatGPT thì em bổ sung loại còn thiếu. Báo khi trang đóng (Web Push) để sau.
@@ -229,6 +240,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **21/12/2026 anh: "sao lại app mkt, m là app vận đơn riêng mà, chủ động lấy api của kiot muốn gì tự xử lý luôn" · "t cho phép"** → app này được TỰ GỌI API Kiot (chỉ ĐỌC, không ghi / sửa gì trên Kiot),
+  không phụ thuộc app MKT/Sale. Phiếu điều chuyển nội bộ = phiếu chuyển hàng Kiot (TRF…), không tạo tay. **"làm hết đi, và thêm cả cột STT nhé"** → làm cả 6 đề xuất Jaycie (mục 3j).
 - **21/12/2026 anh: "sửa lại màu sắc cho dễ nhìn toàn bộ app, k cần theo logo nữa"** → bỏ chốt 14/12 "màu theo logo": màu chính xanh dương #1d5fd6 (nút chính, mục menu đang chọn, chữ mã đơn), menu trái + thanh đầu điện thoại xanh than #111c33,
   nền xám xanh nhạt #f3f5f9, các nền / viền xanh lá nhạt đổi sang xám trung tính. Màu trạng thái giữ nguyên; vàng chỉ còn ở "bước đang làm". Logo giữ nguyên.
 - **21/12/2026 anh: "chuyển hết về dạng popup như này, trình bày rộng ra thay vì chia nửa màn hình"** (ảnh phiếu chi app Kế toán) → BỎ chia đôi (chốt 14/12 "đừng để popup" hết hiệu lực):
@@ -278,6 +291,10 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **21/12/2026** — 6 đề xuất Jaycie + STT (mục 3j). Kiểm: SQL chạy thử trong giao dịch tự huỷ (đề xuất TRF002641, gắn cho DH003306, ghi 02 → 05 → 07, phiếu đơn trả đủ hàng / trạng thái Kiot, lọc loại nb, đề xuất đơn cửa hàng tự đóng,
+  Kiot báo Đã nhận → tự sang 08 "Kiot (tự động)"); nút Tải lại từ Kiot (lần 2 trong 1 phút bị bỏ qua đúng); chụp 1600 + 390px: danh sách cột Ngày, hộp 2 thẻ, phiếu mẫu, phiếu nội bộ / cửa hàng / điều chuyển (giả lập trong trình duyệt, không ghi dữ liệu), trang in tem + danh sách hàng.
+  Em làm sai rồi tự sửa: ngày đặt ở cột Ngày + ngày đóng trên tem lúc đầu ra dạng 2026-12-07T01:44… → đổi sang dd/mm; ô Loại đơn trên điện thoại lúc đầu nằm ngoài "Bộ lọc ▼".
+  Lúc đầu em nói phiếu chuyển hàng phải chờ app MKT đồng bộ — anh sửa: app này tự lấy API Kiot.
 - **21/12/2026** — Popup rộng thay chia đôi (chỉ CSS + nghe bấm nền / Esc; giữ nguyên `datBen`, `#ben`). Chữ trong popup to hơn (14.5px, mã đơn 21px). Em làm sai rồi tự sửa: lớp nền mờ dần bằng opacity làm trình duyệt không vẽ nội dung lúc chụp thử → đổi sang ẩn / hiện thẳng.
   Bỏ luật thu menu trái khi mở đơn (màn 1000–1499px). Kiểm 1600px: phiếu đơn DH003306, vận đơn CP17686604105, bấm nền → đóng.
 - **21/12/2026** — Ghim đơn mẫu (`supabase-schema-vh-mau-ghim.sql`: cột `vh_don.mau`; sửa `vh__loc`, `vh_ds`, `vh_chuong`, `vh_bang_ke`, `vh_cap_nhat`, `vh_don_ct`, `vh__them_tep_sv`, `vh__xoa_tep_sv`). Kiểm: lọc năm 2020 + chữ tìm vô nghĩa vẫn ra đơn mẫu, số đếm 0, trang 2 không lặp, sửa bị chặn, phiếu mẫu 0 nút sửa; 1400 + 390px.
