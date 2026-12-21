@@ -224,6 +224,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **21/12/2026 anh: "chuyển hết về dạng popup như này, trình bày rộng ra thay vì chia nửa màn hình"** (ảnh phiếu chi app Kế toán) → BỎ chia đôi (chốt 14/12 "đừng để popup" hết hiệu lực):
+  máy tính bấm đơn / vận đơn = popup rộng gần kín màn (tối đa 1480px), nền tối, bấm nền / Esc / ✕ đóng; danh sách luôn cả màn. Điện thoại giữ như cũ (mở đơn thay danh sách).
 - **21/12/2026 anh: "gắn cái mẫu ấy lên đầu vĩnh viễn, miễn nhiễm mọi thứ luôn đi, để làm mẫu, bôi khung nó đỏ vào và gắn tag mẫu nữa"** → đơn mẫu DH003212 (`vh_don.mau`) luôn đầu trang 1, lọt mọi bộ lọc / tìm / ngày;
   không tính số đếm, cơ sở, chuông, bảng kê; chỉ xem (máy chủ chặn sửa bước / thêm / gỡ ảnh). Viền đỏ + nhãn MẪU đỏ ở dòng và phiếu.
 - **21/12/2026 anh: "clear lại hết phần dữ liệu đơn hàng kéo từ kiot nhé, k hiển thị về auto nữa, mà kéo mã các thứ về để đó. Xong sale muốn lên đơn nào, thì lên app nhập mã, chọn để m gắn tt đơn hàng vào trong bước 1" · "làm đơn nào thì đẩy đơn đấy" · "clear là clear phần quản lý đơn hàng, vận đơn tự nối thì đúng r" · "phải có nút đề xuất đơn hàng mới để tạo luồng" · "bỏ cái nút dán mã vận đơn đi"**
@@ -269,6 +271,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **21/12/2026** — Popup rộng thay chia đôi (chỉ CSS + nghe bấm nền / Esc; giữ nguyên `datBen`, `#ben`). Chữ trong popup to hơn (14.5px, mã đơn 21px). Em làm sai rồi tự sửa: lớp nền mờ dần bằng opacity làm trình duyệt không vẽ nội dung lúc chụp thử → đổi sang ẩn / hiện thẳng.
+  Bỏ luật thu menu trái khi mở đơn (màn 1000–1499px). Kiểm 1600px: phiếu đơn DH003306, vận đơn CP17686604105, bấm nền → đóng.
 - **21/12/2026** — Ghim đơn mẫu (`supabase-schema-vh-mau-ghim.sql`: cột `vh_don.mau`; sửa `vh__loc`, `vh_ds`, `vh_chuong`, `vh_bang_ke`, `vh_cap_nhat`, `vh_don_ct`, `vh__them_tep_sv`, `vh__xoa_tep_sv`). Kiểm: lọc năm 2020 + chữ tìm vô nghĩa vẫn ra đơn mẫu, số đếm 0, trang 2 không lặp, sửa bị chặn, phiếu mẫu 0 nút sửa; 1400 + 390px.
 - **21/12/2026** — Nút "Có bản mới · Tải lại" (anh: "cho nút hiện có bản mới đề xuất f5 nhé"): trang hỏi GitHub Pages ETag (HEAD, 3 phút / lần + khi quay lại tab), khác lúc mở → nút vàng nháy cạnh chuông, bấm = F5.
   Pages để cache 10 phút (max-age=600) nên nút có thể hiện chậm tới ~10 phút sau khi đẩy. Máy đang mở bản cũ phải F5 tay 1 lần để có nút này.

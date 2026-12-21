@@ -414,8 +414,6 @@ body.co-ct .o-ben{display:block}
   .dong{transition:background .2s,box-shadow .2s}
   .dong.mo-ben,.ds.bang .dong.mo-ben:hover{background:#fdf6d8;box-shadow:inset 4px 0 0 var(--tht)}
 }
-/* màn 1000–1499px: mở đơn thì menu trái tự thu về cột biểu tượng, nhường chỗ cho 2 khung */
-@media (min-width:1000px) and (max-width:1499px){body.sb-ghim.co-ct{--sbw:64px}body.sb-ghim.co-ct .sb :is(.chu,.sb-nhom,.sb-ky){display:none}}
 @media (prefers-reduced-motion:reduce){.hai,#ben,.dong,.app{transition:none!important}#ben.moc-vao *{animation:none!important}}
 body.chua-vao .app{grid-template-columns:minmax(0,1fr)}
 body.chua-vao .hai{display:block;overflow-y:auto}
@@ -658,6 +656,28 @@ body.dang-cam{overflow:hidden}
 .ds .dong.mau{outline:2px solid #d92d20;outline-offset:-2px;background:#fff6f5;border-radius:6px}
 #ben:has(.tag-mau) .phieu-dau{border-color:#d92d20;border-left-color:#d92d20;outline:2px solid #d92d20;outline-offset:-1px}
 #ben:has(.tag-mau) .phieu-cot{outline:2px solid #d92d20;outline-offset:4px;border-radius:12px}
+/* ── Popup rộng thay chia đôi (anh 21/12: "chuyển hết về dạng popup như này, trình bày rộng ra thay vì chia nửa màn hình") ──
+   Máy tính: danh sách giữ cả màn; bấm đơn / vận đơn → popup gần kín màn (tối đa 1480px), nền tối phía sau; bấm nền / Esc / ✕ = đóng.
+   Điện thoại (< 1000px) giữ như cũ: mở đơn thay danh sách. */
+@media (min-width:1000px){
+  .hai,body.co-ct .hai{grid-template-columns:minmax(0,1fr) 0;transition:none}
+  .hai .o-ben,body.co-ct .o-ben{position:fixed;inset:0;z-index:48;display:block;overflow:hidden;background:rgba(14,32,22,.5);box-shadow:none;
+    visibility:hidden;pointer-events:none}
+  body.co-ct .o-ben{visibility:visible;pointer-events:auto}
+  #ben{position:absolute;left:50%;top:14px;bottom:14px;width:min(1480px,calc(100vw - 56px));height:auto;transform:translateX(-50%) scale(.98);
+    background:#f3f5f1;border-radius:14px;box-shadow:0 30px 70px -24px rgba(0,0,0,.6);padding:0 20px 18px;overflow-y:auto;font-size:14.5px;transition:transform .22s cubic-bezier(.2,.8,.25,1)}
+  body.co-ct #ben{transform:translateX(-50%)}
+  #ben .phieu-dau,#ben .ben-vd>.the:first-child{position:sticky;top:0;z-index:3;margin:0 -20px 14px;border-radius:14px 14px 0 0;border-width:0 0 1px;
+    border-left:0;padding:14px 20px;box-shadow:0 6px 14px -10px rgba(0,0,0,.35)}
+  #ben .pd-so b{font-size:21px}#ben .pd-tien b{font-size:22px}
+  #ben .luoi-tt .o>div{font-size:14px}#ben .luoi-tt .o span{font-size:12px}
+  #ben .pc-moc .bt{font-size:14px}#ben .h-kh{font-size:12px}
+  #ben .phieu-cot{grid-template-columns:minmax(0,1fr) 340px}
+  #ben .pc-hd{top:86px}
+  #ben .pc-buoc{scroll-margin:96px 0 12px}
+  #ben:has(.tag-mau) .phieu-dau{outline:0;border-bottom:3px solid #d92d20}
+  #ben:has(.tag-mau){outline:3px solid #d92d20;outline-offset:-3px}
+}
 /* Hộp Lên đơn: danh sách đơn Kiot để chọn — mỗi dòng 1 nút to (bấm được trên điện thoại) */
 .ld-ds{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:min(55vh,460px);overflow:auto}
 .ld-dong{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;border:1px solid var(--vien);background:#fff;border-radius:10px;padding:9px 12px;cursor:pointer}
@@ -2269,6 +2289,8 @@ async function chay() {
 }
 manRong.addEventListener('change', () => { if (rong() && trai && traiVe !== trai && !document.body.classList.contains('chua-vao')) veTrai(); });
 // Chia đôi: đóng khung phải. Điện thoại: quay lại trang trước trong app (mở thẳng link đơn thì về danh sách).
+document.querySelector('.o-ben').addEventListener('click', e => { if (rong() && e.target.classList.contains('o-ben')) quayLai(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && rong() && document.body.classList.contains('co-ct') && !$('lopHop') && !document.querySelector('.cam')) quayLai(); });
 function quayLai() {
   if (rong()) { location.hash = HASH[trai] || '#/'; return; }
   if (history.length > 1 && document.referrer.indexOf(location.origin) === 0 || sessionStorage.getItem('vh_di')) history.back(); else location.hash = '#/';
