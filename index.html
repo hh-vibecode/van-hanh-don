@@ -609,11 +609,7 @@ body.dang-cam{overflow:hidden}
   body.co-ct .dau{display:none}
   .khung{padding:10px}
   .the-ds{border-radius:12px}
-  .so-lieu{display:flex!important;overflow-x:auto;gap:8px;padding:10px 10px 6px!important;scrollbar-width:none;scroll-snap-type:x proximity}
-  .so-lieu::-webkit-scrollbar{display:none}
-  .so-lieu>.sl-o{flex:0 0 auto;min-width:96px;max-width:150px;padding:6px 10px;scroll-snap-align:start;border-radius:10px}
-  .sl-o span{font-size:12px;white-space:nowrap!important}
-  .sl-o b{font-size:18px!important}
+  .so-lieu{padding:10px 10px 4px!important;gap:6px}
   .bo-loc{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:6px 10px 10px!important;align-items:end}
   .bo-loc .bl-nhan{display:none}
   .bo-loc .bl-o :is(select,input){width:100%;min-height:40px}
@@ -653,6 +649,16 @@ body.dang-cam{overflow:hidden}
   .luoi-2{gap:2px 10px}
   .kv{font-size:14px}
 }
+/* Thẻ số liệu (Tổng / Cần chú ý / … — cả trang Đơn hàng lẫn Vận đơn), anh 21/12: "nhỏ thôi, dạng thẻ, kín màu cả ô"
+   → thẻ nhỏ xếp hàng ngang, tô kín màu trạng thái, số nằm trong ô trắng; thẻ đang chọn = viền vòng ngoài như chip lọc. Đè mọi luật lưới ở trên. */
+.so-lieu{display:flex!important;flex-wrap:wrap;gap:7px;padding:12px 14px 4px}
+.so-lieu>.sl-o{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:none;
+  background:var(--tc);border:0;border-radius:8px;padding:4px 4px 4px 10px;box-shadow:none}
+.so-lieu>.sl-o span{font-size:13px!important;font-weight:700!important;color:var(--tf);white-space:nowrap!important}
+.so-lieu>.sl-o b{font-size:13px!important;font-weight:800;line-height:1.5;min-width:26px;padding:0 7px;border-radius:6px;
+  background:#fff;color:var(--tk);text-align:center}
+.so-lieu>.sl-o:hover{background:var(--tc);filter:brightness(1.08)}
+.so-lieu>.sl-o.chon{background:var(--tc);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--tc)}
 </style>
 </head>
 <body>
