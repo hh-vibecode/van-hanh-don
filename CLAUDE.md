@@ -35,7 +35,7 @@ Mỗi đơn gắn với **mã đơn đặt hàng Kiot** (DHxxxxx). Thủ kho đ�
 - **Dọn rác**: hồ sơ trình duyệt tạm / ảnh chụp màn hình làm xong việc nào xoá luôn (ổ C máy anh hay đầy).
 
 ## Giao diện
-- Màu theo logo Tân Hưng Thịnh (anh chốt 14/12): xanh lá đậm #0f4d2c + vàng #f2c230, nền sáng, chữ đậm. Không icon emoji trang trí (chỉ SVG + ✏ ✓ ✕ ▶ ☰).
+- Màu dễ nhìn, KHÔNG theo logo nữa (anh 21/12): màu chính xanh dương #1d5fd6, menu trái / thanh đầu điện thoại xanh than #111c33, nền #f3f5f9, chữ #111827. Màu trạng thái (.t-*) giữ nguyên; vàng chỉ dùng cho "bước đang làm". Không icon emoji trang trí (chỉ SVG + ✏ ✓ ✕ ▶ ☰).
 - Không dòng chú thích dài dưới tiêu đề — dùng badge gọn. Bảng: số căn phải thẳng cột.
 - Thủ kho dùng điện thoại là chính: nút to, chụp ảnh / quay video ngay trên trang.
 

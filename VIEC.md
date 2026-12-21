@@ -229,6 +229,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **21/12/2026 anh: "sửa lại màu sắc cho dễ nhìn toàn bộ app, k cần theo logo nữa"** → bỏ chốt 14/12 "màu theo logo": màu chính xanh dương #1d5fd6 (nút chính, mục menu đang chọn, chữ mã đơn), menu trái + thanh đầu điện thoại xanh than #111c33,
+  nền xám xanh nhạt #f3f5f9, các nền / viền xanh lá nhạt đổi sang xám trung tính. Màu trạng thái giữ nguyên; vàng chỉ còn ở "bước đang làm". Logo giữ nguyên.
 - **21/12/2026 anh: "chuyển hết về dạng popup như này, trình bày rộng ra thay vì chia nửa màn hình"** (ảnh phiếu chi app Kế toán) → BỎ chia đôi (chốt 14/12 "đừng để popup" hết hiệu lực):
   máy tính bấm đơn / vận đơn = popup rộng gần kín màn (tối đa 1480px), nền tối, bấm nền / Esc / ✕ đóng; danh sách luôn cả màn. Điện thoại giữ như cũ (mở đơn thay danh sách).
 - **21/12/2026 anh: "gắn cái mẫu ấy lên đầu vĩnh viễn, miễn nhiễm mọi thứ luôn đi, để làm mẫu, bôi khung nó đỏ vào và gắn tag mẫu nữa"** → đơn mẫu DH003212 (`vh_don.mau`) luôn đầu trang 1, lọt mọi bộ lọc / tìm / ngày;
