@@ -306,6 +306,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **21/12/2026** — Phiếu yêu cầu xuất kho: anh bảo bỏ ô chữ "SHIDAI" rồi "nhầm, thay logo này vào" → đầu phiếu dùng ảnh logo anh gửi (`logo-shidai.png`, 137×56 — ảnh nhỏ, in ra hơi mờ; có file logo nét hơn thì gửi em thay). Mọi phiếu (cả Chánh Tâm / Hiền Thủy) dùng chung logo này như mẫu Kiot.
 - **21/12/2026** — Phiếu yêu cầu xuất kho theo đúng mẫu Kiot anh gửi (ảnh phiếu DH003288): logo cơ sở, Mã phiếu, Ngày chuyển, Người gửi (NVKD) / Kênh bán / Ghi chú đơn Kiot | Người nhận + địa chỉ,
   bảng STT · Mã · Hình ảnh · Tên · ĐVT · SL Đặt · SL chuyển · Thực nhận, dòng "Hàng nhận nguyên đai nguyên kiện…", 6 ô ký (Bên Nhận · NV Giao Vận · QL Kho · NV Thủ Kho · NV Soạn Hàng · NV Lập Phiếu).
   Ảnh + ĐVT: hàm mới `vh_in_phieu` đọc `kt_kiot_hang` (app kế toán) rồi `sp_hang` — CHỈ ĐỌC (`supabase-schema-vh-in-phieu.sql`). Ghi chú đơn: Edge `vh-api` việc mới `kiot_don` (GET /orders/code, chỉ đọc, chỉ trả ghi chú + kênh).

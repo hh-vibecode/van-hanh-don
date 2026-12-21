@@ -1457,7 +1457,7 @@ function moIn(tieuDe, than, cssThem) {
   w.document.close();
 }
 // In PHIẾU YÊU CẦU XUẤT KHO theo đúng mẫu Kiot (anh gửi ảnh phiếu DH003288, 21/12): logo cơ sở · tiêu đề + Mã phiếu + Ngày chuyển ·
-// (anh 21/12: bỏ ô thương hiệu SHIDAI) Người gửi (NVKD) / Kênh bán / Ghi chú đơn Kiot | Người nhận + địa chỉ · bảng STT · Mã hàng · Hình ảnh · Tên hàng · ĐVT · SL Đặt · SL chuyển · Thực nhận ·
+// (anh 21/12: logo = ảnh logo-shidai.png anh gửi, thay ô chữ) Người gửi (NVKD) / Kênh bán / Ghi chú đơn Kiot | Người nhận + địa chỉ · bảng STT · Mã hàng · Hình ảnh · Tên hàng · ĐVT · SL Đặt · SL chuyển · Thực nhận ·
 // dòng "Hàng nhận nguyên đai nguyên kiện…" · 6 ô ký. Ảnh + ĐVT: vh_in_phieu (bảng hàng Kiot app kế toán, chỉ đọc); ghi chú: Edge kiot_don (API Kiot, chỉ đọc).
 // CHƯA in SĐT khách (mẫu Kiot có) — chờ anh quyết.
 function inDanhSachHang(r) {
@@ -1480,7 +1480,7 @@ function inDanhSachHang(r) {
       : tt('Người gửi', esc(d.sale || '')) + tt('Kênh bán', esc((ph && ph.kenh) || (kd && kd.kenh) || ''));
     const phai = nb ? tt('Người nhận', esc(kc.den || ''))
       : tt('Người nhận', esc(d.khach || '')) + (d.dia_chi || d.khu_vuc ? `<div>${esc([d.dia_chi, d.khu_vuc].filter(Boolean).join(' - '))}</div>` : '');
-    const than = `<div class="dau">
+    const than = `<div class="dau"><img class="logo" src="${new URL('logo-shidai.png', location.href).href}" alt="Shidai">
         <div class="tde"><h1>PHIẾU YÊU CẦU XUẤT KHO</h1><div><b>Mã phiếu: ${esc(d.ma_dh)}</b></div><div><i>Ngày chuyển: ${gioIn(nb ? kc.ngay_chuyen || d.len_luc : d.ngay)}</i></div></div></div>
       <div class="hai"><div>${trai}${gc ? `<div><b>Ghi chú:</b></div><div class="gc">${esc(gc)}</div>` : ''}</div><div>${phai}</div></div>
       <table><thead><tr><th class="g">STT</th><th>Mã hàng</th><th>Hình ảnh</th><th>Tên hàng</th><th class="c">ĐVT</th><th class="c">SL<br>Đặt</th><th class="c">SL chuyển</th><th class="c">Thực nhận</th></tr></thead><tbody>
@@ -1491,7 +1491,7 @@ function inDanhSachHang(r) {
       <div class="cam">Hàng nhận nguyên đai nguyên kiện – không ẩm mốc – không côn trùng</div>
       <div class="ky6"><b>Bên Nhận</b><b>NV Giao Vận</b><b>QL Kho</b><b>NV Thủ Kho</b><b>NV Soạn Hàng</b><b>NV Lập Phiếu</b></div>`;
     const css = '@page{size:A4;margin:10mm}body{padding:0;font:12px/1.4 Arial,system-ui,sans-serif}' +
-      '.dau{display:block}' +
+      '.dau{display:grid;grid-template-columns:150px 1fr 150px;align-items:center}.logo{width:140px;height:auto;display:block}' +
       '.tde{text-align:center}.tde h1{font-size:18px;margin:0 0 2px}' +
       '.hai{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:16px 0 14px}.gc{white-space:pre-line}' +
       'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:4px 5px;vertical-align:middle}th{background:#fff;font-weight:700;text-align:center}' +
