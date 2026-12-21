@@ -211,7 +211,21 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **Bảng hàng** (bước 01): STT · Mã · Tên · SL (+ Đơn giá / Thành tiền cho Quản lý; phiếu nội bộ: Đã nhận), cuộn trong khung, đầu bảng đứng yên. Nút **"Mở đơn trên Kiot ▶"** (`sieuthidotho285.kiotviet.vn/man/#/Order?Code=DH…`) và **"In danh sách hàng"** (STT, ô Đã soạn, ký Người soạn / Người kiểm).
 - **In tem dán thùng** (bước 06 / 07; phiếu nội bộ 05 / 07): 100×150 mm, mỗi kiện 1 tem "Kiện 01/N", mã DH + mã vận đơn có **mã vạch Code 128** (tự vẽ, không gói ngoài), gửi từ, người nhận + tỉnh (KHÔNG SĐT / địa chỉ), NVKD, ghi chú xuất, ngày đóng.
 
+## 3k. Đợt 2 góp ý Jaycie — tách cơ sở, in phiếu yêu cầu xuất kho (21/12/2026 — `supabase-schema-vh-coso.sql`, `index.html`)
+- Anh gửi ảnh tin Jaycie 21/12 (6 ý): (1) tách giao diện đơn chờ vận hành từng nơi (kho / Chánh Tâm / Hiền Thuỷ) thành "thư mục bên ngoài", **vận đơn cũng tách từng cơ sở vì pháp lí khác nhau**;
+  (2) đề xuất đơn mới tách 3 cơ sở; (3) cột Ngày tạo thêm năm, giờ xuống dòng; (4) cột riêng "điều chuyển nội bộ hay đơn gửi khách";
+  (5) nút mở đơn Kiot chỉ ra màn tổng quan → chọn cách đơn giản hơn: vào thẳng phiếu trên Kiot để in, hoặc **in trên app theo mẫu phiếu yêu cầu xuất kho của Kiot**; (6) hàng thẻ tổng đơn → cần chú ý → chưa bàn giao… to, full ngang màn, ô mũi tên.
+- Làm: **dải thư mục cơ sở** trên đầu trang Đơn hàng + Vận đơn (Tổng kho Shidai · Chánh Tâm · Hiền Thủy · [Chưa rõ cơ sở] · Tất cả, có số; nhớ trên máy: `vh_cs` đơn, `vh_cs_vd` vận đơn). Bỏ ô "Cơ sở" trong Bộ lọc.
+  Cơ sở của vận đơn = chi nhánh Kiot của đơn đã gắn; **chưa gắn đơn = "Chưa rõ cơ sở"** (55/78 lúc làm). `vh_vd_ds` thêm `p_cs` ('?' = chưa rõ) + trả `cs`.
+  Hộp đề xuất: chọn cơ sở trước (mặc định = thư mục đang mở); đơn khách chỉ tìm đơn Kiot của cơ sở đó (`vh_tim_kiot` + `p_cs`), điều chuyển chỉ phiếu XUẤT từ cơ sở đó (`vh_tim_chuyen` + `p_tu`; gắn phiếu cho đơn khách vẫn lọc cơ sở đến).
+  Cột Ngày tạo "21/12/2026" + giờ dòng dưới; cột **Loại** (Gửi khách / Điều chuyển nội bộ, + "Cửa hàng đóng"). 5 thẻ số liệu trang Đơn hàng = **ô mũi tên** nối nhau, kín ngang, chữ to (điện thoại trượt ngang).
+  (5) chọn **cách 2**: nút "In phiếu yêu cầu xuất kho" (phiếu nội bộ: "In phiếu xuất kho điều chuyển") — đầu phiếu cơ sở + số = mã DH + ngày, khách / khu vực / NVKD / hãng / ngày xuất / nơi đóng / ghi chú,
+  bảng STT · Mã · Tên · SL yêu cầu · SL thực xuất · Ghi chú, 4 ô ký (Người lập · Thủ kho · Người kiểm · Người nhận / vận chuyển). Không in SĐT / địa chỉ đầy đủ. **Bỏ link "Mở đơn trên Kiot"** (không vào thẳng đơn được).
+
 ## 4. ĐANG CHỜ ANH
+- **Ảnh mẫu "phiếu yêu cầu xuất kho" trên Kiot** (Jaycie muốn in theo đúng mẫu đó) — em chưa xem được mẫu, đang in theo bố cục phiếu xuất kho thường dùng. Anh / Jaycie chụp 1 phiếu in từ Kiot gửi em để chỉnh cho giống.
+- **Vận đơn "Chưa rõ cơ sở" (55)**: vận đơn chưa gắn đơn thì app không biết của cơ sở nào. Địa chỉ người gửi trên Nhất Tín: 91 Quán Trữ (Kiến An) · 121C Lương Khánh Thiện · 23 Lương Khánh Thiện —
+  anh xác nhận địa chỉ nào là cơ sở nào thì em tự xếp theo địa chỉ gửi (hiện dữ liệu lẫn: 121C có cả đơn Chánh Tâm lẫn Tổng kho). Viettel Post chỉ có mã kho `kho_vtp` (16300996), chưa rõ cơ sở.
 0. **Tài khoản API Nhất Tín của HIỀN THUỶ** (anh tạo 17/12, Nhất Tín ĐANG DUYỆT) — lưu `NT_HT_USER` / `NT_HT_PASS` trong vh-keys.local.txt. TK đang chạy (`NT_USER/PASS`) là Shidai.
    Duyệt xong anh báo → em: thử đăng nhập; API tra theo mã trả được cả vận đơn shop khác nên 1 TK tra đủ, nhưng **webhook phải cài thêm trên TK Hiền Thuỷ** (khachhang.ntlogistics.vn, cùng URL + mã bí mật như Shidai) để vận đơn Hiền Thuỷ tự về.
 1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
@@ -224,8 +238,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- Đợt 2 Jaycie (mục 3k): phiếu yêu cầu xuất kho CHƯA in thử trên máy in thật; CHƯA chụp thử bằng Chrome của anh (extension mất kết nối — em chụp bằng Chrome ẩn hồ sơ tạm, đã xoá).
 - 6 đề xuất Jaycie (mục 3j) CHƯA thử trên đơn thật: chờ phiếu chuyển hàng / đơn cửa hàng đầu tiên đi hết luồng; tem chưa in thử trên máy in tem thật (khổ 100×150) — chưa kiểm máy quét đọc được mã vạch.
-  Link "Mở đơn trên Kiot" lấy theo dạng URL app MKT, chưa bấm thử khi đã đăng nhập Kiot.
 - Đăng ký thêm vào quy ước Supabase (21/12): bảng `vh_kiot_chuyen`, `vh_kiot_moc`, cột `vh_don.loai/len_luc/len_boi/mau`, lịch `vh-kiot-chuyen`, secret `VH_KIOT_CLIENT_ID/SECRET/RETAILER`, hàm `vh_tim_chuyen`, `vh_len_nb`, `vh_tim_kiot`, `vh_len_don`, `vh__kiot_chuyen_ghi_sv`, `vh__kiot_moc_sv`, `vh__goi_kiot`.
 - **21/12 anh: "giao diện đơn hàng t cần nó trông y hệt như này, k đc nhỏ hơn"** (ảnh trang chi tiết vận đơn Nhất Tín: người gửi → người nhận + ảnh thùng hàng · Thông tin thanh toán | Thông tin dịch vụ & hàng hoá · bảng Hành trình đơn hàng, chữ to, khung rộng) — CHƯA LÀM.
 - **19/12 anh: "ảnh video up lên cho thành khuôn nhỏ, chất lượng thấp nhưng đủ nhìn, nhẹ cho đỡ lag, chứ k để chữ"** — đã làm phần trên trang (ảnh nhẹ hơn, ô ảnh nhỏ lúc tải, ô video hiện khung hình). CHƯA: cột "Ảnh/video" ở danh sách đơn vẫn là chữ "4 ảnh · 1 video" — muốn thành ảnh nhỏ phải sửa `vh_ds` (trả 3 đường dẫn ảnh đầu) + ký link → chờ anh xác nhận đúng ý chưa.
@@ -291,6 +305,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **21/12/2026** — Đợt 2 Jaycie (mục 3k): thư mục cơ sở (đơn + vận đơn), đề xuất theo cơ sở, Ngày tạo có năm, cột Loại, in phiếu yêu cầu xuất kho trên app, thẻ số liệu dạng mũi tên.
+  Kiểm: RPC qua REST bằng mã chung (vận đơn Chánh Tâm 4 / Tổng kho 19 / chưa rõ 55; tìm DH0033 lọc Hiền Thủy chỉ ra DH003305; phiếu chuyển xuất từ Chánh Tâm 3); chụp Chrome ẩn 1600 / 1300 / 390px: danh sách, Vận đơn, hộp đề xuất, phiếu in DH003306.
+  Em làm sai rồi tự sửa: chữ "Điều chuyển nội bộ" tràn cột Loại → cho xuống dòng; công cụ chụp chạy 2 bản cùng cổng bị treo → đã tắt đúng tiến trình của em, xoá hồ sơ tạm. Link Kiot CHƯA kiểm lại được (Chrome extension mất kết nối) — đã bỏ theo phản ánh Jaycie.
 - **21/12/2026** — Sửa nút "Có bản mới · Tải lại" (anh: "chưa thấy gì"): lỗi của em — mốc so sánh lấy ETag máy chủ lúc mở trang, nên trang mở từ bộ nhớ đệm (Pages giữ 10 phút) mà máy chủ đã có bản mới thì không bao giờ hiện.
   Nay so mã chương trình của trang đang chạy với mã trên máy chủ (HEAD 3 phút / lần, ETag đổi mới tải cả trang để so).
   Anh gửi mẫu → đổi nút trên thanh đầu thành thanh nổi giữa đáy màn "Đã có bản cập nhật mới (dd/mm hh:mm)" + nút trắng "Tải lại" (giờ = lúc GitHub đăng bản mới, giờ VN; không đánh số phiên bản tay).
