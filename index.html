@@ -649,6 +649,13 @@ body.dang-cam{overflow:hidden}
   .luoi-2{gap:2px 10px}
   .kv{font-size:14px}
 }
+/* Hộp Lên đơn: danh sách đơn Kiot để chọn — mỗi dòng 1 nút to (bấm được trên điện thoại) */
+.ld-ds{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:min(55vh,460px);overflow:auto}
+.ld-dong{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;border:1px solid var(--vien);background:#fff;border-radius:10px;padding:9px 12px;cursor:pointer}
+.ld-dong:hover{border-color:var(--tht);background:#f6faf6}
+.ld-dong:disabled{opacity:.55;cursor:default}
+.ld-ma{font-weight:800;font-size:15px}.ld-tt{justify-self:end}
+.ld-phu{grid-column:1/-1;font-size:13px;color:var(--nhat)}
 /* Thẻ số liệu (Tổng / Cần chú ý / … — cả trang Đơn hàng lẫn Vận đơn), anh 21/12: "nhỏ thôi, dạng thẻ, kín màu cả ô"
    → thẻ nhỏ xếp hàng ngang, tô kín màu trạng thái, số nằm trong ô trắng; thẻ đang chọn = viền vòng ngoài như chip lọc. Đè mọi luật lưới ở trên. */
 .so-lieu{display:flex!important;flex-wrap:wrap;gap:7px;padding:12px 14px 4px}
@@ -1187,8 +1194,8 @@ async function taiDanhSach() {
     + '<option disabled>──────────</option>' + GD_THEM.map(([k, t, c]) => `<option value="${k}" ${loc.buoc === k ? 'selected' : ''}>${esc(t)} (${c})</option>`).join('');
   $('oGd').classList.toggle('dang-loc', [...GIAI_DOAN, ...GD_THEM].some(g => g[0] === loc.buoc));
   $('trang').querySelectorAll('#soLieu [data-k]').forEach(x => x.onclick = () => { loc.buoc = x.dataset.k; loc.bo = 0; taiDanhSach(); });
-  // Khai mã vận đơn hàng loạt cuối ngày + in bảng kê bàn giao: nút trên thanh đầu (như nút "Lên đơn" của trang hãng VC).
-  $('nutChinh').innerHTML = ghiDuoc() ? '<button class="nut nho v-rong" onclick="moBangKe()" title="In bảng kê bàn giao cho hãng vận chuyển">In bảng kê</button> <button class="nut vang" onclick="moKhaiHangLoat()" title="Dán danh sách mã DH + mã vận đơn">✏ Dán mã<span class="rong"> vận đơn</span></button>' : '';
+  // Thanh đầu: Đề xuất đơn hàng mới (anh 21/12: đơn Kiot không tự hiện — "làm đơn nào thì đẩy đơn đấy") + in bảng kê. Bỏ nút "Dán mã vận đơn" (anh 21/12).
+  $('nutChinh').innerHTML = ghiDuoc() ? '<button class="nut nho v-rong" onclick="moBangKe()" title="In bảng kê bàn giao cho hãng vận chuyển">In bảng kê</button> <button class="nut vang" onclick="moLenDon()" title="Chọn đơn Kiot để tạo luồng xử lý (bước 01)">+ Đề xuất đơn<span class="rong"> hàng mới</span></button>' : '';
   // Ô Cơ sở: số đơn từng cơ sở trong khoảng ngày đang xem; cơ sở đang chọn mà kỳ này không có đơn vẫn giữ (số 0).
   const cs = (r.cs || []).slice();
   if (loc.cs && !cs.some(c => c.ten === loc.cs)) cs.push({ ten: loc.cs, so: 0 });
@@ -1200,7 +1207,7 @@ async function taiDanhSach() {
   const nv = xemHet();
   $('ds').classList.toggle('co-tien', nv);
   $('ds').innerHTML = dsHienTai.length ? dauBangDon(nv) + dsHienTai.map((d, i) => dongDon(d, loc.bo + i + 1)).join('')
-    : `<div class="trong">Không có đơn nào${loc.tim ? ' khớp "' + esc(loc.tim) + '"' : ' trong khoảng ngày này'}.</div>`;
+    : `<div class="trong">Không có đơn nào${loc.tim ? ' khớp "' + esc(loc.tim) + '"' : ' trong khoảng ngày này'}.${ghiDuoc() ? ' Đơn Kiot không tự vào app — bấm <b>+ Đề xuất đơn hàng mới</b> rồi chọn đơn.' : ''}</div>`;
   $('ds').querySelectorAll('.dong[data-ma]').forEach(x => x.onclick = () => { location.hash = '#/don/' + encodeURIComponent(x.dataset.ma); });
   ganTra($('ds')); ganNhan($('ds'));
   const tong = r.tong || 0;
@@ -1210,38 +1217,47 @@ async function taiDanhSach() {
   phanTrang('trangSau', loc.bo, r.tong || 0, 'đơn', d => { loc.bo = Math.max(0, loc.bo + d * LAY); taiDanhSach(); });
 }
 
-const hangCuoi = () => localStorage.getItem('vh_hang') || '';   // hãng kho chọn lần trước
-// Khai mã vận đơn cuối ngày: mỗi dòng "DHxxxxx  MÃ_VẬN_ĐƠN" (dán từ Excel / gõ tay).
-function moKhaiHangLoat() {
-  hop(`<h2>Dán danh sách mã vận đơn</h2>
-    <div class="mo">Mỗi dòng: mã DH rồi mã vận đơn (cách nhau bằng dấu cách / tab / dấu phẩy). Các đơn sẽ chuyển sang <b>07 Đã bàn giao VC</b>.</div>
-    <label>Hãng vận chuyển</label>
-    <select id="khHang"><option value="">— chọn hãng —</option>${HANG.map(h => `<option value="${h[0]}" ${hangCuoi() === h[0] ? 'selected' : ''}>${esc(h[1])}</option>`).join('')}</select>
-    <label>Danh sách</label>
-    <textarea id="khDs" placeholder="DH012345  CP123456789&#10;DH012346  CP123456790"></textarea>
-    <div class="tai" id="khXem"></div>
-    <div class="hang-nut"><button class="nut" onclick="dongHop()">Huỷ</button><button class="nut dam to" id="khNut">Ghi</button></div>`);
-  const doc = () => $('khDs').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
-    const p = l.split(/[\s,;\t]+/).filter(Boolean); return { ma: (p[0] || '').toUpperCase(), ma_van_don: (p[1] || '').toUpperCase() };
-  });
-  $('khDs').oninput = () => { const d = doc(); const thieu = d.filter(x => !x.ma_van_don).length;
-    $('khXem').textContent = d.length ? `${d.length} dòng${thieu ? ` · ${thieu} dòng thiếu mã vận đơn` : ''}` : ''; };
-  $('khNut').onclick = () => khoa($('khNut'), async () => {
-    const hang = $('khHang').value, d = doc();
-    if (!hang) throw new Error('Chọn hãng vận chuyển');
-    if (!d.length) throw new Error('Chưa có dòng nào');
-    if (d.some(x => !x.ma_van_don)) throw new Error('Có dòng thiếu mã vận đơn');
-    localStorage.setItem('vh_hang', hang);
-    const ds = d.map(x => ({ ma: x.ma, buoc: 'da_gui', hang_vc: hang, ma_van_don: x.ma_van_don }));
-    const r = await capNhat(ds);
-    dongHop();
-    bao(`Đã khai ${r.da_ghi} đơn` + (r.khong_thay.length ? ` · KHÔNG thấy trên Kiot: ${r.khong_thay.join(', ')}` : ''), r.khong_thay.length > 0);
-    if (trai === 'don') taiDanhSach(); lamMoiPhai(ds.map(x => x.ma));
-    const ok = ds.filter(x => !r.khong_thay.includes(x.ma));
-    if (HANG_KEO.includes(hang) && ok.length) keoNen(ok).then(n => { if (n) bao(`Đã lấy trạng thái ${n} đơn từ ${tenHang(hang)}`); });
-  });
+// ── Lên đơn (bước 01): Sale nhập mã DH / tên khách → chọn đơn Kiot → app lấy thông tin đơn vào. Vận đơn đã tự nối với mã DH thì kéo vào luôn. ──
+function moLenDon(goiY) {
+  hop(`<h2>Đề xuất đơn hàng mới</h2>
+    <label>Mã đơn đặt hàng Kiot hoặc tên khách</label>
+    <input type="search" id="ldTim" placeholder="DH003212 hoặc tên khách" autocomplete="off" value="${esc(goiY || '')}">
+    <div class="ld-ds" id="ldDs"><div class="mo">Gõ ít nhất 3 ký tự.</div></div>
+    <div class="hang-nut"><button class="nut" onclick="dongHop()">Đóng</button></div>`);
+  let hen = 0, luot = 0;
+  const tim = async () => {
+    const q = $('ldTim').value.trim(), l = ++luot;
+    if (q.length < 3) { $('ldDs').innerHTML = '<div class="mo">Gõ ít nhất 3 ký tự.</div>'; return; }
+    $('ldDs').innerHTML = '<div class="mo">Đang tìm…</div>';
+    let r; try { r = await rpc('vh_tim_kiot', { p_ma: maTC, p_q: q }); } catch (e) { if (l === luot && $('ldDs')) $('ldDs').innerHTML = `<div class="mo">Lỗi: ${esc(e.message)}</div>`; return; }
+    if (l !== luot || !$('ldDs')) return;
+    const ds = (r && r.ds) || [];
+    $('ldDs').innerHTML = ds.length ? ds.map(d => `<button class="ld-dong${d.da_len ? ' da' : ''}" data-ma="${esc(d.ma_dh)}" ${d.huy ? 'disabled' : ''}>
+        <span class="ld-ma">${esc(d.ma_dh)}</span>
+        <span class="ld-tt">${d.huy ? '<span class="badge t-do">Huỷ</span>' : d.da_len ? '<span class="badge t-la">Đã có — mở</span>' : '<span class="badge t-vang">Chọn</span>'}</span>
+        <span class="ld-phu">${esc(gio(d.ngay))} · ${esc(d.khach || '')}${d.tong != null ? ' · <b class="so">' + so(d.tong) + '</b>' : ''}</span>
+        <span class="ld-phu">${esc(d.sale || '')}${d.chi_nhanh ? ' · ' + esc(d.chi_nhanh) : ''}</span></button>`).join('')
+      : `<div class="mo">Không thấy đơn Kiot nào khớp "${esc(q)}". Đơn mới tạo trên Kiot mất tới 15 phút mới về.</div>`;
+    $('ldDs').querySelectorAll('.ld-dong').forEach(b => b.onclick = () => {
+      const ma = b.dataset.ma;
+      if (b.classList.contains('da')) { dongHop(); location.hash = '#/don/' + encodeURIComponent(ma); return; }
+      khoa(b, async () => {
+        const k = await rpc('vh_len_don', { p_ma: maTC, p_ten: tenKho, p_dh: ma });
+        if (k && k.loi) throw new Error(k.loi);
+        dongHop();
+        bao(k && k.da_co ? `Đơn ${ma} đã đề xuất từ trước` : `Đã đề xuất đơn ${ma}` + (k && k.van_don ? ' · đã kéo vận đơn nối sẵn' : ''));
+        if (trai === 'don') taiDanhSach();
+        location.hash = '#/don/' + encodeURIComponent(ma);
+      });
+    });
+  };
+  $('ldTim').oninput = () => { clearTimeout(hen); hen = setTimeout(tim, 300); };
+  $('ldTim').onkeydown = e => { if (e.key === 'Enter') { clearTimeout(hen); tim(); } };
+  $('ldTim').focus();
+  if (goiY) tim();
 }
 
+const hangCuoi = () => localStorage.getItem('vh_hang') || '';   // hãng kho chọn lần trước
 // ── Bảng kê bàn giao 1 ngày cho hãng vận chuyển (anh duyệt 15/12; mẫu theo phần V luồng ChatGPT "Quy chuẩn mã kiện hàng") ──
 // Lấy các đơn chuyển sang "Đã gửi VC" trong ngày (giờ VN), lọc theo hãng + cơ sở đang chọn; mở trang in riêng (có ô ký 2 bên).
 function moBangKe() {
@@ -1650,6 +1666,15 @@ async function veChiTiet(ma, im) {
   if (r && r.can_ma) { veNhapMa(r.loi); return; }
   vaiHT = r.vai; veDau();
   if (r.khong_thay) { datBen(`<div class="the"><button class="nut nho" onclick="quayLai()" title="Đóng"><span class="hep">◀</span><span class="rong">✕</span></button><div class="trong">Không thấy đơn ${esc(ma)} trên Kiot.</div></div>`); return; }
+  if (r.don && r.don.chua_len) {
+    const d = r.don;
+    datBen(`<div class="the"><button class="nut nho" onclick="quayLai()" title="Đóng"><span class="hep">◀</span><span class="rong">✕</span></button>
+      <h2 style="margin-top:8px">${esc(d.ma_dh)} <span class="badge t-xam">Chưa đề xuất</span></h2>
+      <div class="mo">${esc(gio(d.ngay))} · ${esc(d.khach || '')} · ${esc(d.sale || '')}${d.chi_nhanh ? ' · ' + esc(d.chi_nhanh) : ''}</div>
+      <div class="mo">Đơn Kiot này chưa được đề xuất trong app. Đề xuất thì đơn mới hiện ở trang Đơn hàng và bắt đầu từ bước 01.</div>
+      ${ghiDuoc() ? `<div class="hang-nut"><button class="nut vang to" onclick="moLenDon('${esc(d.ma_dh)}')">+ Đề xuất đơn ${esc(d.ma_dh)}</button></div>` : ''}</div>`);
+    return;
+  }
   ctDuLieu = r;
   if (r.tep.length) await kyUrl(r.tep.map(t => t.duong_dan)).catch(e => bao('Không lấy được link ảnh: ' + e.message, true));
   await taiNs();
@@ -1858,10 +1883,12 @@ function moThemVanDon() {
       catch (e) { bao('Lỗi hỏi Nhất Tín: ' + e.message + ' — mã còn lại lịch mỗi giờ sẽ hỏi', true); break; }
     }
     r.chua_thay = thieu;
+    for (const x of gan.filter(x => khong.includes(x.dh))) { try { await rpc('vh_vd_gan', { p_ma: maTC, p_ten: tenKho, p_mvd: x.mvd, p_dh: x.dh }); } catch (_) { /* mã DH không có trên Kiot */ } }
     dongHop();
     bao(`Thêm ${r.them} mã${r.da_co ? ` · ${r.da_co} mã đã có` : ''}${r.chua_thay && r.chua_thay.length ? ` · Nhất Tín chưa thấy ${r.chua_thay.length} mã: ${r.chua_thay.slice(0, 5).join(', ')}${r.chua_thay.length > 5 ? '…' : ''}` : ''}`
-      + (khong.length ? ` · KHÔNG thấy đơn Kiot: ${khong.join(', ')}` : ''), (r.chua_thay && r.chua_thay.length) || khong.length);
-    if (gan.length) await keoNen(gan.map(x => ({ ma: x.dh, hang_vc: 'nhattin', ma_van_don: x.mvd })));
+      + (khong.length ? ` · ${khong.length} đơn chưa đề xuất trong app (đã nối vận đơn, đề xuất thì tự kéo vào): ${khong.join(', ')}` : ''), (r.chua_thay && r.chua_thay.length) || khong.length);
+    const ganOk = gan.filter(x => !khong.includes(x.dh));
+    if (ganOk.length) await keoNen(ganOk.map(x => ({ ma: x.dh, hang_vc: 'nhattin', ma_van_don: x.mvd })));
     locNT.nhom = moi.length ? '' : 'dang_xl'; locNT.bo = 0; taiNhatTin();
   });
   setTimeout(() => $('vdDs').focus(), 50);
