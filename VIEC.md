@@ -291,6 +291,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **21/12/2026** — Sửa nút "Có bản mới · Tải lại" (anh: "chưa thấy gì"): lỗi của em — mốc so sánh lấy ETag máy chủ lúc mở trang, nên trang mở từ bộ nhớ đệm (Pages giữ 10 phút) mà máy chủ đã có bản mới thì không bao giờ hiện.
+  Nay so mã chương trình của trang đang chạy với mã trên máy chủ (HEAD 3 phút / lần, ETag đổi mới tải cả trang để so).
 - **21/12/2026** — 6 đề xuất Jaycie + STT (mục 3j). Kiểm: SQL chạy thử trong giao dịch tự huỷ (đề xuất TRF002641, gắn cho DH003306, ghi 02 → 05 → 07, phiếu đơn trả đủ hàng / trạng thái Kiot, lọc loại nb, đề xuất đơn cửa hàng tự đóng,
   Kiot báo Đã nhận → tự sang 08 "Kiot (tự động)"); nút Tải lại từ Kiot (lần 2 trong 1 phút bị bỏ qua đúng); chụp 1600 + 390px: danh sách cột Ngày, hộp 2 thẻ, phiếu mẫu, phiếu nội bộ / cửa hàng / điều chuyển (giả lập trong trình duyệt, không ghi dữ liệu), trang in tem + danh sách hàng.
   Em làm sai rồi tự sửa: ngày đặt ở cột Ngày + ngày đóng trên tem lúc đầu ra dạng 2026-12-07T01:44… → đổi sang dd/mm; ô Loại đơn trên điện thoại lúc đầu nằm ngoài "Bộ lọc ▼".

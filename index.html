@@ -2483,15 +2483,21 @@ const CANH_THU = ['van_de', 'su_co', 'thieu_kien', 'qua_hen', 'tre_hen', 'dung_i
 // Báo bản mới (anh 21/12: "cho nút hiện có bản mới đề xuất F5"): hỏi GitHub Pages dấu phiên bản (ETag / Last-Modified, chỉ HEAD — không tải cả trang),
 // 3 phút / lần + khi quay lại tab; khác lúc mở trang thì hiện nút vàng "Có bản mới · Tải lại". Mở bằng file:// (thử trên máy) thì bỏ qua.
 let banDau = null, banLuc = 0;
+// Sửa 21/12: trước lấy mốc = ETag máy chủ lúc mở trang → trang mở từ bộ nhớ đệm (Pages giữ 10 phút) mà máy chủ đã có bản mới thì mốc là bản mới, nút không bao giờ hiện.
+// Nay so MÃ của trang đang chạy với mã trên máy chủ: HEAD trước (nhẹ), ETag đổi mới tải cả trang (no-store) để so.
+const maTrang = () => { const s = [...document.scripts].find(x => !x.src && x.textContent.includes('function kiemBanMoi')); return s ? s.textContent.replace(/\r\n/g, '\n').trim() : ''; };
 async function kiemBanMoi() {
   if (location.protocol !== 'https:' || !$('nutBanMoi').classList.contains('an') || Date.now() - banLuc < 60e3) return;
   banLuc = Date.now();
   try {
     const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
     const dau = r.ok && (r.headers.get('etag') || r.headers.get('last-modified'));
-    if (!dau) return;
-    if (banDau === null) banDau = dau;
-    else if (dau !== banDau) $('nutBanMoi').classList.remove('an');
+    if (!dau || dau === banDau) return;
+    const t = await (await fetch(location.pathname, { cache: 'no-store' })).text();
+    const m = [...t.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x => x[1]).find(x => x.includes('function kiemBanMoi'));
+    if (!m) return;
+    banDau = dau;
+    if (m.replace(/\r\n/g, '\n').trim() !== maTrang()) $('nutBanMoi').classList.remove('an');
   } catch (_) { /* mất mạng: lần sau hỏi lại */ }
 }
 kiemBanMoi(); setInterval(kiemBanMoi, 180e3);
