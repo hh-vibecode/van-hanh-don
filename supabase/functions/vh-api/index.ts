@@ -8,6 +8,7 @@
 //   vc_cron : lịch mỗi giờ (khoá Vault) · webhook Nhất Tín (bill_no + status_id, header Authorization = VH_NT_WEBHOOK) — 14/12/2026
 //   17/12/2026: + GHN (tra theo mã, secret VH_GHN_TOKEN) · + webhook Viettel Post ({DATA, TOKEN}, TOKEN = VH_VTP_WEBHOOK)
 //   21/12/2026: + kiot_cron (lịch 15 phút) / kiot_chuyen (nút trên trang): đọc phiếu chuyển hàng Kiot — CHỈ ĐỌC (anh cho phép 21/12), secret VH_KIOT_*
+//   21/12/2026: + kiot_don: đọc ghi chú 1 đơn đặt hàng Kiot để in phiếu yêu cầu xuất kho (CHỈ ĐỌC)
 // Sai mã đếm theo IP (vh__vai_ip): 10 lần / 15 phút → khoá. verify_jwt = false (khách không có JWT).
 const SB = Deno.env.get('SUPABASE_URL')!, SK = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const B = 'vh-don';
@@ -391,6 +392,16 @@ Deno.serve(async (req) => {
       const moc: string | null = await rpc('vh__kiot_moc_sv', {});
       if (moc && Date.now() - Date.parse(moc) < 60e3) return traJ({ bo_qua: true });
       return traJ({ da_ghi: await dongBoChuyen() });
+    }
+    // In phiếu yêu cầu xuất kho (mẫu Kiot, 21/12): đọc GHI CHÚ đơn đặt hàng trên Kiot (CHỈ ĐỌC). Chỉ trả ghi chú + kênh bán, không trả SĐT / địa chỉ.
+    if (b.viec === 'kiot_don') {
+      if (!ghi) return traJ({ loi: 'Không có quyền' }, 403);
+      const ma = String(b.ma_dh || '').trim().toUpperCase();
+      if (!/^DH\d{3,12}$/.test(ma)) return traJ({ loi: 'Mã đơn không hợp lệ' }, 400);
+      try {
+        const o = await kvGet('orders/code/' + encodeURIComponent(ma));
+        return traJ({ ghi_chu: String(o?.description || '').trim(), kenh: o?.saleChannelName || null });
+      } catch (e) { return traJ({ loi: String((e as Error).message || e) }); }
     }
 
     if (b.viec === 'ky') {

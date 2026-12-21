@@ -223,7 +223,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   bảng STT · Mã · Tên · SL yêu cầu · SL thực xuất · Ghi chú, 4 ô ký (Người lập · Thủ kho · Người kiểm · Người nhận / vận chuyển). Không in SĐT / địa chỉ đầy đủ. **Bỏ link "Mở đơn trên Kiot"** (không vào thẳng đơn được).
 
 ## 4. ĐANG CHỜ ANH
-- **Ảnh mẫu "phiếu yêu cầu xuất kho" trên Kiot** (Jaycie muốn in theo đúng mẫu đó) — em chưa xem được mẫu, đang in theo bố cục phiếu xuất kho thường dùng. Anh / Jaycie chụp 1 phiếu in từ Kiot gửi em để chỉnh cho giống.
+- **SĐT khách trên phiếu yêu cầu xuất kho**: mẫu Kiot có SĐT người nhận, app CHƯA in (app chưa hiện SĐT khách ở đâu cả). Anh muốn in thì em đọc thêm SĐT (kiot_customers / API Kiot).
 - 5 vận đơn Viettel Post chưa gắn đơn vẫn "Chưa rõ cơ sở" (VTP không gửi địa chỉ người gửi, chỉ mã kho `kho_vtp` 16300996) — gắn đơn là tự vào đúng cơ sở.
 0. **Tài khoản API Nhất Tín của HIỀN THUỶ** (anh tạo 17/12, Nhất Tín ĐANG DUYỆT) — lưu `NT_HT_USER` / `NT_HT_PASS` trong vh-keys.local.txt. TK đang chạy (`NT_USER/PASS`) là Shidai.
    Duyệt xong anh báo → em: thử đăng nhập; API tra theo mã trả được cả vận đơn shop khác nên 1 TK tra đủ, nhưng **webhook phải cài thêm trên TK Hiền Thuỷ** (khachhang.ntlogistics.vn, cùng URL + mã bí mật như Shidai) để vận đơn Hiền Thuỷ tự về.
@@ -306,6 +306,10 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **21/12/2026** — Phiếu yêu cầu xuất kho theo đúng mẫu Kiot anh gửi (ảnh phiếu DH003288): logo cơ sở, Mã phiếu, Ngày chuyển, Người gửi (NVKD) / Kênh bán / Ghi chú đơn Kiot | Người nhận + địa chỉ,
+  bảng STT · Mã · Hình ảnh · Tên · ĐVT · SL Đặt · SL chuyển · Thực nhận, dòng "Hàng nhận nguyên đai nguyên kiện…", 6 ô ký (Bên Nhận · NV Giao Vận · QL Kho · NV Thủ Kho · NV Soạn Hàng · NV Lập Phiếu).
+  Ảnh + ĐVT: hàm mới `vh_in_phieu` đọc `kt_kiot_hang` (app kế toán) rồi `sp_hang` — CHỈ ĐỌC (`supabase-schema-vh-in-phieu.sql`). Ghi chú đơn: Edge `vh-api` việc mới `kiot_don` (GET /orders/code, chỉ đọc, chỉ trả ghi chú + kênh).
+  Kiểm: kiot_don DH003288 ra đúng ghi chú như ảnh mẫu; chụp phiếu DH003306 + TRF002643 (Chrome ẩn, đã xoá). CHƯA in trên máy in thật. Phiếu nội bộ dùng cùng mẫu (Người gửi = cơ sở xuất, Người nhận = cơ sở đến).
 - **21/12/2026** — Đợt 2 Jaycie (mục 3k): thư mục cơ sở (đơn + vận đơn), đề xuất theo cơ sở, Ngày tạo có năm, cột Loại, in phiếu yêu cầu xuất kho trên app, thẻ số liệu dạng mũi tên.
   Kiểm: RPC qua REST bằng mã chung (vận đơn Chánh Tâm 4 / Tổng kho 19 / chưa rõ 55; tìm DH0033 lọc Hiền Thủy chỉ ra DH003305; phiếu chuyển xuất từ Chánh Tâm 3); chụp Chrome ẩn 1600 / 1300 / 390px: danh sách, Vận đơn, hộp đề xuất, phiếu in DH003306.
   Em làm sai rồi tự sửa: chữ "Điều chuyển nội bộ" tràn cột Loại → cho xuống dòng; công cụ chụp chạy 2 bản cùng cổng bị treo → đã tắt đúng tiến trình của em, xoá hồ sơ tạm. Link Kiot CHƯA kiểm lại được (Chrome extension mất kết nối) — đã bỏ theo phản ánh Jaycie.
