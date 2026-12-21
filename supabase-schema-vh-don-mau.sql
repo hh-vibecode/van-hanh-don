@@ -18,7 +18,7 @@ ct as (select jsonb_build_object(
 insert into vh_don (ma_dh, buoc, hang_vc, ma_van_don, ghi_chu, cap_nhat_luc, cap_nhat_boi, vc_tt_id, vc_tt, vc_luc, vc_du_kien, vc_ls, vc_kiem,
                     so_kien, nguoi_kiem, ct, len_luc, len_boi)
 select 'DH003212', 'khach_nhan', 'nhattin', 'CP17686604105', 'ĐƠN MẪU — khách nhận đủ 4 kiện', '2026-12-17 19:00+07', 'Nguyễn Trung Khánh Nguyên',
-       v.vc_tt_id, v.vc_tt, v.vc_luc, v.vc_du_kien, v.vc_ls, v.vc_kiem, 4, 'Nguyễn Thị Thu Trang', ct.c, '2026-12-07 09:00+07', 'Nguyễn Trung Khánh Nguyên'
+       v.vc_tt_id, v.vc_tt, v.vc_luc, v.vc_du_kien, v.vc_ls, v.vc_kiem, 4, 'Nguyễn Thị Thu Trang', ct.c, now(), 'Nguyễn Trung Khánh Nguyên'   -- ngày đề xuất = lúc chạy, để đơn mẫu hiện ở bộ lọc "7 ngày"
 from v, ct;
 insert into vh_buoc (ma_dh, buoc, hang_vc, ma_van_don, ghi_chu, nguoi, nguoi_id, luc, ct)
 select 'DH003212', b, h, m, g, n, i, l::timestamptz, c from (values

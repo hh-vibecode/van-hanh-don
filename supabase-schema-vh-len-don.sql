@@ -1,6 +1,6 @@
 -- 21/12/2026 anh: "clear lại hết phần dữ liệu đơn hàng kéo từ kiot, k hiển thị về auto nữa … sale muốn lên đơn nào thì lên app nhập mã, chọn"
 --   · "làm đơn nào thì đẩy đơn đấy" · "clear là clear phần quản lý đơn hàng, vận đơn tự nối thì đúng r".  Monsieur Claude
--- 1) Trang Quản lý đơn hàng chỉ hiện đơn có dòng vh_don (= Sale đã lên đơn), không tự hiện mọi đơn Kiot nữa.
+-- 1) Trang Quản lý đơn hàng chỉ hiện đơn có dòng vh_don (= Sale đã lên đơn), không tự hiện mọi đơn Kiot nữa. Lọc ngày theo ngày đề xuất (len_luc).
 -- 2) Xoá sạch vh_don + vh_buoc cũ (đã sao lưu vào vh_don_bk_1221 / vh_buoc_bk_1221). vh_vd (vận đơn + nối mã DH) GIỮ NGUYÊN.
 -- 3) Nối vận đơn tự động (ghi chú hoá đơn, ghép Nhất Tín, gắn tay) với đơn CHƯA lên app: chỉ nối vh_vd, không tạo đơn.
 --    Sale lên đơn sau → vận đơn đã nối được kéo vào đơn (như gắn bình thường).
@@ -38,7 +38,7 @@ AS $function$
     left join lateral (select * from kiot_orders k where k.code = d.ma_dh and k.kiot_da_xoa is null order by k.modified_date desc nulls last limit 1) o on true
     where (not p_chi_giao or coalesce(o.giao_dia_chi, '') <> '')
       and case when q.q is null then
-             (coalesce(o.purchase_date, d.len_luc, d.cap_nhat_luc) at time zone 'Asia/Ho_Chi_Minh')::date between p_tu and p_den
+             (coalesce(d.len_luc, o.purchase_date, d.cap_nhat_luc) at time zone 'Asia/Ho_Chi_Minh')::date between p_tu and p_den
            else
              d.ma_dh ilike '%' || q.q || '%' or d.ma_van_don ilike '%' || q.q || '%'
              or o.customer_name ilike '%' || q.q || '%' or o.sold_by_name ilike '%' || q.q || '%'
