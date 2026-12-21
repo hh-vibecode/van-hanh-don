@@ -240,7 +240,18 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Menu mới **Giao vận nội bộ** (`#/gv`, menu trái + đáy điện thoại): thư mục cơ sở (số = chuyến chưa giao xong), thẻ Tất cả · Chưa hẹn giờ · Quá giờ hẹn · Chờ xuất đi (≤06) · Đang đi giao (07) · Đã giao (08),
   thời gian Hôm nay / Ngày mai / 7 ngày tới / 7 ngày qua / Tuỳ chọn, lọc Người đi giao. Danh sách nhóm theo ngày hẹn (giờ hẹn · mã + trạng thái · khách · địa chỉ · ghi chú · người giao · kiện · thu hộ).
   Đơn chưa giao xong mà chưa hẹn giờ / quá hẹn LUÔN hiện trên cùng. RPC `vh_giao_lich` (tối đa 62 ngày, 300 dòng; vai "xem" không thấy địa chỉ / thu hộ).
-- **Xoá đơn đang test** (Jaycie: "các đơn đang test thì xoá đi hay ntn?"): DH003306 (05, Admin), TRF002643 (02, Admin), TRF002640 (01, Admin) — 8 dòng nhật ký, 0 ảnh. Giữ đơn MẪU DH003212. Chờ anh "xoá" → sao lưu bảng `vh_don_bk_…` rồi xoá.
+
+## 3n. Xoá phiếu (21/12/2026 — `supabase-schema-vh-xoa-don.sql`, `index.html`)
+- Anh: "cho nút xóa phiếu cho chính người tạo vs acc admin nhé". Nút **Xoá phiếu** cuối cột các bước của phiếu; chỉ hiện cho tài khoản Quản trị hoặc tài khoản có tên = người đề xuất.
+- Máy chủ (`vh_xoa_don`) kiểm lại: Quản trị, hoặc đúng tài khoản đã tạo phiếu (`nguoi_id` dòng nhật ký đầu = `tk:<nick>`). **Vào bằng mã chung không xoá được** (không biết ai tạo). Đơn MẪU không xoá.
+- Xoá = chép phiếu + nhật ký + danh sách ảnh/video vào bảng `vh_don_xoa` (RLS, không ai đọc qua API) rồi xoá khỏi `vh_don/vh_buoc/vh_tep`. File ảnh/video trong bucket GIỮ; vận đơn giữ; Kiot không đụng.
+  Khôi phục: lệnh SQL ở cuối file schema (đã thử chạy được trong giao dịch huỷ).
+- Phiếu tạo bằng mã chung (vd DH002916, người tạo "Nhân sự") → chỉ Quản trị xoá được.
+- Cảnh báo "quá N ngày chưa gửi" nay tính từ lúc **đề xuất vào app** (`len_luc`), không từ ngày đơn Kiot (`supabase-schema-vh-canh-de-xuat.sql`: `vh__loc`, `vh_don_ct`) — DH002916 (Kiot 17/10, đề xuất 21/12) trước báo "quá 65 ngày".
+
+## 4. ĐANG CHỜ ANH
+- **Đơn đang test** (Jaycie: "các đơn đang test thì xoá đi hay ntn?"): DH003306, TRF002643, TRF002640, DH003286, DH003299 (Admin tạo) + DH002916 (mã chung). Giữ đơn MẪU DH003212.
+  Nay anh / Jaycie tự xoá được: đăng nhập `admin` → mở phiếu → nút **Xoá phiếu** (có bản sao khôi phục). Em chưa xoá phiếu nào — mọi người đang dùng thử các phiếu này.
 - **SĐT khách cho người đi giao nội bộ**: lịch giao chưa có SĐT khách (app chưa đọc SĐT ở đâu). Anh đồng ý thì em đọc SĐT từ đơn Kiot, chỉ hiện cho tài khoản đăng nhập (không hiện cho mã chung / link công khai).
 - **SĐT khách trên phiếu yêu cầu xuất kho**: mẫu Kiot có SĐT người nhận, app CHƯA in (app chưa hiện SĐT khách ở đâu cả). Anh muốn in thì em đọc thêm SĐT (kiot_customers / API Kiot).
 - 5 vận đơn Viettel Post chưa gắn đơn vẫn "Chưa rõ cơ sở" (VTP không gửi địa chỉ người gửi, chỉ mã kho `kho_vtp` 16300996) — gắn đơn là tự vào đúng cơ sở.
@@ -327,6 +338,10 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **21/12/2026** — Nút Xoá phiếu (mục 3n) + cảnh báo chưa gửi tính từ lúc đề xuất. **Lỗi tự bắt trước khi lên:** bản đầu `vh_xoa_don` dùng `if not (...)` — vào bằng mã chung biểu thức ra NULL nên KHÔNG chặn
+  → ai có mã chung cũng xoá được; sửa bằng `coalesce(..., false)` rồi mới thử mã chung (bị chặn đúng). Chưa phiếu nào bị xoá (`vh_don_xoa` = 0 dòng).
+  Thử: giao dịch huỷ (người khác bị chặn · người tạo xoá được · đơn mẫu bị chặn · khôi phục đủ); nút: mã chung không thấy, admin thấy (phiên admin thử 10 phút, đã xoá ngay). CHƯA bấm xoá thật phiếu nào.
+  **Lỗi sổ việc:** lần ghi mục 3m em làm mất dòng tiêu đề "## 4. ĐANG CHỜ ANH" (nội dung còn, dính vào 3m) — đã thêm lại.
 - **21/12/2026** — Giao vận nội bộ (mục 3m). Thử: mượn tạm đơn test DH003306 gán "Nội bộ giao" + Vũ Mạnh Cường + hẹn 22/12 09:30 để chụp lịch (~3 phút, khoảng 14:4x giờ VN),
   rồi trả lại đúng như cũ (bước 05, không hãng, bỏ mục 06). **Lỗi quy trình:** lúc đó đơn đang có người dùng thử (14:30 Admin gắn phiếu TRF002640) — lẽ ra phải thử trên dữ liệu giả riêng. Bước 06 thử đổi hãng trên trang, KHÔNG lưu.
 - **21/12/2026** — Đợt 3 Jaycie (mục 3l): trang Đơn hàng mở ra = Đang treo (01–04), thanh thẻ đúng 8 bước + Cần chú ý riêng, thư mục cơ sở đếm đơn treo, đơn 01–06 không bị khoảng ngày che.
