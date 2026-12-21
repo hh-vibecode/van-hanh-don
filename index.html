@@ -760,6 +760,7 @@ body:has(.ban-moi:not(.an)) .bao{transform:translate(-50%,-58px)}
 .so-lieu.mui>.sl-o.rieng{flex:0 0 auto;min-width:104px;margin-left:12px;padding:10px 16px;border-radius:10px;clip-path:none}
 .so-lieu.mui>.sl-o.t-trang span,.so-lieu.mui>.sl-o.t-trang b{color:#fff}
 @media (max-width:999px){.so-lieu.mui>.sl-o{min-width:112px;min-height:64px}.so-lieu.mui>.sl-o b{font-size:22px!important}.so-lieu.mui>.sl-o span{font-size:13px!important}}
+.nut-xoa{color:#a8231a!important;border-color:#f1b7b2!important}.nut-xoa:hover{background:#fdecea!important}
 /* Giao vận nội bộ (21/12) */
 .dc{display:contents}.o-gv .chi-nb{display:none}.o-gv.gv-nb .chi-nb{display:contents}.o-gv.gv-nb .chi-hang{display:none}
 .gv-ds{padding:0 14px 14px}
@@ -956,6 +957,8 @@ let tk = null; try { tk = JSON.parse(localStorage.getItem('vh_tk') || 'null'); }
 if (!maTC.startsWith('tk.')) tk = null;
 const laTK = () => !!tk && maTC.startsWith('tk.');
 const laQT = () => laTK() && tk.vai === 'qt';
+// Xoá phiếu (anh 21/12: "cho nút xóa phiếu cho chính người tạo vs acc admin"): chỉ hiện cho Quản trị / tài khoản đã đề xuất phiếu. Mã chung không xoá được.
+const xoaPhieuDuoc = d => !!d && !d.mau && laTK() && (laQT() || (!!d.len_boi && d.len_boi === tk.ten));
 const ghiDuoc = () => vaiHT === 'kho' || vaiHT === 'nv';
 const xemHet = () => vaiHT === 'kho' || vaiHT === 'nv';   // anh 15/12: "xem được hết, cứ mở hết ra" — Thủ kho / mã chung xem như Quản lý
 const VAI_TK = { qt: 'Quản trị', nv: 'Quản lý', kho: 'Thủ kho', kd: 'Kinh doanh', kt: 'Kế toán' };
@@ -1200,7 +1203,7 @@ const datKy = k => { loc.ky = k; if (k === 'tuy') return; loc.den = homNay;
 let dsHienTai = [], henTim = null;
 // Đơn chưa gửi quá 1 ngày → "quá N ngày" (đỏ).
 const CHUA_GUI = ['cho_dong', 'da_nhan', 'dieu_chuyen', 'da_dieu_chuyen', 'da_dong', 'da_dat_vc'];   // trước bàn giao VC (07)
-const treNgay = d => CHUA_GUI.includes(d.buoc) ? Math.floor((Date.now() - Date.parse(d.ngay)) / 864e5) : 0;
+const treNgay = d => CHUA_GUI.includes(d.buoc) ? Math.floor((Date.now() - Date.parse(d.len_luc || d.ngay)) / 864e5) : 0;   // tính từ lúc đề xuất vào app (21/12)
 // Cảnh báo của đơn, chữ cụ thể: "quá 3 ngày chưa gửi", "thiếu kiện 2/3".
 const canhDon = d => d.canh === 'chua_gui' ? canhTag('chua_gui', `quá ${treNgay(d)} ngày chưa gửi`)
   : d.canh === 'van_de' && d.van_de && d.van_de.nd ? canhTag('van_de', 'Vấn đề: ' + (d.van_de.nd.length > 40 ? d.van_de.nd.slice(0, 40) + '…' : d.van_de.nd))
@@ -2055,7 +2058,8 @@ function vePhieu(r, moc) {
     <div class="phieu-cot">
       <div class="pc-bs">${vdPan}${[nb ? b1nb : b1, b2, b3, b4, b5, b6, b7, b8].map((n, i) => (s[i].tt === 'bo' && !moSua.has(i) ? '' : veBuoc(i, s[i], n, thuGon(i)))).join('')}
         ${ghi && b !== 'huy' ? `<div class="hang-nut">${!vd && !moSua.has('vd') ? '<button class="nut nho" data-bao-vd style="color:#a8231a">Báo phát sinh vấn đề</button>' : ''}
-          ${b !== 'cho_dong' ? '<button class="nut nho nhe" data-buoc="cho_dong">Đưa đơn về 01 Yêu cầu xuất hàng</button>' : ''}</div>` : ''}</div>
+          ${b !== 'cho_dong' ? '<button class="nut nho nhe" data-buoc="cho_dong">Đưa đơn về 01 Yêu cầu xuất hàng</button>' : ''}</div>` : ''}
+        ${xoaPhieuDuoc(d) ? '<div class="hang-nut"><button class="nut nho nut-xoa" data-xoa-phieu>Xoá phiếu</button></div>' : ''}</div>
       <div class="pc-hd"><div class="the"><h2>Hoạt động</h2><div class="moc">${nhatKy.map((m, i) => `<div class="m ${i === 0 ? 'cuoi' : ''}${m.buoc === 'van_de' ? ' vd' : ''}"><b>${esc(m.nhan)}</b>
         ${m.hang_vc || m.ma_van_don ? ` · ${esc(tenHang(m.hang_vc))} ${esc(m.ma_van_don || '')}` : ''}
         <div class="gio">${gio(m.luc)}${m.nguoi ? ' · ' + esc(m.nguoi) : ''}${m.ghi_chu ? ' · ' + esc(m.ghi_chu) : ''}</div></div>`).join('')}</div></div></div>
@@ -2176,6 +2180,14 @@ function ganKhuKho(r) {
       try { const k = await edge('vc_keo', { ma_dh: ma }); if (k.loi) bao(k.loi, true); else if (k.tt) bao(tenHang(e.hang_vc) + ': ' + k.tt); } catch (_) { /* lịch mỗi giờ kéo lại */ }
     }
     if (ctMa === ma) veChiTiet(ma, true);
+  }));
+  tr.querySelectorAll('[data-xoa-phieu]').forEach(n => n.onclick = () => khoa(n, async () => {
+    const ma = ctMa;
+    if (!await hoi(`Xoá phiếu ${ma}? Phiếu, nhật ký và danh sách ảnh / video của phiếu sẽ biến khỏi app (app vẫn giữ bản sao để khôi phục khi cần). Không xoá gì trên Kiot.`, 'Xoá phiếu')) return;
+    const k = await rpc('vh_xoa_don', { p_ma: maTC, p_ma_dh: ma, p_ly_do: '' });
+    if (!k || !k.ok) throw new Error((k && k.loi) || 'Không xoá được');
+    bao('Đã xoá phiếu ' + ma);
+    traiVe = ''; location.hash = HASH[trai] || '#/';
   }));
   // Phát sinh vấn đề: mở form · báo · đã xử lý xong (giữ nguyên bước của đơn)
   tr.querySelectorAll('[data-bao-vd]').forEach(n => n.onclick = () => { moSua.add('vd'); vePhieu(r); const p = tr.querySelector('.vd-pan'); if (p) p.scrollIntoView({ block: 'nearest' }); });
