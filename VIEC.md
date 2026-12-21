@@ -233,9 +233,15 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   danh sách + mật khẩu CHỈ ở `vh-tk.local.txt` máy anh (gitignore). Vai: QL kho / QL cửa hàng = Quản lý; NV kho / cửa hàng = Thủ kho; BP Sales = Kinh doanh; Kế toán = Kế toán; Jaycie = Quản lý.
   (kd / kt / nv khi đăng nhập đều là quyền "Quản lý" — xem tiền; Thủ kho xem địa chỉ giao, không xem tiền.) Thử đăng nhập 5 tài khoản OK, đã xoá phiên thử.
 
-## 4. ĐANG CHỜ ANH
+## 3m. Giao vận nội bộ (21/12/2026, anh duyệt "aukle" — `supabase-schema-vh-giao-van.sql`, `index.html`)
+- Jaycie: "có cả trường hợp nhân sự nội bộ của mình đi giao trực tiếp cho khách … tách thêm 1 mục giao vận để nắm lịch".
+- Bước 06: hãng **"Nội bộ giao (nhân sự shop)"** (mã cũ `tugiao`) → hiện ô **Người đi giao** (chọn nhân sự, bắt buộc), **Hẹn giao lúc**, **Xe / ghi chú chuyến giao**; ẩn Mã vận đơn + Dự kiến lấy hàng.
+  Lưu trong `vh_don.ct.dat_vc` (nguoi_giao, hen_giao, ghi_giao) — không thêm bảng / cột. Bước 07: ô "Người đi giao nhận hàng" (mặc định người giao).
+- Menu mới **Giao vận nội bộ** (`#/gv`, menu trái + đáy điện thoại): thư mục cơ sở (số = chuyến chưa giao xong), thẻ Tất cả · Chưa hẹn giờ · Quá giờ hẹn · Chờ xuất đi (≤06) · Đang đi giao (07) · Đã giao (08),
+  thời gian Hôm nay / Ngày mai / 7 ngày tới / 7 ngày qua / Tuỳ chọn, lọc Người đi giao. Danh sách nhóm theo ngày hẹn (giờ hẹn · mã + trạng thái · khách · địa chỉ · ghi chú · người giao · kiện · thu hộ).
+  Đơn chưa giao xong mà chưa hẹn giờ / quá hẹn LUÔN hiện trên cùng. RPC `vh_giao_lich` (tối đa 62 ngày, 300 dòng; vai "xem" không thấy địa chỉ / thu hộ).
 - **Xoá đơn đang test** (Jaycie: "các đơn đang test thì xoá đi hay ntn?"): DH003306 (05, Admin), TRF002643 (02, Admin), TRF002640 (01, Admin) — 8 dòng nhật ký, 0 ảnh. Giữ đơn MẪU DH003212. Chờ anh "xoá" → sao lưu bảng `vh_don_bk_…` rồi xoá.
-- **Mục Giao vận nội bộ** (Jaycie 21/12: "có cả trường hợp nhân sự nội bộ của mình đi giao trực tiếp cho khách nữa chứ ko phải mỗi bên thứ 3. khả năng cần tách thêm 1 mục giao vận để nắm lịch nữa") — chờ anh duyệt hướng làm (xem ĐANG NỢ).
+- **SĐT khách cho người đi giao nội bộ**: lịch giao chưa có SĐT khách (app chưa đọc SĐT ở đâu). Anh đồng ý thì em đọc SĐT từ đơn Kiot, chỉ hiện cho tài khoản đăng nhập (không hiện cho mã chung / link công khai).
 - **SĐT khách trên phiếu yêu cầu xuất kho**: mẫu Kiot có SĐT người nhận, app CHƯA in (app chưa hiện SĐT khách ở đâu cả). Anh muốn in thì em đọc thêm SĐT (kiot_customers / API Kiot).
 - 5 vận đơn Viettel Post chưa gắn đơn vẫn "Chưa rõ cơ sở" (VTP không gửi địa chỉ người gửi, chỉ mã kho `kho_vtp` 16300996) — gắn đơn là tự vào đúng cơ sở.
 0. **Tài khoản API Nhất Tín của HIỀN THUỶ** (anh tạo 17/12, Nhất Tín ĐANG DUYỆT) — lưu `NT_HT_USER` / `NT_HT_PASS` trong vh-keys.local.txt. TK đang chạy (`NT_USER/PASS`) là Shidai.
@@ -250,8 +256,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- **Giao vận nội bộ (Jaycie 21/12) — CHƯA LÀM, chờ duyệt hướng**: bước 06 chọn "Nội bộ giao" (đang có "Shop tự giao") → người giao (chọn nhân sự), ngày + giờ hẹn giao, ghi chú;
-  bước 07 = ảnh giao tận tay khách; menu mới **Giao vận**: lịch theo ngày (hôm nay / mai / tuần), nhóm theo người giao, mỗi chuyến: giờ hẹn, khách, khu vực, số kiện, COD, trạng thái; lọc cơ sở.
+- Giao vận nội bộ (mục 3m): CHƯA có đơn thật nào chọn "Nội bộ giao" — đợi chuyến đầu tiên rồi soát lịch; chưa thử trên điện thoại thật.
 - Báo Sales chọn 1 đơn thật để đóng thử (Jaycie nhờ) — việc của anh / Sales, app sẵn sàng.
 - Đợt 2 Jaycie (mục 3k): phiếu yêu cầu xuất kho CHƯA in thử trên máy in thật; CHƯA chụp thử bằng Chrome của anh (extension mất kết nối — em chụp bằng Chrome ẩn hồ sơ tạm, đã xoá).
 - 6 đề xuất Jaycie (mục 3j) CHƯA thử trên đơn thật: chờ phiếu chuyển hàng / đơn cửa hàng đầu tiên đi hết luồng; tem chưa in thử trên máy in tem thật (khổ 100×150) — chưa kiểm máy quét đọc được mã vạch.
@@ -322,6 +327,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **21/12/2026** — Giao vận nội bộ (mục 3m). Thử: mượn tạm đơn test DH003306 gán "Nội bộ giao" + Vũ Mạnh Cường + hẹn 22/12 09:30 để chụp lịch (~3 phút, khoảng 14:4x giờ VN),
+  rồi trả lại đúng như cũ (bước 05, không hãng, bỏ mục 06). **Lỗi quy trình:** lúc đó đơn đang có người dùng thử (14:30 Admin gắn phiếu TRF002640) — lẽ ra phải thử trên dữ liệu giả riêng. Bước 06 thử đổi hãng trên trang, KHÔNG lưu.
 - **21/12/2026** — Đợt 3 Jaycie (mục 3l): trang Đơn hàng mở ra = Đang treo (01–04), thanh thẻ đúng 8 bước + Cần chú ý riêng, thư mục cơ sở đếm đơn treo, đơn 01–06 không bị khoảng ngày che.
   Lỗi tự bắt khi thử: bản đầu làm đơn MẪU mất khi chọn khoảng ngày cũ → đã sửa. Tạo 17 tài khoản (mật khẩu chỉ trong `vh-tk.local.txt`). Chụp 1600 + 390px (Chrome ẩn, đã xoá).
 - **21/12/2026** — Phiếu yêu cầu xuất kho: anh bảo bỏ ô chữ "SHIDAI" rồi "nhầm, thay logo này vào" → đầu phiếu dùng ảnh logo anh gửi (`logo-shidai.png`, 137×56 — ảnh nhỏ, in ra hơi mờ; có file logo nét hơn thì gửi em thay). Mọi phiếu (cả Chánh Tâm / Hiền Thủy) dùng chung logo này như mẫu Kiot.
