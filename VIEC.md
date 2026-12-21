@@ -199,6 +199,11 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Phiếu 01: danh sách hàng > 4 mặt thì thu gọn còn 4, nút "Xem đủ N mặt hàng" / "Thu gọn".
 
 ## 4. ĐANG CHỜ ANH
+- **21/12 anh gửi 6 đề xuất của Jaycie ("xem lại mấy cái đề xuất này nữa")** — em đã nhận xét trong chat, chờ anh chọn làm ý nào:
+  1) Bước 01 Sale chọn **kho đóng / cửa hàng tự đóng** (không phải đơn nào cũng qua kho) · 2) thêm **cột Ngày** ở bảng danh sách ·
+  3) thêm **đơn điều chuyển nội bộ** giữa cơ sở (kho cũng soạn), tách khỏi đơn gửi khách · 4) nếu lấy phiếu chuyển hàng từ Kiot thì bỏ khai điều chuyển tay ở bước tiếp nhận (đỡ lằng nhằng) ·
+  5) danh sách hàng ở "Yêu cầu xuất hàng" khó nhìn / dài → link sang đơn Kiot, bấm ra đủ danh sách, in được · 6) sau bước đặt vận chuyển có **file in dán ngoài thùng** (tem).
+  Đã kiểm 21/12: Supabase CHƯA có bảng phiếu chuyển hàng Kiot (chỉ kiot_orders / invoices / customers / hang…) → ý 3–4 cần app MKT/Sale đồng bộ thêm phiếu chuyển hàng (repo khác). Link sâu tới 1 đơn trên Kiot chưa xác nhận được dạng URL.
 0. **Tài khoản API Nhất Tín của HIỀN THUỶ** (anh tạo 17/12, Nhất Tín ĐANG DUYỆT) — lưu `NT_HT_USER` / `NT_HT_PASS` trong vh-keys.local.txt. TK đang chạy (`NT_USER/PASS`) là Shidai.
    Duyệt xong anh báo → em: thử đăng nhập; API tra theo mã trả được cả vận đơn shop khác nên 1 TK tra đủ, nhưng **webhook phải cài thêm trên TK Hiền Thuỷ** (khachhang.ntlogistics.vn, cùng URL + mã bí mật như Shidai) để vận đơn Hiền Thuỷ tự về.
 1. **Webhook Nhất Tín: anh ĐÃ CÀI 14/12** — chờ vận đơn thật đầu tiên đẩy về để soát (có cả đơn tạo trên web / bưu cục không). (Cách cài: anh tự cài vì cần đăng nhập + dán mã bí mật) trên khachhang.ntlogistics.vn → menu trái "Cấu hình tài khoản" → tab "Cấu hình Webhook" (ô URL, Token, Phương thức, nút "Lưu cấu hình"): URL `https://bcrpxfvvjsjpvbksqzls.supabase.co/functions/v1/vh-api`,
