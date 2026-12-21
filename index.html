@@ -647,9 +647,9 @@ body.dang-cam{overflow:hidden}
   .luoi-2{gap:2px 10px}
   .kv{font-size:14px}
 }
-/* Nút "Có bản mới": vàng, nháy nhẹ cho dễ thấy */
-.dau .ban-moi{animation:banMoi 1.6s ease-in-out infinite}
-@keyframes banMoi{50%{box-shadow:0 0 0 4px rgba(242,194,48,.45)}}
+/* Nút "Có bản mới": cam, nháy nhẹ cho dễ thấy */
+.dau .ban-moi,.dau .ban-moi.nut.vang{animation:banMoi 1.6s ease-in-out infinite;background:#ea580c;border-color:#ea580c;color:#fff}   /* cam riêng (21/12): sau khi đổi màu app, nút xanh trùng nút Đề xuất nên khó thấy */
+@keyframes banMoi{50%{box-shadow:0 0 0 4px rgba(234,88,12,.4)}}
 @media (prefers-reduced-motion:reduce){.dau .ban-moi{animation:none}}
 /* Đơn mẫu (anh 21/12: "bôi khung nó đỏ vào và gắn tag mẫu"): viền đỏ cả dòng / cả phiếu + nhãn MẪU đỏ */
 .tag-mau{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:5px;background:#d92d20;color:#fff;font-size:11px;font-weight:800;letter-spacing:.5px;vertical-align:2px}
