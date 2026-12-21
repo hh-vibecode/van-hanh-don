@@ -2508,7 +2508,8 @@ async function kiemBanMoi() {
     banDau = dau;
     if (m.replace(/\r\n/g, '\n').trim() !== maTrang()) {
       const lm = Date.parse(r.headers.get('last-modified') || '');   // giờ GitHub đăng bản mới → ghi kèm, giờ VN
-      $('banMoiGio').textContent = isNaN(lm) ? '' : ' (' + new Date(lm).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) + ')';
+      const v = new Date(lm + 7 * 3600e3), h2 = x => String(x).padStart(2, '0');   // giờ VN, dạng 21/12 11:10
+      $('banMoiGio').textContent = isNaN(lm) ? '' : ` (${h2(v.getUTCDate())}/${h2(v.getUTCMonth() + 1)} ${h2(v.getUTCHours())}:${h2(v.getUTCMinutes())})`;
       $('nutBanMoi').classList.remove('an');
     }
   } catch (_) { /* mất mạng: lần sau hỏi lại */ }
