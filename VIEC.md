@@ -212,7 +212,6 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 
 ## 5. ĐANG NỢ
 - **21/12 anh: "giao diện đơn hàng t cần nó trông y hệt như này, k đc nhỏ hơn"** (ảnh trang chi tiết vận đơn Nhất Tín: người gửi → người nhận + ảnh thùng hàng · Thông tin thanh toán | Thông tin dịch vụ & hàng hoá · bảng Hành trình đơn hàng, chữ to, khung rộng) — CHƯA LÀM.
-- **21/12 anh: "tạo cho t 1 cái quản lý đơn hàng mẫu điền đủ tất cả các bước"** — ĐANG LÀM.
 - **19/12 anh: "ảnh video up lên cho thành khuôn nhỏ, chất lượng thấp nhưng đủ nhìn, nhẹ cho đỡ lag, chứ k để chữ"** — đã làm phần trên trang (ảnh nhẹ hơn, ô ảnh nhỏ lúc tải, ô video hiện khung hình). CHƯA: cột "Ảnh/video" ở danh sách đơn vẫn là chữ "4 ảnh · 1 video" — muốn thành ảnh nhỏ phải sửa `vh_ds` (trả 3 đường dẫn ảnh đầu) + ký link → chờ anh xác nhận đúng ý chưa.
 - Chuông cảnh báo: anh nói "các vấn đề trong luồng ChatGPT nó nêu rồi" — repo chưa lưu nguyên văn luồng đó; chuông đang dùng bộ cảnh báo hiện có. Anh dán lại phần vấn đề trong luồng ChatGPT thì em bổ sung loại còn thiếu. Báo khi trang đóng (Web Push) để sau.
 - Đăng ký tiền tố `vh_` vào QUY-UOC-DUNG-CHUNG-SUPABASE.md (repo mkt-sale-app — phiên MKT làm): bảng `vh_don/buoc/tep/ma/sai`, bucket `vh-don`,
@@ -268,6 +267,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **21/12/2026** — Đơn mẫu (anh: "tạo cho t 1 cái quản lý đơn hàng mẫu điền đủ tất cả các bước"): **DH003212** (đơn Kiot thật, vận đơn Nhất Tín thật CP17686604105 đã giao) đủ 01 → 08 có điều chuyển,
+  ghi trực tiếp `vh_don` + 11 dòng `vh_buoc` (`supabase-schema-vh-don-mau.sql`, nguoi_id 'mau'). Người làm / mã DC00125 / cước 185.000 / giờ các bước là SỐ LIỆU MẪU; không có ảnh / video. Lệnh xoá ghi ở đầu file.
 - **21/12/2026** — Đơn hàng: bỏ tự hiện đơn Kiot, thêm "+ Đề xuất đơn hàng mới" (`supabase-schema-vh-len-don.sql`: cột `vh_don.len_luc/len_boi`, hàm mới `vh_tim_kiot`, `vh_len_don`; sửa `vh__loc`, `vh_cap_nhat` (chỉ ghi đơn đã đề xuất), `vh_don_ct` (cờ `chua_len`), `vh__vd_gan`, `vh__quet_ghi_chu_hd` (đơn chưa đề xuất → kq `chua_len`, chỉ nối vận đơn)).
   **Xoá sạch** 26 đơn + 54 dòng nhật ký cũ của trang đơn hàng (0 ảnh / video); sao lưu ở `vh_don_bk_1221`, `vh_buoc_bk_1221` (RLS bật, anon / authenticated không đọc được). 23 vận đơn vẫn nối mã DH. Mở đơn chưa đề xuất (từ trang Vận đơn) → thẻ "Chưa đề xuất" + nút đề xuất.
   Thẻ số liệu (cả 2 trang) đổi thành thẻ nhỏ tô kín màu (anh: "nhỏ thôi, theo dạng thẻ, kín màu cả ô"). Kiểm: hàm trong giao dịch hoàn tác (đề xuất DH003059 → 01 + kéo vận đơn CP17391842480 → Đã giao; đề xuất lại → "đã có"), giao diện 1400 + 390px.
