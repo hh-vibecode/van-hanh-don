@@ -224,6 +224,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **21/12/2026 anh: "gắn cái mẫu ấy lên đầu vĩnh viễn, miễn nhiễm mọi thứ luôn đi, để làm mẫu, bôi khung nó đỏ vào và gắn tag mẫu nữa"** → đơn mẫu DH003212 (`vh_don.mau`) luôn đầu trang 1, lọt mọi bộ lọc / tìm / ngày;
+  không tính số đếm, cơ sở, chuông, bảng kê; chỉ xem (máy chủ chặn sửa bước / thêm / gỡ ảnh). Viền đỏ + nhãn MẪU đỏ ở dòng và phiếu.
 - **21/12/2026 anh: "clear lại hết phần dữ liệu đơn hàng kéo từ kiot nhé, k hiển thị về auto nữa, mà kéo mã các thứ về để đó. Xong sale muốn lên đơn nào, thì lên app nhập mã, chọn để m gắn tt đơn hàng vào trong bước 1" · "làm đơn nào thì đẩy đơn đấy" · "clear là clear phần quản lý đơn hàng, vận đơn tự nối thì đúng r" · "phải có nút đề xuất đơn hàng mới để tạo luồng" · "bỏ cái nút dán mã vận đơn đi"**
   → trang Quản lý đơn hàng chỉ hiện đơn đã **Đề xuất** (có dòng `vh_don`); đơn Kiot không tự vào nữa. Nút vàng "+ Đề xuất đơn hàng mới" → gõ mã DH / tên khách → chọn đơn Kiot → đơn vào bước 01.
   Vận đơn vẫn tự nối với mã DH như cũ (ghi chú hoá đơn, ghép Nhất Tín, gắn tay) nhưng đơn chưa đề xuất thì CHỈ nối `vh_vd`, không tạo đơn; đề xuất sau thì vận đơn đã nối tự kéo vào (đơn nhảy sang 07 + trạng thái hãng).
@@ -267,6 +269,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **21/12/2026** — Ghim đơn mẫu (`supabase-schema-vh-mau-ghim.sql`: cột `vh_don.mau`; sửa `vh__loc`, `vh_ds`, `vh_chuong`, `vh_bang_ke`, `vh_cap_nhat`, `vh_don_ct`, `vh__them_tep_sv`, `vh__xoa_tep_sv`). Kiểm: lọc năm 2020 + chữ tìm vô nghĩa vẫn ra đơn mẫu, số đếm 0, trang 2 không lặp, sửa bị chặn, phiếu mẫu 0 nút sửa; 1400 + 390px.
 - **21/12/2026** — Nút "Có bản mới · Tải lại" (anh: "cho nút hiện có bản mới đề xuất f5 nhé"): trang hỏi GitHub Pages ETag (HEAD, 3 phút / lần + khi quay lại tab), khác lúc mở → nút vàng nháy cạnh chuông, bấm = F5.
   Pages để cache 10 phút (max-age=600) nên nút có thể hiện chậm tới ~10 phút sau khi đẩy. Máy đang mở bản cũ phải F5 tay 1 lần để có nút này.
 - **21/12/2026** — Đơn mẫu (anh: "tạo cho t 1 cái quản lý đơn hàng mẫu điền đủ tất cả các bước"): **DH003212** (đơn Kiot thật, vận đơn Nhất Tín thật CP17686604105 đã giao) đủ 01 → 08 có điều chuyển,

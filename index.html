@@ -653,6 +653,11 @@ body.dang-cam{overflow:hidden}
 .dau .ban-moi{animation:banMoi 1.6s ease-in-out infinite}
 @keyframes banMoi{50%{box-shadow:0 0 0 4px rgba(242,194,48,.45)}}
 @media (prefers-reduced-motion:reduce){.dau .ban-moi{animation:none}}
+/* Đơn mẫu (anh 21/12: "bôi khung nó đỏ vào và gắn tag mẫu"): viền đỏ cả dòng / cả phiếu + nhãn MẪU đỏ */
+.tag-mau{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:5px;background:#d92d20;color:#fff;font-size:11px;font-weight:800;letter-spacing:.5px;vertical-align:2px}
+.ds .dong.mau{outline:2px solid #d92d20;outline-offset:-2px;background:#fff6f5;border-radius:6px}
+#ben:has(.tag-mau) .phieu-dau{border-color:#d92d20;border-left-color:#d92d20;outline:2px solid #d92d20;outline-offset:-1px}
+#ben:has(.tag-mau) .phieu-cot{outline:2px solid #d92d20;outline-offset:4px;border-radius:12px}
 /* Hộp Lên đơn: danh sách đơn Kiot để chọn — mỗi dòng 1 nút to (bấm được trên điện thoại) */
 .ld-ds{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:min(55vh,460px);overflow:auto}
 .ld-dong{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;border:1px solid var(--vien);background:#fff;border-radius:10px;padding:9px 12px;cursor:pointer}
@@ -1096,10 +1101,11 @@ const dauBangDon = nv => `<div class="dong dau-bang"><div class="c-stt">STT</div
 function dongDon(d, stt) {
   const lo = VC_LO.includes(d.vc_tt_id), tinh = d.khu_vuc ? String(d.khu_vuc).split(' - ')[0] : '';
   const tep = [d.so_anh ? d.so_anh + ' ảnh' : '', d.so_video ? d.so_video + ' video' : ''].filter(Boolean).join(' · ');
-  const lam = ghiDuoc() && (CHUA_GUI.includes(d.buoc) || d.buoc === 'da_giao' || !!d.van_de), kien = kienDon(d);
-  return `<div class="dong" data-ma="${esc(d.ma_dh)}">
-    <div class="c-stt so">${stt}</div>
-    <div class="c-ma"><span class="ma">${esc(d.ma_dh)}</span><span class="c-tt">${badge(d.buoc)}${canhDon(d)}</span></div>
+  const ghi = ghiDuoc() && !d.mau;   // đơn mẫu (anh 21/12): chỉ xem
+  const lam = ghi && (CHUA_GUI.includes(d.buoc) || d.buoc === 'da_giao' || !!d.van_de), kien = kienDon(d);
+  return `<div class="dong${d.mau ? ' mau' : ''}" data-ma="${esc(d.ma_dh)}">
+    <div class="c-stt so">${d.mau ? '' : stt}</div>
+    <div class="c-ma"><span class="ma">${esc(d.ma_dh)}</span>${d.mau ? '<span class="tag-mau">MẪU</span>' : ''}<span class="c-tt">${badge(d.buoc)}${canhDon(d)}</span></div>
     <div class="c-kh"><div class="dam">${esc(d.khach || '—')}</div><div class="phu">${[tinh, gio(d.ngay)].filter(Boolean).map(esc).join(' · ')}<span class="sale-hep"> · Sale <span class="nw">${esc(d.sale || '—')}</span>${d.chi_nhanh && !loc.cs ? ' · <span class="nw">' + esc(d.chi_nhanh) + '</span>' : ''}</span></div></div>
     <div class="c-sale"><div class="dam">${esc(d.sale || '—')}</div>${d.chi_nhanh ? `<div class="phu cs-ten">${esc(d.chi_nhanh)}</div>` : ''}</div>
     <div class="c-vc">${d.hang_vc || d.ma_van_don ? `<div class="dam">${esc(d.ma_van_don || tenHang(d.hang_vc))}</div>
@@ -1107,7 +1113,7 @@ function dongDon(d, stt) {
       : kien ? `<div class="phu so">${kien}</div>` : ''}</div>
     <div class="c-tep phu so">${tep}</div>
     ${xemHet() ? `<div class="c-tien so">${d.tong != null ? tien(d.tong) : ''}</div>` : ''}
-    <div class="c-nut">${d.ma_van_don && d.hang_vc ? `<button class="nut-o" data-tra="${esc(d.hang_vc)}|${esc(d.ma_van_don)}">Tra cứu</button>` : ''}${ghiDuoc() && d.buoc === 'cho_dong'
+    <div class="c-nut">${d.ma_van_don && d.hang_vc ? `<button class="nut-o" data-tra="${esc(d.hang_vc)}|${esc(d.ma_van_don)}">Tra cứu</button>` : ''}${ghi && d.buoc === 'cho_dong'
       ? `<button class="nut-o chinh" data-nhan="${esc(d.ma_dh)}" title="Kho tiếp nhận đơn (không cần điều chuyển)">Tiếp nhận</button>` : `<button class="nut-o ${lam ? 'chinh' : ''}">${lam ? 'Xử lý' : 'Xem'}</button>`}</div>
   </div>`;
 }
@@ -1211,12 +1217,14 @@ async function taiDanhSach() {
   dsHienTai = r.dong || [];
   const nv = xemHet();
   $('ds').classList.toggle('co-tien', nv);
-  $('ds').innerHTML = dsHienTai.length ? dauBangDon(nv) + dsHienTai.map((d, i) => dongDon(d, loc.bo + i + 1)).join('')
+  const soMau = dsHienTai.filter(d => d.mau).length, soThat = dsHienTai.length - soMau;
+  $('ds').innerHTML = dsHienTai.length ? dauBangDon(nv) + dsHienTai.map((d, i) => dongDon(d, loc.bo + i + 1 - soMau)).join('')
+      + (soThat ? '' : `<div class="trong">Không có đơn nào${loc.tim ? ' khớp "' + esc(loc.tim) + '"' : ' trong khoảng ngày này'}.${ghiDuoc() ? ' Bấm <b>+ Đề xuất đơn hàng mới</b> để đưa đơn Kiot vào app.' : ''}</div>`)
     : `<div class="trong">Không có đơn nào${loc.tim ? ' khớp "' + esc(loc.tim) + '"' : ' trong khoảng ngày này'}.${ghiDuoc() ? ' Đơn Kiot không tự vào app — bấm <b>+ Đề xuất đơn hàng mới</b> rồi chọn đơn.' : ''}</div>`;
   $('ds').querySelectorAll('.dong[data-ma]').forEach(x => x.onclick = () => { location.hash = '#/don/' + encodeURIComponent(x.dataset.ma); });
   ganTra($('ds')); ganNhan($('ds'));
   const tong = r.tong || 0;
-  $('dsDem').innerHTML = `Hiển thị <b class="so">${dsHienTai.length}</b>/<span class="so">${tong}</span> đơn`;
+  $('dsDem').innerHTML = `Hiển thị <b class="so">${soThat}</b>/<span class="so">${tong}</span> đơn`;
   nutBoLoc();
   danhDau();
   phanTrang('trangSau', loc.bo, r.tong || 0, 'đơn', d => { loc.bo = Math.max(0, loc.bo + d * LAY); taiDanhSach(); });
@@ -1498,7 +1506,7 @@ const nutTai = gd => `<div class="nut-tai"><button type="button" data-tai="${gd}
 const nutSua = (i, chu) => `<button class="nut nho nhe" data-mo-sua="${i}">✏ ${esc(chu || 'Sửa / thêm ảnh')}</button>`;
 const nutLuu = (dang, buoc, khoaCt, chuDang) => `<div class="hang-nut"><button class="nut dam to" data-buoc="${dang ? buoc : 'giu'}" data-ct="${khoaCt}">${dang ? chuDang : '✓ Lưu'}</button>${dang ? '' : '<button class="nut" data-thoi-sua>Thôi</button>'}</div>`;
 function vePhieu(r, moc) {
-  const d = r.don, nv = xemHet(), ghi = ghiDuoc(), s = cacBuoc(r), api = HANG_API.includes(d.hang_vc), b = d.buoc, ct = d.ct || {};
+  const d = r.don, nv = xemHet(), ghi = ghiDuoc() && !d.mau, s = cacBuoc(r), api = HANG_API.includes(d.hang_vc), b = d.buoc, ct = d.ct || {};
   const hangSp = Array.isArray(d.hang) ? d.hang : [];
   // Điện thoại (19/12): bước đã xong / chưa tới thu về 1 dòng (chạm để mở); bước đang làm, đang sửa, bị lỗi luôn mở.
   const thuGon = i => !rong() && !lam(i) && !['dang', 'loi'].includes(s[i].tt) && !moBuoc.has(i);
@@ -1629,7 +1637,7 @@ function vePhieu(r, moc) {
   datBen(`
     <div class="phieu-dau">
       <button class="nut nho" onclick="quayLai()" title="Đóng"><span class="hep">◀</span><span class="rong">✕</span></button>
-      <div class="pd-1"><div class="pd-so"><b>${esc(d.ma_dh)}</b>${badge(b)}${canhDon(d)}
+      <div class="pd-1"><div class="pd-so"><b>${esc(d.ma_dh)}</b>${d.mau ? '<span class="tag-mau" title="Đơn mẫu đủ 8 bước — chỉ xem, không sửa">MẪU</span>' : ''}${badge(b)}${canhDon(d)}
         ${nv && d.kiot_tt ? `<span class="badge">Kiot: ${esc(d.kiot_tt)}</span>` : ''}</div>
         <div class="mo">${esc(d.khach || '')}${d.khu_vuc ? ' · ' + esc(String(d.khu_vuc).split(' - ')[0]) : ''}${kienDon(d) ? ' · ' + kienDon(d) : ''}</div></div>
       ${nv && d.tong != null ? `<div class="pd-tien"><span>Tổng tiền</span><b class="so">${tien(d.tong)}</b></div>` : ''}
@@ -1714,7 +1722,7 @@ function luoiTep(tep, giaiDoan) {
       ${t.kieu === 'anh' ? `<img loading="lazy" decoding="async" src="${esc(urlKy[t.duong_dan] || '')}" alt="">`
         : `<video class="vid-hinh" src="${esc(urlKy[t.duong_dan] ? urlKy[t.duong_dan] + '#t=0.5' : '')}" preload="metadata" muted playsinline></video><div class="vid">▶</div>`}
       <div class="nhan">${gio(t.luc).slice(6)}${t.nguoi ? ' · ' + esc(t.nguoi) : ''}</div>${viTriLink(t, 'vt')}
-      ${t.xoa_duoc && ghiDuoc() ? `<button class="xoa" data-xoa="${t.id}" title="Gỡ tệp (trong 30 phút sau khi tải)">✕</button>` : ''}</div>`).join('')}</div>`;
+      ${t.xoa_duoc && ghiDuoc() && !(ctDuLieu && ctDuLieu.don && ctDuLieu.don.mau) ? `<button class="xoa" data-xoa="${t.id}" title="Gỡ tệp (trong 30 phút sau khi tải)">✕</button>` : ''}</div>`).join('')}</div>`;
 }
 function ganKhuKho(r) {
   const tr = $('ben'), d = r.don, coTep = gd => r.tep.some(t => t.giai_doan === gd);
