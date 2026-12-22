@@ -249,14 +249,16 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Phiếu tạo bằng mã chung (vd DH002916, người tạo "Nhân sự") → chỉ Quản trị xoá được.
 - Cảnh báo "quá N ngày chưa gửi" nay tính từ lúc **đề xuất vào app** (`len_luc`), không từ ngày đơn Kiot (`supabase-schema-vh-canh-de-xuat.sql`: `vh__loc`, `vh_don_ct`) — DH002916 (Kiot 17/10, đề xuất 21/12) trước báo "quá 65 ngày".
 
-## 3o. Đợt 22/12 — cột ngày, đóng nhiều người, kích thước kiện, Gantt, nối hoa hồng (22/12/2026 — `supabase-schema-vh-gantt.sql`, `index.html`)
+## 3o. Đợt 22/12 — cột ngày, đóng nhiều người, kích thước kiện, Lịch Chạy Đơn, nối hoa hồng (22/12/2026 — `supabase-schema-vh-gantt.sql`, `supabase-schema-vh-lich.sql`, `index.html`)
 - Anh gửi ảnh danh sách việc 22/12: cột trang chủ (ngày khách cần nhận, ngày bàn giao vận chuyển, bỏ ảnh/video) · link đóng hàng với hoa hồng · đóng hàng chọn nhiều người · tóm tắt vị trí nhân sự · đóng hàng thiếu kích thước · mẫu bảng kê chuẩn · sản phẩm điều chuyển ở nhật ký 02 → 03 · sơ đồ Gantt.
-- **Cột "Khách cần nhận"** = `ct.yc.ngay_can`, nhập ở hộp Đề xuất đơn (`vh_len_don` thêm `p_can`) hoặc bước 01; quá ngày mà chưa giao → đỏ "quá hẹn khách" (chỉ hiện ở danh sách + Gantt, CHƯA vào chuông / Cần chú ý).
+- **Cột "Khách cần nhận"** = `ct.yc.ngay_can`, nhập ở hộp Đề xuất đơn (`vh_len_don` thêm `p_can`) hoặc bước 01; quá ngày mà chưa giao → đỏ "quá hẹn khách" (chỉ hiện ở danh sách, CHƯA vào chuông / Cần chú ý).
   **Cột "Bàn giao VC"** = lúc bàn giao thật (`vh__ngay_bg`: lần đầu sang 07 sau lần cuối ở 01–06); chưa bàn giao thì hiện "dự kiến" (dự kiến lấy hàng / hẹn giao nội bộ). Bỏ cột Ảnh/video (ảnh vẫn trong phiếu).
 - **Bước 05**: người đóng = nhiều người, chọn hoặc gõ (`ct.dong.nguoi_dong` "A, B"); bỏ trống thì hỏi lại. Kích thước kiện `ct.dong.kich_thuoc` = [{sl, d, r, c (cm), kg}], mỗi dòng 1 cỡ, không bắt buộc; hiện lại ở bước 06 cho kế toán đặt VC.
 - **Chức danh viết tắt** trong ô chọn (`vtChuc`: QL Kho, NV BH, GS CH, Giao vận, KT…); trang Danh sách nhân sự vẫn ghi đủ.
 - **Hàng thiếu** khai ở 02 ("Thiếu: …") hiện ở bước 03 "Hàng cần điều chuyển" và ở dòng 03 trong nhật ký (chưa tới 03 thì vẫn ở dòng 02). Chỉ đổi chỗ hiển thị, dữ liệu giữ nguyên.
-- **Sơ đồ Gantt** (`#/gantt`, RPC `vh_gantt`, tối đa 92 ngày / 200 đơn): 1 dòng 1 đơn, đoạn màu = thời gian nằm ở từng bước, vạch đứt = ngày khách cần, vạch xanh = bây giờ. Không gồm đơn mẫu + đơn huỷ.
+- **Lịch Chạy Đơn** (`#/lich`, RPC `vh_lich`, `supabase-schema-vh-lich.sql`) — thay sơ đồ Gantt làm sáng 22/12 (em hiểu sai ý). Lịch tháng như iPhone, mỗi ô ghi đơn + việc cần làm; bấm ngày → danh sách đơn hôm đó.
+  Đơn nằm ở ngày hẹn của việc kế tiếp: 01–04 = sớm nhất (dự kiến đóng xong, yêu cầu xuất, khách cần) · 05–06 = dự kiến lấy hàng / hẹn giao, không có thì yêu cầu xuất / khách cần · 07 = khách cần / hãng dự kiến giao · hãng đã giao = hôm nay · xong = ngày xong (mờ).
+  Quá hạn → dồn vào ô hôm nay, đỏ. Không có ngày nào → mục "Chưa có ngày", chọn ngày + "Xếp lịch" (ghi `ct.yc.ngay_can`). Không gồm đơn mẫu + đơn huỷ.
 - **Hoa hồng**: view `vh_dong_hang_kt` (chỉ postgres / service_role đọc): ma_dh, hoa_don[] (mã HĐ Kiot), chi_nhanh, noi_dong, buoc, so_kien, nguoi_dong[], nguoi_giao[] (chỉ khi nội bộ giao), dong_luc, ban_giao_luc.
   App Kế toán vẫn đang tính theo ghi chú Kiot — **phiên Kế toán phải tự đổi sang đọc view này** (repo khác, em không sửa).
 
@@ -280,7 +282,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- Đăng ký vào quy ước Supabase (22/12): hàm `vh_gantt`, view `vh_dong_hang_kt` (app Kế toán đọc).
+- Đăng ký vào quy ước Supabase (22/12): hàm `vh_lich`, view `vh_dong_hang_kt` (app Kế toán đọc).
 - Giao vận nội bộ (mục 3m): CHƯA có đơn thật nào chọn "Nội bộ giao" — đợi chuyến đầu tiên rồi soát lịch; chưa thử trên điện thoại thật.
 - Báo Sales chọn 1 đơn thật để đóng thử (Jaycie nhờ) — việc của anh / Sales, app sẵn sàng.
 - Đợt 2 Jaycie (mục 3k): phiếu yêu cầu xuất kho CHƯA in thử trên máy in thật; CHƯA chụp thử bằng Chrome của anh (extension mất kết nối — em chụp bằng Chrome ẩn hồ sơ tạm, đã xoá).
@@ -299,6 +301,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **22/12/2026 anh: "gantt hiểu sai ý t rồi, trình bày thành lịch như lịch iphone, 1 ô có đơn nào đơn nào, để biết hôm nào cần xử lý đơn nào" · "cho cái tên gì hay hay"** → bỏ Gantt, thay bằng **Lịch Chạy Đơn**.
 - **22/12/2026 anh:** hoa hồng → "Kế toán đọc từ app này" · chức danh → "Viết tắt chức danh" · hàng thiếu khai ở bước 2 thì trong nhật ký nằm ở bước 3.
 - **21/12/2026 anh: "Quán Trữ là Shidai, Lương Khánh Thiện là Chánh Tâm, Phan Bội Châu là Hiền Thủy"** → vận đơn chưa gắn đơn xếp cơ sở theo địa chỉ người gửi (`vh__cs_dia_chi`); đã gắn đơn thì theo chi nhánh Kiot của đơn (ưu tiên).
   Sau khi áp: Tổng kho 51 · Chánh Tâm 22 · chưa rõ 5 (đều Viettel Post).
@@ -353,6 +356,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **22/12/2026** — Lịch Chạy Đơn thay Gantt. Thử: cách tính ngày trong giao dịch huỷ, chụp 1600 + 390px (ngày hẹn giả lập trong trình duyệt), nút Xếp lịch chặn trước khi gửi. CHƯA thử điện thoại thật; 6 đơn đang có đều chưa có ngày nên lịch thật còn trống.
 - **22/12/2026** — Đợt mục 3o. Thử: ghi thật trong giao dịch huỷ (đề xuất có ngày cần, đóng 2 người + kích thước, view Kế toán, gọi kiểu cũ 4 tham số), chụp 1600 / 1366 / 1120 / 390px bằng Chrome ẩn (ngày khách cần giả lập trong trình duyệt), nút Lưu bước 05 chặn trước khi gửi.
   Lỗi tự bắt trước khi lên: đầu bảng Gantt trùng tên lớp `.dau` với thanh đầu trang → cột ngày lệch + nền đen trên điện thoại. CHƯA thử trên điện thoại thật.
 - **21/12/2026** — Nút Xoá phiếu (mục 3n) + cảnh báo chưa gửi tính từ lúc đề xuất. **Lỗi tự bắt trước khi lên:** bản đầu `vh_xoa_don` dùng `if not (...)` — vào bằng mã chung biểu thức ra NULL nên KHÔNG chặn

@@ -110,34 +110,7 @@ end $function$;
 revoke all on function public.vh_len_don(text, text, text, text, date) from public;
 grant execute on function public.vh_len_don(text, text, text, text, date) to anon, authenticated, service_role;
 
--- Sơ đồ Gantt: đơn có đoạn nào nằm trong khoảng ngày; moc = các lần đổi bước (trang tự ghép thành đoạn). Tối đa 200 đơn. Không gồm đơn mẫu, đơn huỷ.
-create or replace function public.vh_gantt(p_ma text, p_tu date, p_den date, p_cs text default '', p_tim text default '', p_tt text default '')
-returns jsonb language plpgsql security definer set search_path = public as $$
-declare v text := vh__vai(p_ma); r jsonb;
-begin
-  if v is null or v = 'khoa' then return vh__loi_vai(v, p_ma); end if;
-  if p_den < p_tu or p_den - p_tu > 92 then raise exception 'Khoảng ngày tối đa 92 ngày'; end if;
-  with a as (
-    select l.*, m.moc, m.dau, m.cuoi, l.buoc not in ('khach_nhan', 'hoan') mo, vh__ngay(l.ct -> 'yc' ->> 'ngay_can') ngay_can
-    from vh__loc(date '2000-01-01', date '2100-01-01', p_tim, false) l
-    cross join lateral (select jsonb_agg(jsonb_build_object('b', b.buoc, 'l', b.luc) order by b.luc, b.id) moc, min(b.luc) dau, max(b.luc) cuoi
-      from vh_buoc b where b.ma_dh = l.ma_dh and b.buoc in ('cho_dong', 'da_nhan', 'dieu_chuyen', 'da_dieu_chuyen', 'da_dong', 'da_dat_vc', 'da_gui', 'dang_giao', 'da_giao', 'khach_nhan', 'hoan')) m
-    where l.buoc <> 'huy' and m.dau is not null and l.ma_dh not in (select ma_dh from vh_don where mau)),
-  x0 as (select * from a where (a.dau at time zone 'Asia/Ho_Chi_Minh')::date <= p_den and (a.mo or (a.cuoi at time zone 'Asia/Ho_Chi_Minh')::date >= p_tu)
-           and (coalesce(p_tt, '') = '' or (p_tt = 'mo' and a.mo) or (p_tt = 'xong' and not a.mo))),
-  x as (select * from x0 where coalesce(p_cs, '') = '' or x0.chi_nhanh = p_cs)
-  select jsonb_build_object('vai', v, 'tong', (select count(*) from x), 'luc', now(),
-    'cs', coalesce((select jsonb_agg(jsonb_build_object('ten', c, 'so', n) order by n desc, c)
-                    from (select x0.chi_nhanh c, count(*) n from x0 where x0.chi_nhanh is not null group by x0.chi_nhanh) z), '[]'),
-    'dong', coalesce((select jsonb_agg(jsonb_build_object('ma_dh', p.ma_dh, 'loai', p.loai, 'buoc', p.buoc, 'chi_nhanh', p.chi_nhanh, 'sale', p.sale,
-               'khach', case when v in ('kho', 'nv') then p.khach else vh__bo_so(p.khach) end, 'ngay_can', p.ngay_can, 'mo', p.mo, 'moc', p.moc)
-             order by p.mo desc, p.dau, p.ma_dh)
-             from (select * from x order by x.mo desc, x.dau, x.ma_dh limit 200) p), '[]'))
-  into r;
-  return r;
-end $$;
-revoke all on function public.vh_gantt(text, date, date, text, text, text) from public;
-grant execute on function public.vh_gantt(text, date, date, text, text, text) to anon, authenticated, service_role;
+-- (22/12 chiều: bỏ hàm vh_gantt — anh đổi sang lịch tháng, xem supabase-schema-vh-lich.sql)
 
 -- Cho app Kế toán đọc khi tính hoa hồng đóng gói / giao hàng (anh 22/12: "Kế toán đọc từ app này").
 -- 1 dòng / đơn khách đã đóng hàng. nguoi_dong / nguoi_giao = mảng tên theo vh_nhan_su (tên gõ tay thì giữ như gõ).
