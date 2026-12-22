@@ -264,6 +264,12 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **Hoa hồng**: view `vh_dong_hang_kt` (chỉ postgres / service_role đọc): ma_dh, hoa_don[] (mã HĐ Kiot), chi_nhanh, noi_dong, buoc, so_kien, nguoi_dong[], nguoi_giao[] (chỉ khi nội bộ giao), dong_luc, ban_giao_luc.
   App Kế toán vẫn đang tính theo ghi chú Kiot — **phiên Kế toán phải tự đổi sang đọc view này** (repo khác, em không sửa).
 
+## 3p. Cài lên màn hình chính — PWA (22/12/2026 — `manifest.json`, `sw.js`, `icon-*.png`, `index.html`)
+- Lưu vào màn hình chính thì mở toàn màn hình, đúng logo THT. Nút "Thêm vào màn hình chính" là của trình duyệt; trang KHÔNG có nút cài riêng.
+- `sw.js` chỉ lưu khung app (trang, icon, logo); không lưu dữ liệu đơn / khách / ảnh. Có mạng luôn lấy bản mới; mất mạng hoặc quá 6 giây mới dùng bản đã lưu.
+- Đổi danh sách tệp lưu trong `sw.js` thì tăng số ở `KHO` (`vh-khung-1` → `-2`). Tiền tố bắt buộc `vh-khung-` vì tên miền dùng chung với app khác.
+- Chưa làm: thông báo đẩy, xem đơn khi mất mạng.
+
 ## 4. ĐANG CHỜ ANH
 - **Mẫu bảng kê chuẩn**: anh 22/12 "note lại phần này chưa làm, t gửi mẫu lại sau" — chờ anh gửi mẫu.
 - **Hoa hồng đóng gói**: anh mở phiên app Kế toán, bảo đọc view `vh_dong_hang_kt` (mục 3o). Trước đó nên xoá phiếu test (DH003286, DH003299, DH003306) vì đang nằm trong view.
@@ -360,6 +366,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **22/12/2026** — PWA (mục 3p). Thử bằng Chrome ẩn trên máy: cài được, tải lại lấy bản mới, mất mạng vẫn mở app. CHƯA thử iPhone / Android thật.
 - **22/12/2026** — Lịch Chạy Đơn thay Gantt. Thử: cách tính ngày trong giao dịch huỷ, chụp 1600 + 390px (ngày hẹn giả lập trong trình duyệt), nút Xếp lịch chặn trước khi gửi. CHƯA thử điện thoại thật; 6 đơn đang có đều chưa có ngày nên lịch thật còn trống.
 - **22/12/2026** — Đợt mục 3o. Thử: ghi thật trong giao dịch huỷ (đề xuất có ngày cần, đóng 2 người + kích thước, view Kế toán, gọi kiểu cũ 4 tham số), chụp 1600 / 1366 / 1120 / 390px bằng Chrome ẩn (ngày khách cần giả lập trong trình duyệt), nút Lưu bước 05 chặn trước khi gửi.
   Lỗi tự bắt trước khi lên: đầu bảng Gantt trùng tên lớp `.dau` với thanh đầu trang → cột ngày lệch + nền đen trên điện thoại. CHƯA thử trên điện thoại thật.

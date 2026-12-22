@@ -6,6 +6,14 @@
 <title>Vận hành đơn</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- PWA (22/12): lưu ra màn hình chính là mở như app riêng, không thanh địa chỉ -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#111c33">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vận hành đơn">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <!-- App Vận hành đơn: Sale lên đơn (Kiot) → kho đóng hàng → gửi vận chuyển → đến tay khách. Monsieur Claude 09/12/2026 -->
 <style>
 :root{--chu:#111827;--nhat:#5b6474;--vien:#dfe3ea;--nen:#f3f5f9;--trang:#fff;--nhan:#1d5fd6;--tht:#1d5fd6;--tht2:#174db0;--vang:#f2c230;--toi:#111c33;--toi2:#1b2742;--cam:#e8912a;--la:#3a9a45;--bien:#2f7fa3}
@@ -998,7 +1006,8 @@ async function khoa(nut, viec) {
 localStorage.removeItem('vh_phien');   // phiên tài khoản MKT cũ trên máy → bỏ
 async function rpc(fn, args) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST',
-    headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) });
+    headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) })
+    .catch(() => { throw new Error('không kết nối được máy chủ, kiểm tra mạng rồi thử lại'); });
   const t = await r.text();
   if (!r.ok) { let m = t; try { m = JSON.parse(t).message || t; } catch (_) { /* giữ chữ gốc */ } throw new Error(m); }
   return t ? JSON.parse(t) : null;
@@ -2910,6 +2919,7 @@ async function kiemBanMoi() {
   } catch (_) { /* mất mạng: lần sau hỏi lại */ }
 }
 kiemBanMoi(); setInterval(kiemBanMoi, 180e3);
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { /* không cài được thì chạy như web thường */ });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kiemBanMoi(); });
 
 let chDs = [], chTruoc = null, chHen = null, chLuc = 0, chMoiKhiMo = new Set(), chMo = new Set(), amThanh = null;

@@ -1,0 +1,17 @@
+{
+  "id": "/van-hanh-don/",
+  "name": "Vận hành đơn",
+  "short_name": "Vận hành đơn",
+  "description": "Theo dõi đơn từ lúc lên đơn tới khi khách nhận hàng",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111c33",
+  "theme_color": "#111c33",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
