@@ -1,7 +1,7 @@
 -- 22/12/2026 — Lịch xử lý đơn (anh: "trình bày thành lịch như lịch iphone, 1 ô có đơn nào đơn nào, để biết hôm nào cần xử lý đơn nào"). Thay sơ đồ Gantt. Monsieur Claude
 -- han = ngày phải làm việc kế tiếp của đơn, theo bước đang đứng:
 --   01–04: sớm nhất trong (dự kiến đóng xong, yêu cầu xuất, khách cần) · 05–06: dự kiến lấy hàng / hẹn giao nội bộ, không có thì sớm nhất (yêu cầu xuất, khách cần)
---   07: hẹn giao nội bộ / khách cần / hãng dự kiến giao · hãng báo đã giao: hôm nay (chờ xác nhận khách nhận) · 08, hoàn: ngày xong. Không có ngày nào → null ("Chưa có ngày").
+--   07: hẹn giao nội bộ / khách cần / hãng dự kiến giao · hãng báo đã giao: hôm nay (chờ xác nhận khách nhận) · 08, hoàn: ngày xong. Không có ngày nào → không lên lịch (anh 22/12: lịch chỉ để xem đơn đã có ngày).
 create or replace function public.vh_lich(p_ma text, p_tu date, p_den date, p_cs text default '', p_tim text default '')
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare v text := vh__vai(p_ma); r jsonb; hn date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
@@ -20,7 +20,7 @@ begin
       when a.buoc in ('da_dong', 'da_dat_vc') then coalesce(a.n_lay, least(a.n_xuat, a.n_can))
       when a.buoc in ('da_gui', 'dang_giao') then coalesce(case when a.hang_vc = 'tugiao' then a.n_lay end, a.n_can, (a.vc_du_kien at time zone 'Asia/Ho_Chi_Minh')::date)
       when a.buoc = 'da_giao' then hn else a.n_buoc end han from a),
-  x0 as (select * from b where b.mo or b.han between p_tu and p_den),
+  x0 as (select * from b where b.han is not null and (b.mo or b.han between p_tu and p_den)),
   x as (select * from x0 where coalesce(p_cs, '') = '' or x0.chi_nhanh = p_cs)
   select jsonb_build_object('vai', v, 'hom_nay', hn, 'tong', (select count(*) from x),
     'cs', coalesce((select jsonb_agg(jsonb_build_object('ten', c, 'so', n) order by n desc, c)

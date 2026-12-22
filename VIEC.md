@@ -260,7 +260,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **Hàng thiếu** khai ở 02 ("Thiếu: …") hiện ở bước 03 "Hàng cần điều chuyển" và ở dòng 03 trong nhật ký (chưa tới 03 thì vẫn ở dòng 02). Chỉ đổi chỗ hiển thị, dữ liệu giữ nguyên.
 - **Lịch Chạy Đơn** (`#/lich`, RPC `vh_lich`, `supabase-schema-vh-lich.sql`) — thay sơ đồ Gantt làm sáng 22/12 (em hiểu sai ý). Lịch tháng như iPhone, mỗi ô ghi đơn + việc cần làm; bấm ngày → danh sách đơn hôm đó.
   Đơn nằm ở ngày hẹn của việc kế tiếp: 01–04 = sớm nhất (dự kiến đóng xong, yêu cầu xuất, khách cần) · 05–06 = dự kiến lấy hàng / hẹn giao, không có thì yêu cầu xuất / khách cần · 07 = khách cần / hãng dự kiến giao · hãng đã giao = hôm nay · xong = ngày xong (mờ).
-  Quá hạn → dồn vào ô hôm nay, đỏ. Không có ngày nào → mục "Chưa có ngày", mở đơn điền ở bước 01. Không gồm đơn mẫu + đơn huỷ.
+  Quá hạn → dồn vào ô hôm nay, đỏ. Không có ngày nào → KHÔNG hiện (anh 22/12: "phần này chỉ là view hiển thị thôi, có lịch thì mới hiện"). Xem thử cách trình bày bằng dữ liệu giả: `#/lich-mau` (chỉ trên trình duyệt, không trong menu; anh duyệt xong thì gỡ hàm `lichMau`). Không gồm đơn mẫu + đơn huỷ.
 - **Hoa hồng**: view `vh_dong_hang_kt` (chỉ postgres / service_role đọc): ma_dh, hoa_don[] (mã HĐ Kiot), chi_nhanh, noi_dong, buoc, so_kien, nguoi_dong[], nguoi_giao[] (chỉ khi nội bộ giao), dong_luc, ban_giao_luc.
   App Kế toán vẫn đang tính theo ghi chú Kiot — **phiên Kế toán phải tự đổi sang đọc view này** (repo khác, em không sửa).
 

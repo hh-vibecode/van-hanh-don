@@ -825,7 +825,7 @@ body:has(.ban-moi:not(.an)) .bao{transform:translate(-50%,-58px)}
 .li-c{display:block;border-radius:5px;padding:2px 6px;font-size:12px;line-height:1.35;font-weight:700;background:var(--tn);color:var(--tk);border-left:3px solid var(--tc);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .li-c span{font-weight:500}.li-c .ngan{display:none}.li-c.li-tre{background:#d92d20;color:#fff;border-left-color:#8f1a11}.li-c.xong{opacity:.65;font-weight:500}
 .li-them{font-size:11.5px;color:var(--nhat);font-weight:700;padding-left:4px}
-.li-ben h3{margin:2px 0 8px;font-size:16px}.li-ben h3.sau{margin-top:18px}
+.li-ben h3{margin:2px 0 8px;font-size:16px}
 .li-d{border:1px solid var(--vien);border-left:4px solid var(--tc);border-radius:10px;padding:9px 11px;margin-bottom:7px;background:#fff;cursor:pointer}
 .li-d:hover{border-color:var(--tht)}.li-d .hang1{display:flex;justify-content:space-between;gap:8px;align-items:center}.li-d .ma{color:var(--tht);font-weight:700}
 .li-d .dam{margin-top:2px}.li-d .phu{font-size:12.5px}
@@ -1521,26 +1521,36 @@ async function veLich() {
   await taiLich();
 }
 let liLuot = 0;
+// #/lich-mau: dữ liệu giả để anh xem cách trình bày — chỉ nằm trên trình duyệt, không ghi / không đọc máy chủ, không có trong menu.
+function lichMau() {
+  const hn = ngayVN(), cs = CO_SO.map(c => c[0]), K = ['Khách mẫu A – Hà Nội', 'Khách mẫu B – Nam Định', 'Khách mẫu C – Đà Nẵng', 'Khách mẫu D – Hải Phòng', 'Khách mẫu E – Nghệ An'];
+  const ds = [[-9, 'khach_nhan'], [-6, 'khach_nhan'], [-6, 'khach_nhan'], [-4, 'khach_nhan'], [-1, 'khach_nhan'], [-2, 'da_nhan'], [0, 'cho_dong'], [0, 'da_dong'], [0, 'da_dat_vc'], [1, 'da_nhan'], [1, 'dieu_chuyen'],
+    [2, 'da_nhan'], [2, 'da_dong'], [2, 'da_dat_vc'], [2, 'da_gui'], [2, 'cho_dong'], [4, 'da_gui'], [6, 'dang_giao'], [6, 'cho_dong'], [8, 'cho_dong']]
+    .map(([n, buoc], i) => ({ ma_dh: 'DH9900' + String(i + 1).padStart(2, '0'), loai: 'khach', buoc, mo: buoc !== 'khach_nhan', han: congNgay(hn, n), ngay_can: congNgay(hn, n + (['da_gui', 'dang_giao', 'khach_nhan'].includes(buoc) ? 0 : 2)),
+      chi_nhanh: cs[i % 3], khach: K[i % 5], so_kien: i % 4 + 1 })).filter(d => !locLi.tim || (d.ma_dh + ' ' + d.khach).toLowerCase().includes(locLi.tim.toLowerCase()));
+  const dong = ds.filter(d => !locLi.cs || d.chi_nhanh === locLi.cs);
+  return { mau: true, vai: vaiHT, hom_nay: hn, tong: dong.length, dong, cs: cs.map(ten => ({ ten, so: ds.filter(d => d.mo && d.chi_nhanh === ten).length })) };
+}
 async function taiLich() {
   const l = ++liLuot, dau = locLi.thang + '-01', t = new Date(dau + 'T00:00:00Z').getUTCDay(), tu = congNgay(dau, -((t + 6) % 7));   // tuần bắt đầu Thứ 2
   const [y, m] = locLi.thang.split('-').map(Number), soO = Math.ceil(((t + 6) % 7 + new Date(Date.UTC(y, m, 0)).getUTCDate()) / 7) * 7;
   let r;
-  try { r = await rpc('vh_lich', { p_ma: maTC, p_tu: tu, p_den: congNgay(tu, soO - 1), p_cs: locLi.cs, p_tim: locLi.tim }); }
+  try { r = location.hash === '#/lich-mau' ? lichMau() : await rpc('vh_lich', { p_ma: maTC, p_tu: tu, p_den: congNgay(tu, soO - 1), p_cs: locLi.cs, p_tim: locLi.tim }); }
   catch (e) { if (l === liLuot && $('liBen')) $('liBen').innerHTML = `<div class="trong">Lỗi tải: ${esc(e.message)}</div>`; return; }
   if (r && r.can_ma) { veNhapMa(r.loi); return; }
   if (l !== liLuot || !$('liLuoi')) return;
   vaiHT = r.vai; veDau();
   veThuMuc('tmLi', r.cs, locLi.cs, null, c => { locLi.cs = c; localStorage.setItem('vh_cs_li', c); taiLich(); });
-  const hn = r.hom_nay, ds = r.dong || [], theo = new Map(), chua = [];
+  const hn = r.hom_nay, ds = r.dong || [], theo = new Map();
   for (const d of ds) {
     d.tre = d.mo && !!d.han && d.han < hn;
-    if (!d.han) { chua.push(d); continue; }
+    if (!d.han) continue;   // chưa có ngày thì không lên lịch (anh 22/12)
     const k = d.tre ? hn : d.han; if (!theo.has(k)) theo.set(k, []); theo.get(k).push(d);
   }
   theo.forEach(v => v.sort((a, b) => b.tre - a.tre || b.mo - a.mo));
   $('liTen').textContent = `Tháng ${m}/${y}`;
   const mo = ds.filter(d => d.mo), tre = mo.filter(d => d.tre).length;
-  $('liDem').innerHTML = `<b class="so">${mo.length}</b> đơn đang xử lý${tre ? ` · <b class="canh so">${tre} quá hạn</b>` : ''}${r.tong > ds.length ? ` · chỉ hiện ${ds.length}/${r.tong}, chọn từng cơ sở để xem hết` : ''}`;
+  $('liDem').innerHTML = `${r.mau ? '<span class="tag-mau">DỮ LIỆU MẪU</span> ' : ''}<b class="so">${mo.length}</b> đơn đang xử lý${tre ? ` · <b class="canh so">${tre} quá hạn</b>` : ''}${r.tong > ds.length ? ` · chỉ hiện ${ds.length}/${r.tong}, chọn từng cơ sở để xem hết` : ''}`;
   const chip = d => `<div class="li-c t-${TONE[d.buoc] || 'xam'}${d.tre ? ' li-tre' : ''}${d.mo ? '' : ' xong'}" title="${esc(d.ma_dh + ' · ' + viecKe(d) + ' · ' + (d.khach || ''))}"><span class="du"><b>${esc(d.ma_dh)}</b> ${esc(viecKe(d))}</span><span class="ngan">${esc(d.ma_dh.replace(/^\D+0*/, ''))}</span></div>`;
   const veO = () => {
     const TOI = 4;
@@ -1554,9 +1564,8 @@ async function taiLich() {
       ${d.tre ? `<div class="phu canh"><b>Quá hạn từ ${ngayVi(d.han)}</b></div>` : ''}${d.ngay_can ? `<div class="phu">Khách cần ${ngayVi(d.ngay_can)}</div>` : ''}</div>`;
   const veBen = () => {
     const v = theo.get(locLi.chon) || [], THU = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
-    $('liBen').innerHTML = `<h3>${THU[new Date(locLi.chon + 'T00:00:00Z').getUTCDay()]}, ${ngayVi(locLi.chon)}${locLi.chon === hn ? ' · Hôm nay' : ''} (${v.length} đơn)</h3>${v.map(d => the(d)).join('') || '<div class="mo">Không có đơn nào cần xử lý.</div>'}
-      ${chua.length ? `<h3 class="sau">Chưa có ngày (${chua.length} đơn)</h3><div class="mo" style="margin-bottom:8px">Mở đơn, điền ngày khách cần nhận ở bước 01.</div>${chua.map(d => the(d)).join('')}` : ''}`;
-    $('liBen').querySelectorAll('[data-ma]').forEach(x => x.onclick = () => { location.hash = '#/don/' + encodeURIComponent(x.dataset.ma); });
+    $('liBen').innerHTML = `<h3>${THU[new Date(locLi.chon + 'T00:00:00Z').getUTCDay()]}, ${ngayVi(locLi.chon)}${locLi.chon === hn ? ' · Hôm nay' : ''} (${v.length} đơn)</h3>${v.map(d => the(d)).join('') || '<div class="mo">Không có đơn nào cần xử lý.</div>'}`;
+    $('liBen').querySelectorAll('[data-ma]').forEach(x => x.onclick = () => { if (r.mau) bao('Đơn mẫu, chỉ để xem cách trình bày'); else location.hash = '#/don/' + encodeURIComponent(x.dataset.ma); });
   };
   veO(); veBen();
 }
@@ -2840,7 +2849,7 @@ async function chay() {
   dongHop();
   const h = location.hash, cl = document.body.classList, don = h.match(/^#\/don\/(.+)$/), vd = h.match(/^#\/vd\/(.+)$/), truoc = trai, dangMo = cl.contains('co-ct');
   cl.remove('chua-vao');
-  if (!don && !vd) trai = h === '#/nt' ? 'nt' : h === '#/gv' ? 'gv' : h === '#/lich' || h === '#/gantt' ? 'li' : 'don';
+  if (!don && !vd) trai = h === '#/nt' ? 'nt' : h === '#/gv' ? 'gv' : ['#/lich', '#/lich-mau', '#/gantt'].includes(h) ? 'li' : 'don';
   else if (!trai) trai = vd ? 'nt' : 'don';
   document.querySelectorAll('a[data-k]').forEach(a => a.classList.toggle('chon', a.dataset.k === trai));
   $('tieuDe').textContent = trai === 'nt' ? 'Vận đơn' : trai === 'gv' ? 'Giao vận nội bộ' : trai === 'li' ? 'Lịch Chạy Đơn' : 'Quản lý đơn hàng';
