@@ -272,9 +272,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 
 ## 4. ĐANG CHỜ ANH
 - **Mẫu bảng kê chuẩn**: anh 22/12 "note lại phần này chưa làm, t gửi mẫu lại sau" — chờ anh gửi mẫu.
-- **Hoa hồng đóng gói**: anh mở phiên app Kế toán, bảo đọc view `vh_dong_hang_kt` (mục 3o). Trước đó nên xoá phiếu test (DH003286, DH003299, DH003306) vì đang nằm trong view.
-- **Đơn đang test** (Jaycie: "các đơn đang test thì xoá đi hay ntn?"): DH003306, TRF002643, TRF002640, DH003286, DH003299 (Admin tạo) + DH002916 (mã chung). Giữ đơn MẪU DH003212.
-  Nay anh / Jaycie tự xoá được: đăng nhập `admin` → mở phiếu → nút **Xoá phiếu** (có bản sao khôi phục). Em chưa xoá phiếu nào — mọi người đang dùng thử các phiếu này.
+- **Hoa hồng đóng gói**: anh mở phiên app Kế toán, bảo đọc view `vh_dong_hang_kt` (mục 3o). Phiếu test đã xoá 22/12, view đang trống chờ đơn thật.
 - **SĐT khách cho người đi giao nội bộ**: lịch giao chưa có SĐT khách (app chưa đọc SĐT ở đâu). Anh đồng ý thì em đọc SĐT từ đơn Kiot, chỉ hiện cho tài khoản đăng nhập (không hiện cho mã chung / link công khai).
 - **SĐT khách trên phiếu yêu cầu xuất kho**: mẫu Kiot có SĐT người nhận, app CHƯA in (app chưa hiện SĐT khách ở đâu cả). Anh muốn in thì em đọc thêm SĐT (kiot_customers / API Kiot).
 - 5 vận đơn Viettel Post chưa gắn đơn vẫn "Chưa rõ cơ sở" (VTP không gửi địa chỉ người gửi, chỉ mã kho `kho_vtp` 16300996) — gắn đơn là tự vào đúng cơ sở.
@@ -285,15 +283,11 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    Nhất Tín đã nối API (14/12). Đơn Nhất Tín đầu tiên kho khai thật → báo em để soát trạng thái khớp web Nhất Tín.
    **GHN + Viettel Post đã tự cập nhật (17/12, mục 3h)** — chờ: (a) 1 mã vận đơn GHN THẬT để soát trạng thái khớp web GHN (app chưa có đơn GHN nào);
    (b) đơn Viettel Post thật đầu tiên đổi trạng thái → soát webhook về đúng (đơn tạo trên web / gửi bưu cục có đẩy không). Shop còn gửi hãng nào khác không?
-2. ~~Tạo tài khoản~~ ĐÃ TẠO 21/12 (mục 3l, file `vh-tk.local.txt`). Gửi riêng từng người; mọi người vào được rồi thì tắt mã chung (anh quyết lúc nào).
+2. ~~Tạo tài khoản~~ ĐÃ TẠO 21/12 (mục 3l, file `vh-tk.local.txt`). Anh gửi file cho HR phát riêng từng người (Jaycie nhờ 22/12); mọi người vào được rồi thì tắt mã chung (anh quyết lúc nào).
 3. 29 vận đơn Nhất Tín 2026 (COD 401.696.060đ) không có hoá đơn Kiot nào cùng số tiền — hàng gửi đi có lên hoá đơn Kiot không, hay COD gồm nhiều đơn /
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- **Jaycie nhờ 22/12 (anh chuyển)**: "Những đơn hàng nào tạo mẫu xoá đi để bắt đầu triển khai thực tế" · "tạo tk cho mọi người sau đó pass lại cho HR".
-  - Xoá 6 phiếu test (DH003306, TRF002643, TRF002640, DH003286, DH003299, DH002916), chép vào `vh_don_xoa` trước: CHƯA chạy (lệnh bị chặn, chờ anh cho phép). Đã soát: không vận đơn, không ảnh, không sửa gì từ 22/12.
-  - Chờ anh quyết: DH000998 (phiếu tạm Kiot 19/12/2025, đề xuất bằng mã chung 22/12 14:28, chưa rõ ai tạo) và đơn MẪU DH003212 (21/12 anh chốt ghim vĩnh viễn).
-  - Tài khoản: 17 tài khoản đã có từ 21/12, chưa ai đăng nhập. CÒN: đổi 7 mật khẩu (tht172, tht17, tht166, tht120, tht144, tht142, tht178) vì Claude lỡ in ra phiên làm việc; sửa tên tht25 → Nguyễn Tấn Hào, tht175 → Đỗ Văn Uân theo danh sách nhân sự. Xong mới gửi `vh-tk.local.txt` cho HR.
 - Đăng ký vào quy ước Supabase (22/12): hàm `vh_lich`, view `vh_dong_hang_kt` (app Kế toán đọc).
 - Giao vận nội bộ (mục 3m): CHƯA có đơn thật nào chọn "Nội bộ giao" — đợi chuyến đầu tiên rồi soát lịch; chưa thử trên điện thoại thật.
 - Báo Sales chọn 1 đơn thật để đóng thử (Jaycie nhờ) — việc của anh / Sales, app sẵn sàng.
@@ -313,6 +307,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **22/12/2026 anh: "gỡ hết đi trừ mẫu"** → xoá mọi phiếu test, giữ đơn MẪU DH003212.
 - **22/12/2026 anh: "khách cần nhận thôi, k cần yêu cầu xuất ngày … m cứ tự ý thêm vào thế, cái hãng cước cod n là bước khác mà"** → hộp Đề xuất chỉ có ngày khách cần nhận; hãng / cước / COD thuộc bước 06. Không tự ý thêm ô.
 - **22/12/2026 anh: "thông tin cần bổ sung cho hết thêm vào bước 1 khi tạo đi" · "k tạo thêm nút linh tinh cho rối"** → KHÔNG thêm nút tắt ngoài danh sách / lịch.
 - **22/12/2026 anh: "gantt hiểu sai ý t rồi, trình bày thành lịch như lịch iphone, 1 ô có đơn nào đơn nào, để biết hôm nào cần xử lý đơn nào" · "cho cái tên gì hay hay"** → bỏ Gantt, thay bằng **Lịch Chạy Đơn**.
@@ -370,6 +365,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **22/12/2026** — Xoá 7 phiếu test để chạy thật (DH003306, DH003299, DH003286, DH002916, DH000998, TRF002643, TRF002640), bản sao ở `vh_don_xoa`; còn mỗi đơn MẪU DH003212. Đổi 7 mật khẩu tài khoản vì Claude lỡ in ra phiên làm việc; sửa tên tht25, tht175; đối chiếu 17/17 mật khẩu trong file khớp máy chủ.
 - **22/12/2026** — PWA (mục 3p). Thử bằng Chrome ẩn trên máy: cài được, tải lại lấy bản mới, mất mạng vẫn mở app. CHƯA thử iPhone / Android thật.
 - **22/12/2026** — Lịch Chạy Đơn thay Gantt. Thử: cách tính ngày trong giao dịch huỷ, chụp 1600 + 390px (ngày hẹn giả lập trong trình duyệt), nút Xếp lịch chặn trước khi gửi. CHƯA thử điện thoại thật; 6 đơn đang có đều chưa có ngày nên lịch thật còn trống.
 - **22/12/2026** — Đợt mục 3o. Thử: ghi thật trong giao dịch huỷ (đề xuất có ngày cần, đóng 2 người + kích thước, view Kế toán, gọi kiểu cũ 4 tham số), chụp 1600 / 1366 / 1120 / 390px bằng Chrome ẩn (ngày khách cần giả lập trong trình duyệt), nút Lưu bước 05 chặn trước khi gửi.
