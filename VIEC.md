@@ -251,14 +251,16 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 
 ## 3o. Đợt 22/12 — cột ngày, đóng nhiều người, kích thước kiện, Lịch Chạy Đơn, nối hoa hồng (22/12/2026 — `supabase-schema-vh-gantt.sql`, `supabase-schema-vh-lich.sql`, `index.html`)
 - Anh gửi ảnh danh sách việc 22/12: cột trang chủ (ngày khách cần nhận, ngày bàn giao vận chuyển, bỏ ảnh/video) · link đóng hàng với hoa hồng · đóng hàng chọn nhiều người · tóm tắt vị trí nhân sự · đóng hàng thiếu kích thước · mẫu bảng kê chuẩn · sản phẩm điều chuyển ở nhật ký 02 → 03 · sơ đồ Gantt.
-- **Cột "Khách cần nhận"** = `ct.yc.ngay_can`, nhập ở hộp Đề xuất đơn (`vh_len_don` thêm `p_can`) hoặc bước 01; quá ngày mà chưa giao → đỏ "quá hẹn khách" (chỉ hiện ở danh sách, CHƯA vào chuông / Cần chú ý).
+- **Cột "Khách cần nhận"** = `ct.yc.ngay_can`, nhập ở hộp Đề xuất đơn hoặc bước 01; quá ngày mà chưa giao → đỏ "quá hẹn khách" (chỉ hiện ở danh sách, CHƯA vào chuông / Cần chú ý).
   **Cột "Bàn giao VC"** = lúc bàn giao thật (`vh__ngay_bg`: lần đầu sang 07 sau lần cuối ở 01–06); chưa bàn giao thì hiện "dự kiến" (dự kiến lấy hàng / hẹn giao nội bộ). Bỏ cột Ảnh/video (ảnh vẫn trong phiếu).
+- **Hộp Đề xuất đơn** (`supabase-schema-vh-de-xuat-yc.sql`, `vh_len_don` + `p_yc`): chọn đơn Kiot → hiện đủ ô bước 01 (khách cần nhận, yêu cầu xuất ngày, hãng, cước, COD, ghi chú) → "✓ Đề xuất đơn". Các ô không bắt buộc. Ảnh đính kèm vẫn thêm ở bước 01 sau khi tạo.
+- **Nút Xoá phiếu** chuyển từ cuối phiếu lên đầu phiếu, cạnh mã đơn (anh: "nút xoá đâu"); quyền giữ như mục 3n.
 - **Bước 05**: người đóng = nhiều người, chọn hoặc gõ (`ct.dong.nguoi_dong` "A, B"); bỏ trống thì hỏi lại. Kích thước kiện `ct.dong.kich_thuoc` = [{sl, d, r, c (cm), kg}], mỗi dòng 1 cỡ, không bắt buộc; hiện lại ở bước 06 cho kế toán đặt VC.
 - **Chức danh viết tắt** trong ô chọn (`vtChuc`: QL Kho, NV BH, GS CH, Giao vận, KT…); trang Danh sách nhân sự vẫn ghi đủ.
 - **Hàng thiếu** khai ở 02 ("Thiếu: …") hiện ở bước 03 "Hàng cần điều chuyển" và ở dòng 03 trong nhật ký (chưa tới 03 thì vẫn ở dòng 02). Chỉ đổi chỗ hiển thị, dữ liệu giữ nguyên.
 - **Lịch Chạy Đơn** (`#/lich`, RPC `vh_lich`, `supabase-schema-vh-lich.sql`) — thay sơ đồ Gantt làm sáng 22/12 (em hiểu sai ý). Lịch tháng như iPhone, mỗi ô ghi đơn + việc cần làm; bấm ngày → danh sách đơn hôm đó.
   Đơn nằm ở ngày hẹn của việc kế tiếp: 01–04 = sớm nhất (dự kiến đóng xong, yêu cầu xuất, khách cần) · 05–06 = dự kiến lấy hàng / hẹn giao, không có thì yêu cầu xuất / khách cần · 07 = khách cần / hãng dự kiến giao · hãng đã giao = hôm nay · xong = ngày xong (mờ).
-  Quá hạn → dồn vào ô hôm nay, đỏ. Không có ngày nào → mục "Chưa có ngày", chọn ngày + "Xếp lịch" (ghi `ct.yc.ngay_can`). Không gồm đơn mẫu + đơn huỷ.
+  Quá hạn → dồn vào ô hôm nay, đỏ. Không có ngày nào → mục "Chưa có ngày", mở đơn điền ở bước 01. Không gồm đơn mẫu + đơn huỷ.
 - **Hoa hồng**: view `vh_dong_hang_kt` (chỉ postgres / service_role đọc): ma_dh, hoa_don[] (mã HĐ Kiot), chi_nhanh, noi_dong, buoc, so_kien, nguoi_dong[], nguoi_giao[] (chỉ khi nội bộ giao), dong_luc, ban_giao_luc.
   App Kế toán vẫn đang tính theo ghi chú Kiot — **phiên Kế toán phải tự đổi sang đọc view này** (repo khác, em không sửa).
 
@@ -301,6 +303,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **22/12/2026 anh: "thông tin cần bổ sung cho hết thêm vào bước 1 khi tạo đi" · "k tạo thêm nút linh tinh cho rối"** → điền đủ bước 01 trong hộp Đề xuất; KHÔNG thêm nút tắt ngoài danh sách / lịch.
 - **22/12/2026 anh: "gantt hiểu sai ý t rồi, trình bày thành lịch như lịch iphone, 1 ô có đơn nào đơn nào, để biết hôm nào cần xử lý đơn nào" · "cho cái tên gì hay hay"** → bỏ Gantt, thay bằng **Lịch Chạy Đơn**.
 - **22/12/2026 anh:** hoa hồng → "Kế toán đọc từ app này" · chức danh → "Viết tắt chức danh" · hàng thiếu khai ở bước 2 thì trong nhật ký nằm ở bước 3.
 - **21/12/2026 anh: "Quán Trữ là Shidai, Lương Khánh Thiện là Chánh Tâm, Phan Bội Châu là Hiền Thủy"** → vận đơn chưa gắn đơn xếp cơ sở theo địa chỉ người gửi (`vh__cs_dia_chi`); đã gắn đơn thì theo chi nhánh Kiot của đơn (ưu tiên).
