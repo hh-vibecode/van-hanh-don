@@ -190,7 +190,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 
 ## 3i. Danh sách nhân sự để CHỌN (17/12/2026 — `supabase-schema-vh-nhan-su.sql`, `index.html`)
 - Anh 17/12 gửi ảnh "DANH SÁCH NHÂN VIÊN" — "tất cả khối vận hành và kế toán" → bảng riêng `vh_nhan_su` (16 người: Kho Shidai 4, Hiền Thủy 4, Chánh Tâm 3, BP Sales 2, Phòng Kế toán 3). Không mượn `kt_nhan_su` (trống).
-  Tên đọc từ ảnh mờ, đã đối chiếu tên Sale trên Kiot / tài khoản kế toán; CHƯA chắc: Nguyễn Tân Hảo (Tấn?), Đỗ Văn Văn, Vũ Mạnh Cường, Nguyễn Quang Duy, các mã THT.
+  Tên đọc từ ảnh mờ, đã đối chiếu tên Sale trên Kiot / tài khoản kế toán; CHƯA chắc: Nguyễn Tân Hảo (Tấn?), Vũ Mạnh Cường, Nguyễn Quang Duy, các mã THT.
 - Hàm: `vh_ns_ds(p_ma, p_het)` (mọi vai đọc; p_het = cả người đã ngừng, chỉ Quản trị) · `vh_ns_luu(...)` (chỉ Quản trị: thêm / sửa / ngừng).
 - Phiếu: ô người thành ô CHỌN, nhóm theo đơn vị (khối Kế toán lên đầu ở ô "Kế toán cập nhật"): Quản lý kho (02), Thực hiện / Yêu cầu (03), Thực hiện / Kiểm nhận / KT cập nhật (04), Bàn giao (07), Xác nhận NVKD (08 — điền sẵn Sale của đơn nếu có trong danh sách).
   Phân công đóng hàng (02): chọn NHIỀU người (thẻ tên + "+ thêm người"), vẫn lưu chuỗi "A, B" như cũ. Bước 05 Đóng hàng / Kiểm hàng: GÕ ĐƯỢC + gợi ý tên (anh 16/12 "phần này gõ được").
@@ -307,6 +307,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **22/12/2026 anh: THT175 tên đúng là Nguyễn Văn Uân** (không phải Đỗ Văn Văn / Đỗ Văn Uân) → đã sửa danh sách nhân sự, tài khoản, đơn MẪU, file tài khoản.
 - **22/12/2026 anh: "gỡ hết đi trừ mẫu"** → xoá mọi phiếu test, giữ đơn MẪU DH003212.
 - **22/12/2026 anh: "khách cần nhận thôi, k cần yêu cầu xuất ngày … m cứ tự ý thêm vào thế, cái hãng cước cod n là bước khác mà"** → hộp Đề xuất chỉ có ngày khách cần nhận; hãng / cước / COD thuộc bước 06. Không tự ý thêm ô.
 - **22/12/2026 anh: "thông tin cần bổ sung cho hết thêm vào bước 1 khi tạo đi" · "k tạo thêm nút linh tinh cho rối"** → KHÔNG thêm nút tắt ngoài danh sách / lịch.

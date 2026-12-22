@@ -23,7 +23,7 @@ insert into vh_nhan_su (ma, ten, don_vi, chuc_danh, khoi, thu_tu, sua_boi) value
   ('THT25',  'Nguyễn Tân Hảo',            'Kho Shidai',    'Quản lý Kho',              'Vận hành', 10, 'Monsieur Claude (ảnh 17/12)'),
   ('THT139', 'Nguyễn Quang Duy',          'Kho Shidai',    'Giao vận kho',             'Vận hành', 11, 'Monsieur Claude (ảnh 17/12)'),
   ('THT144', 'Nguyễn Thị Thu Trang',      'Kho Shidai',    'Admin kho',                'Vận hành', 12, 'Monsieur Claude (ảnh 17/12)'),
-  ('THT175', 'Đỗ Văn Văn',                'Kho Shidai',    'Nhân viên kho',            'Vận hành', 13, 'Monsieur Claude (ảnh 17/12)'),
+  ('THT175', 'Nguyễn Văn Uân',                'Kho Shidai',    'Nhân viên kho',            'Vận hành', 13, 'Monsieur Claude (ảnh 17/12)'),
   ('THT26',  'Đỗ Xuân Hoàng',             'Hiền Thủy',     'Quản lý Cửa hàng',         'Vận hành', 20, 'Monsieur Claude (ảnh 17/12)'),
   ('THT31',  'Vũ Hoàng Xuân',             'Hiền Thủy',     'Giám sát Cửa hàng',        'Vận hành', 21, 'Monsieur Claude (ảnh 17/12)'),
   ('THT120', 'Lê Thị Hòa',                'Hiền Thủy',     'Nhân viên Bán hàng',       'Vận hành', 22, 'Monsieur Claude (ảnh 17/12)'),
