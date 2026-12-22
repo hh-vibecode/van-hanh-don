@@ -290,6 +290,10 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- **Jaycie nhờ 22/12 (anh chuyển)**: "Những đơn hàng nào tạo mẫu xoá đi để bắt đầu triển khai thực tế" · "tạo tk cho mọi người sau đó pass lại cho HR".
+  - Xoá 6 phiếu test (DH003306, TRF002643, TRF002640, DH003286, DH003299, DH002916), chép vào `vh_don_xoa` trước: CHƯA chạy (lệnh bị chặn, chờ anh cho phép). Đã soát: không vận đơn, không ảnh, không sửa gì từ 22/12.
+  - Chờ anh quyết: DH000998 (phiếu tạm Kiot 19/12/2025, đề xuất bằng mã chung 22/12 14:28, chưa rõ ai tạo) và đơn MẪU DH003212 (21/12 anh chốt ghim vĩnh viễn).
+  - Tài khoản: 17 tài khoản đã có từ 21/12, chưa ai đăng nhập. CÒN: đổi 7 mật khẩu (tht172, tht17, tht166, tht120, tht144, tht142, tht178) vì Claude lỡ in ra phiên làm việc; sửa tên tht25 → Nguyễn Tấn Hào, tht175 → Đỗ Văn Uân theo danh sách nhân sự. Xong mới gửi `vh-tk.local.txt` cho HR.
 - Đăng ký vào quy ước Supabase (22/12): hàm `vh_lich`, view `vh_dong_hang_kt` (app Kế toán đọc).
 - Giao vận nội bộ (mục 3m): CHƯA có đơn thật nào chọn "Nội bộ giao" — đợi chuyến đầu tiên rồi soát lịch; chưa thử trên điện thoại thật.
 - Báo Sales chọn 1 đơn thật để đóng thử (Jaycie nhờ) — việc của anh / Sales, app sẵn sàng.
