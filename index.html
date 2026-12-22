@@ -1574,6 +1574,7 @@ function moLenDon(goiY, opt) {
     <div id="ldKhach">
       <label>Ai đóng hàng</label>
       <div class="ld-noi"><label><input type="radio" name="ldNoi" value="kho" checked> Kho đóng</label><label><input type="radio" name="ldNoi" value="cua_hang"> Cửa hàng tự đóng</label></div>
+      <label>Khách cần nhận ngày</label><input type="date" id="ldCan" min="${ngayVN()}">
       <label>Mã đơn đặt hàng Kiot hoặc tên khách</label>
       <input type="search" id="ldTim" placeholder="DH003212 hoặc tên khách" autocomplete="off" value="${esc(goiY || '')}">
     </div>
@@ -1584,14 +1585,11 @@ function moLenDon(goiY, opt) {
       <div class="mo" id="ldMoc"></div>
     </div>
     <div class="ld-ds" id="ldDs"></div>
-    <div id="ldYc" hidden><div class="h-kh">Yêu cầu xuất hàng</div><div class="luoi-2">${oNgay('Khách cần nhận ngày', 'ngay_can')}${oNgay('Yêu cầu xuất ngày', 'ngay_xuat')}
-      ${oHang('Hãng vận chuyển', 'hang')}${oChon('Cước', 'tra_cuoc', '', [['', '—'], ['khach', 'Khách trả'], ['shop', 'Shop trả']])}${oTien('COD (đ)', 'cod')}${oChu('Ghi chú xuất', 'ghi_chu', '', 'vd: Đóng kiện gỗ')}</div></div>
-    <div class="hang-nut"><button class="nut" onclick="dongHop()">Đóng</button><button class="nut dam to" id="ldGui" hidden>✓ Đề xuất đơn</button></div>`);
-  const anYc = an => { $('ldYc').hidden = $('ldGui').hidden = an; };
+    <div class="hang-nut"><button class="nut" onclick="dongHop()">Đóng</button></div>`);
   let hen = 0, luot = 0;
   const ds = $('ldDs');
   const timKhach = async () => {
-    const q = $('ldTim').value.trim(), l = ++luot; anYc(true);
+    const q = $('ldTim').value.trim(), l = ++luot;
     if (!cs) { ds.innerHTML = '<div class="mo">Chọn cơ sở trước.</div>'; return; }
     if (q.length < 3) { ds.innerHTML = '<div class="mo">Gõ ít nhất 3 ký tự.</div>'; return; }
     ds.innerHTML = '<div class="mo">Đang tìm…</div>';
@@ -1607,11 +1605,9 @@ function moLenDon(goiY, opt) {
     ds.querySelectorAll('.ld-dong').forEach(b => b.onclick = () => {
       const ma = b.dataset.ma;
       if (b.classList.contains('da')) { dongHop(); location.hash = '#/don/' + encodeURIComponent(ma); return; }
-      // chọn đơn → còn đúng đơn đó, hiện các ô bước 01 để điền luôn (anh 22/12); muốn đổi đơn thì gõ lại ô tìm
-      luot++; [...ds.children].forEach(x => { if (x !== b) x.remove(); }); b.disabled = true; b.querySelector('.ld-tt').innerHTML = '<span class="badge t-la">Đã chọn</span>'; anYc(false);
-      $('ldGui').onclick = () => khoa($('ldGui'), async () => {
-        const yc = layO($('ldYc')).ct, noi = (document.querySelector('[name=ldNoi]:checked') || {}).value || 'kho';
-        const k = await rpc('vh_len_don', { p_ma: maTC, p_ten: tenKho, p_dh: ma, p_noi: noi, p_yc: yc });
+      khoa(b, async () => {
+        const noi = (document.querySelector('[name=ldNoi]:checked') || {}).value || 'kho';
+        const k = await rpc('vh_len_don', { p_ma: maTC, p_ten: tenKho, p_dh: ma, p_noi: noi, p_can: $('ldCan').value || null });
         if (k && k.loi) throw new Error(k.loi);
         dongHop();
         bao(k && k.da_co ? `Đơn ${ma} đã đề xuất từ trước` : `Đã đề xuất đơn ${ma}` + (noi === 'cua_hang' ? ' · cửa hàng tự đóng' : '') + (k && k.van_don ? ' · đã kéo vận đơn nối sẵn' : ''));
@@ -1650,7 +1646,7 @@ function moLenDon(goiY, opt) {
     });
   };
   const doiThe = t => {
-    the = t; luot++; anYc(true);
+    the = t; luot++;
     document.querySelectorAll('.ld-the button').forEach(x => x.classList.toggle('chon', x.dataset.the === t));
     $('ldKhach').hidden = t !== 'khach'; $('ldNb').hidden = t !== 'nb';
     if (t === 'khach') { $('ldTim').focus(); timKhach(); } else { $('ldTimNb').focus(); timNb(); }
