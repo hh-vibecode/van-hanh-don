@@ -278,8 +278,13 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **Bước 03–04 chỉ Quản lý / Quản trị** (`vh__xem_dc`, đặt trong `vh__vai_ip`): Kinh doanh, Thủ kho, Kế toán, mã chung thấy đơn ở 02 rồi tới 05; máy chủ che trạng thái, phiếu, nhật ký, ảnh và chặn ghi. Đơn chờ điều chuyển thì ô 05 của họ ghi "Chờ Quản lý chuyển hàng về".
   Ô tick "Cần điều chuyển" ở bước 02 mọi vai vẫn thấy. Muốn mở thêm vai: sửa `t.vai in ('qt', 'nv')` trong `vh__vai_ip` + `vh__them_tep_sv` + `xemDc` ở index.html.
 - **Báo cáo cuối ngày** (`#/bc`, RPC `vh_bao_cao`, chỉ Quản lý / Quản trị; điện thoại mở từ nút Tài khoản): theo cơ sở, trạng thái, nhân sự, danh sách đơn chưa bàn giao; chọn ngày nào cũng được, có In. Tính từ nhật ký, không phải nhập gì. Đơn nhiều người đóng: mỗi người đều được tính đơn đó.
+- **Vá phân quyền 23/12 chiều** (`supabase-schema-vh-va-quyen.sql`, chạy SAU 12cot): đơn đang chờ điều chuyển (03, hoặc 02 có tick) thì vai khác không ghi được bước 05 trở đi; đơn đang ở 03–04 không kéo về 01 được; không gỡ được ảnh 03–04; phiếu TRF không hiện "cho đơn DH…" với họ. Ngoại lệ giữ nguyên: gắn vận đơn hãng đã lấy hàng (`vh_vd_gan`) vẫn đẩy đơn sang 07.
+- **Mã chung = quyền Thủ kho** (không thấy 03–04, báo cáo). Đã bỏ nút "Đổi tên người cập nhật"; mã chung vẫn hỏi tên 1 lần khi ghi lần đầu trên máy.
 
 ## 4. ĐANG CHỜ ANH
+- **Ghi theo vai (rà 23/12)**: ngoài 03–04, mọi vai vẫn ghi được mọi bước (KD bấm được cả đóng hàng, đặt VC). Có khoá theo bộ phận không?
+- **Mã chung** còn bật; ai có mã là ghi được 01, 02, 05–08. Nhân sự đã có tài khoản riêng → có tắt không?
+- **Vũ Hoàng Xuân (Giám sát Cửa hàng)** đang là Thủ kho nên không thấy 03–04. Có nâng lên Quản lý không?
 - **Khoá bước 03–04 (23/12)**: em hiểu "Quản lý mới nhìn được" là Thủ kho + Kế toán cũng không thấy. Thủ kho cần làm 03–04 thì anh báo để mở.
 - **Đối soát COD** hãng khác / nội bộ giao: có cần nút cho Kế toán bấm "Đã đối soát" không?
 - **Báo cáo cuối ngày**: có cần tự gửi đi (email / Zalo) không, hay mở app xem là đủ?
@@ -321,6 +326,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **23/12/2026 anh: nút "Đổi tên người cập nhật" → "cái này tác dụng gì đây, bỏ đi"** → đã bỏ ở menu trái + menu điện thoại.
 - **23/12/2026 anh gửi ảnh "Cấu trúc 12 cột chính": "ở mục Quản lý đơn hàng, anh cần chi tiết theo nội dung này luôn"** → bảng đúng 12 cột đó (mục 3q).
 - **23/12/2026 anh gửi ảnh tin Thinh Ho: "Phân quyền cho Quản lý mới nhìn được Bước 3 và B4. Kinh doanh chỉ có nhìn được bước 2 và đến bước 5" · "Báo cáo cuối ngày: tự động tổng hợp theo từng cơ sở, từng nhân sự, từng trạng thái để quản lý kho giảm thao tác thủ công"** → mục 3q.
 - **22/12/2026 anh: THT175 tên đúng là Nguyễn Văn Uân** (không phải Đỗ Văn Văn / Đỗ Văn Uân) → đã sửa danh sách nhân sự, tài khoản, đơn MẪU, file tài khoản.
@@ -382,6 +388,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **23/12/2026 chiều** — Rà phân quyền 5 vai trên máy chủ thật (giao dịch tự huỷ): thấy 3 chỗ hở của mục 3q, đã vá + thử lại đạt. Bỏ nút "Đổi tên người cập nhật".
 - **23/12/2026** — Mục 3q. Thử: giao dịch huỷ (12 đơn Kiot qua đủ các bước, 3 tài khoản tạm; vai khác bị chặn 03–04, báo vấn đề không kéo đơn 03 về 02), chụp + bấm nút bằng Chrome ẩn 1600 / 1366 / 390px trên dữ liệu đó. Không ghi đơn thật nào; ảnh, hồ sơ, dữ liệu tạm đã xoá.
 - **22/12/2026** — Xoá 7 phiếu test để chạy thật (DH003306, DH003299, DH003286, DH002916, DH000998, TRF002643, TRF002640), bản sao ở `vh_don_xoa`; còn mỗi đơn MẪU DH003212. Đổi 7 mật khẩu tài khoản vì Claude lỡ in ra phiên làm việc; sửa tên tht25, tht175; đối chiếu 17/17 mật khẩu trong file khớp máy chủ.
 - **22/12/2026** — PWA (mục 3p). Thử bằng Chrome ẩn trên máy: cài được, tải lại lấy bản mới, mất mạng vẫn mở app. CHƯA thử iPhone / Android thật.

@@ -878,10 +878,10 @@ body:has(.ban-moi:not(.an)) .bao{transform:translate(-50%,-58px)}
     <a href="#/gv" data-k="gv" title="Giao vận nội bộ"><svg class="ic"><use href="#icLich"/></svg><span class="chu">Giao vận nội bộ</span></a>
     <a href="#/lich" data-k="li" title="Lịch Chạy Đơn"><svg class="ic"><use href="#icThang"/></svg><span class="chu">Lịch Chạy Đơn</span></a>
     <a href="#/bc" data-k="bc" id="sbBc" class="an" title="Báo cáo cuối ngày"><svg class="ic"><use href="#icBc"/></svg><span class="chu">Báo cáo cuối ngày</span></a>
-    <div class="sb-nhom chu">Tài khoản</div>
+    <div class="sb-nhom chu" id="sbNhomTk">Tài khoản</div>
     <button id="sbQt" class="an" onclick="moQuanTri()" title="Tài khoản &amp; mã chung"><svg class="ic"><use href="#icNhom"/></svg><span class="chu">Tài khoản &amp; mã chung</span></button>
     <button id="sbNs" class="an" onclick="moNhanSu()" title="Danh sách nhân sự"><svg class="ic"><use href="#icNhom"/></svg><span class="chu">Danh sách nhân sự</span></button>
-    <button id="sbMk" onclick="laTK() ? moDoiMk() : doiTen()" title="Đổi mật khẩu"><svg class="ic"><use href="#icKhoa"/></svg><span class="chu" id="sbMkChu">Đổi mật khẩu</span></button>
+    <button id="sbMk" onclick="moDoiMk()" title="Đổi mật khẩu"><svg class="ic"><use href="#icKhoa"/></svg><span class="chu" id="sbMkChu">Đổi mật khẩu</span></button>
   </nav>
   <div class="sb-duoi can-vai"><button onclick="thoat()" title="Đăng xuất"><svg class="ic"><use href="#icRa"/></svg><span class="chu" id="sbRa">Đăng xuất</span></button><div class="sb-ky chu">Monsieur Claude</div></div>
 </aside>
@@ -1111,7 +1111,7 @@ function veDau() {
   $('sbQt').classList.toggle('an', !laQT());
   $('sbNs').classList.toggle('an', !laQT());
   $('sbBc').classList.toggle('an', !xemDc());
-  $('sbMkChu').textContent = laTK() ? 'Đổi mật khẩu' : 'Đổi tên người cập nhật';
+  for (const i of ['sbMk', 'sbNhomTk']) $(i).classList.toggle('an', !laTK());
   $('sbRa').textContent = laTK() ? 'Đăng xuất' : 'Thoát mã chung';
   $('ddTen').textContent = ten ? ten.trim().split(/\s+/).pop() : 'Tài khoản';
   batChuong();
@@ -1120,8 +1120,7 @@ function veDau() {
 function thuSb() { localStorage.setItem('vh_sb_ghim', document.body.classList.toggle('sb-ghim') ? '1' : ''); }   // ☰ = ghim menu mở / thả về cột biểu tượng
 localStorage.removeItem('vh_sb');   // cờ "thu menu" cũ — từ 15/12 mặc định đã thu
 if (localStorage.getItem('vh_sb_ghim')) document.body.classList.add('sb-ghim');
-function doiTen() { dongHop(); tenKho = ''; localStorage.removeItem('vh_ten'); canTen().catch(() => null).then(veDau); }
-// Menu người dùng: đổi tên / mật khẩu, quản trị tài khoản + mã chung, thoát.
+// Menu người dùng: đổi mật khẩu, quản trị tài khoản + mã chung, thoát.
 function moMenu() {
   hop(`<h2>${esc(laTK() ? tk.ten : 'Vào bằng mã chung')}</h2>
     <div class="mo">${laTK() ? esc(tk.nick) + ' · ' + esc(VAI_TK[tk.vai] || '') : (tenKho ? 'Tên trên máy này: ' + esc(tenKho) : '')}</div>
@@ -1129,7 +1128,7 @@ function moMenu() {
       ${xemDc() ? '<button class="nut" id="mBc">Báo cáo cuối ngày</button>' : ''}
       ${ghiDuoc() ? '<button class="nut" id="mBk">In bảng kê bàn giao</button>' : ''}
       ${laQT() ? '<button class="nut" id="mTk">Tài khoản & mã chung</button><button class="nut" id="mNs">Danh sách nhân sự</button>' : ''}
-      ${laTK() ? '<button class="nut" id="mMk">Đổi mật khẩu</button>' : '<button class="nut" id="mTen">✏ Đổi tên người cập nhật</button>'}
+      ${laTK() ? '<button class="nut" id="mMk">Đổi mật khẩu</button>' : ''}
       <button class="nut" id="mThoat">${laTK() ? 'Đăng xuất' : 'Thoát mã chung'}</button>
     </div>`);
   if ($('mBc')) $('mBc').onclick = () => { dongHop(); location.hash = '#/bc'; };
@@ -1137,7 +1136,6 @@ function moMenu() {
   if ($('mTk')) $('mTk').onclick = moQuanTri;
   if ($('mNs')) $('mNs').onclick = moNhanSu;
   if ($('mMk')) $('mMk').onclick = moDoiMk;
-  if ($('mTen')) $('mTen').onclick = doiTen;
   $('mThoat').onclick = thoat;
 }
 function moDoiMk() {
