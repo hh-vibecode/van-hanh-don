@@ -335,6 +335,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **23/12/2026 Thinh Ho (anh gửi ảnh, khoanh 9 thẻ bước): "Cột màu hiển thị rộng hơn 1 chút để nhìn dễ dàng hơn"** → vạch màu trên thẻ 4px → 11px, số và chữ to hơn; điện thoại thẻ rộng hơn để đủ tên bước.
 - **23/12/2026 Thinh Ho (anh gửi ảnh): "Chỉnh thêm hiển thị rõ cột và hàng bằng nét nữa là hoàn chỉnh"** → bảng 13 cột có nét kẻ dọc + ngang, nét đậm hơn sau cột Mã đơn (hết phần cố định). Điện thoại dạng thẻ giữ nguyên.
 - **23/12/2026 anh: "tắt mã chung đi"** → xoá mã trong `vh_ma`, gỡ nút "Vào bằng mã chung" ở màn đăng nhập; từ nay chỉ vào bằng tài khoản riêng. Mọi chỗ ghi "mã chung" ở các mục trên là chuyện cũ. `supabase-schema-vh-tat-ma-chung.sql`: mã đã tắt thì mã cũ bị từ chối mà không tính lượt sai (kẻo tab cũ tự gọi lại làm khoá 15 phút cả mạng của kho). Bật lại: đặt mã ở menu Tài khoản & mã chung + thêm lại nút.
 - **23/12/2026 anh gửi ảnh mẫu Phương án 3 + PDF "SHIDAI-IT-PA3": "trừ phần ngày tạo đơn vẫn theo rule cũ ra, làm theo các yêu cầu này, làm đúng yêu cầu"** → làm đúng tài liệu (mục 3r), thay bảng 12 cột và chốt "03–04 chỉ Quản lý".
