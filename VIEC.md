@@ -270,7 +270,19 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Đổi danh sách tệp lưu trong `sw.js` thì tăng số ở `KHO` (`vh-khung-1` → `-2`). Tiền tố bắt buộc `vh-khung-` vì tên miền dùng chung với app khác.
 - Chưa làm: thông báo đẩy, xem đơn khi mất mạng.
 
+## 3q. Bảng 12 cột, khoá bước 03–04, Báo cáo cuối ngày (23/12/2026 — `supabase-schema-vh-12cot.sql`, `index.html`)
+- **Bảng Quản lý đơn hàng = đúng 12 cột ảnh anh gửi**: Mã đơn · Mã vận đơn + hãng · Ngày bàn giao · Khách + SĐT · Phường/Xã – Tỉnh · NVKD – cơ sở · Kiện + kg · Trạng thái + vị trí gần nhất · Thời gian VC · Cước + bên chịu · COD + đối soát · Thao tác (Xem, Tra cứu, In, Báo lỗi).
+  Bỏ cột STT, Loại, Tổng tiền; Ngày tạo thành dòng nhỏ dưới mã đơn, loại đơn thành nhãn dưới mã. "Khách cần nhận" nằm trong cột Thời gian VC. Đơn 01 thì ô Tra cứu là nút Tiếp nhận. Khung 601–1099px trượt ngang; điện thoại thành thẻ, ô trống tự ẩn.
+  Số liệu thêm: `vh__cot_them`. **SĐT che sẵn ở máy chủ (09xxx675)**, lấy `kiot_customers` rồi hoá đơn Kiot. Cước / cân / COD lấy hãng báo trước, chưa có thì lấy số kho / kế toán khai.
+  **Đối soát COD** theo `payment_status` Nhất Tín: Chưa thu → Chờ đối soát (đã giao) → Đã đối soát + ngày. Vận đơn đã giao có COD được hỏi lại 1 lần / ngày trong 45 ngày. Hãng khác + nội bộ giao không có tin này nên dừng ở "Chờ đối soát".
+- **Bước 03–04 chỉ Quản lý / Quản trị** (`vh__xem_dc`, đặt trong `vh__vai_ip`): Kinh doanh, Thủ kho, Kế toán, mã chung thấy đơn ở 02 rồi tới 05; máy chủ che trạng thái, phiếu, nhật ký, ảnh và chặn ghi. Đơn chờ điều chuyển thì ô 05 của họ ghi "Chờ Quản lý chuyển hàng về".
+  Ô tick "Cần điều chuyển" ở bước 02 mọi vai vẫn thấy. Muốn mở thêm vai: sửa `t.vai in ('qt', 'nv')` trong `vh__vai_ip` + `vh__them_tep_sv` + `xemDc` ở index.html.
+- **Báo cáo cuối ngày** (`#/bc`, RPC `vh_bao_cao`, chỉ Quản lý / Quản trị; điện thoại mở từ nút Tài khoản): theo cơ sở, trạng thái, nhân sự, danh sách đơn chưa bàn giao; chọn ngày nào cũng được, có In. Tính từ nhật ký, không phải nhập gì. Đơn nhiều người đóng: mỗi người đều được tính đơn đó.
+
 ## 4. ĐANG CHỜ ANH
+- **Khoá bước 03–04 (23/12)**: em hiểu "Quản lý mới nhìn được" là Thủ kho + Kế toán cũng không thấy. Thủ kho cần làm 03–04 thì anh báo để mở.
+- **Đối soát COD** hãng khác / nội bộ giao: có cần nút cho Kế toán bấm "Đã đối soát" không?
+- **Báo cáo cuối ngày**: có cần tự gửi đi (email / Zalo) không, hay mở app xem là đủ?
 - **Mẫu bảng kê chuẩn**: anh 22/12 "note lại phần này chưa làm, t gửi mẫu lại sau" — chờ anh gửi mẫu.
 - **Hoa hồng đóng gói**: anh mở phiên app Kế toán, bảo đọc view `vh_dong_hang_kt` (mục 3o). Phiếu test đã xoá 22/12, view đang trống chờ đơn thật.
 - **SĐT khách cho người đi giao nội bộ**: lịch giao chưa có SĐT khách (app chưa đọc SĐT ở đâu). Anh đồng ý thì em đọc SĐT từ đơn Kiot, chỉ hiện cho tài khoản đăng nhập (không hiện cho mã chung / link công khai).
@@ -288,6 +300,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- Đăng ký vào quy ước Supabase (23/12): hàm `vh_bao_cao`; app đọc thêm `kiot_customers` (SĐT, địa chỉ).
+- 12 cột + báo cáo (mục 3q) CHƯA soát trên đơn thật (app đang chỉ có đơn MẪU), chưa thử điện thoại thật, chưa in giấy thật.
 - Đăng ký vào quy ước Supabase (22/12): hàm `vh_lich`, view `vh_dong_hang_kt` (app Kế toán đọc).
 - Giao vận nội bộ (mục 3m): CHƯA có đơn thật nào chọn "Nội bộ giao" — đợi chuyến đầu tiên rồi soát lịch; chưa thử trên điện thoại thật.
 - Báo Sales chọn 1 đơn thật để đóng thử (Jaycie nhờ) — việc của anh / Sales, app sẵn sàng.
@@ -307,6 +321,8 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **23/12/2026 anh gửi ảnh "Cấu trúc 12 cột chính": "ở mục Quản lý đơn hàng, anh cần chi tiết theo nội dung này luôn"** → bảng đúng 12 cột đó (mục 3q).
+- **23/12/2026 anh gửi ảnh tin Thinh Ho: "Phân quyền cho Quản lý mới nhìn được Bước 3 và B4. Kinh doanh chỉ có nhìn được bước 2 và đến bước 5" · "Báo cáo cuối ngày: tự động tổng hợp theo từng cơ sở, từng nhân sự, từng trạng thái để quản lý kho giảm thao tác thủ công"** → mục 3q.
 - **22/12/2026 anh: THT175 tên đúng là Nguyễn Văn Uân** (không phải Đỗ Văn Văn / Đỗ Văn Uân) → đã sửa danh sách nhân sự, tài khoản, đơn MẪU, file tài khoản.
 - **22/12/2026 anh: "gỡ hết đi trừ mẫu"** → xoá mọi phiếu test, giữ đơn MẪU DH003212.
 - **22/12/2026 anh: "khách cần nhận thôi, k cần yêu cầu xuất ngày … m cứ tự ý thêm vào thế, cái hãng cước cod n là bước khác mà"** → hộp Đề xuất chỉ có ngày khách cần nhận; hãng / cước / COD thuộc bước 06. Không tự ý thêm ô.
@@ -366,6 +382,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **23/12/2026** — Mục 3q. Thử: giao dịch huỷ (12 đơn Kiot qua đủ các bước, 3 tài khoản tạm; vai khác bị chặn 03–04, báo vấn đề không kéo đơn 03 về 02), chụp + bấm nút bằng Chrome ẩn 1600 / 1366 / 390px trên dữ liệu đó. Không ghi đơn thật nào; ảnh, hồ sơ, dữ liệu tạm đã xoá.
 - **22/12/2026** — Xoá 7 phiếu test để chạy thật (DH003306, DH003299, DH003286, DH002916, DH000998, TRF002643, TRF002640), bản sao ở `vh_don_xoa`; còn mỗi đơn MẪU DH003212. Đổi 7 mật khẩu tài khoản vì Claude lỡ in ra phiên làm việc; sửa tên tht25, tht175; đối chiếu 17/17 mật khẩu trong file khớp máy chủ.
 - **22/12/2026** — PWA (mục 3p). Thử bằng Chrome ẩn trên máy: cài được, tải lại lấy bản mới, mất mạng vẫn mở app. CHƯA thử iPhone / Android thật.
 - **22/12/2026** — Lịch Chạy Đơn thay Gantt. Thử: cách tính ngày trong giao dịch huỷ, chụp 1600 + 390px (ngày hẹn giả lập trong trình duyệt), nút Xếp lịch chặn trước khi gửi. CHƯA thử điện thoại thật; 6 đơn đang có đều chưa có ngày nên lịch thật còn trống.
