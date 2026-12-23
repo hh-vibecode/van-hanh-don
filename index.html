@@ -1060,12 +1060,12 @@ function veNhapMa(loi, cheDo) {
   const vao = () => khoa($('nutVao'), async () => {
     if (ma) {
       const m = $('oMa').value.trim(); if (!m) return;
-      maTC = m; tk = null; localStorage.setItem('vh_ma', m); localStorage.removeItem('vh_tk'); chay(); return;
+      maTC = m; tk = null; dcMC = null; localStorage.setItem('vh_ma', m); localStorage.removeItem('vh_tk'); chay(); return;
     }
     const n = $('dnTk').value.trim(), p = $('dnMk').value; if (!n || !p) return;
     const r = await rpc('vh_dang_nhap', { p_nick: n, p_mk: p });
     if (r.loi) { $('maLoi').textContent = r.loi; return; }
-    maTC = r.ma; tk = { nick: r.nick, ten: r.ten, vai: r.vai };
+    maTC = r.ma; tk = { nick: r.nick, ten: r.ten, vai: r.vai }; dcMC = null;   // đổi người → quên quyền của người trước
     localStorage.setItem('vh_ma', maTC); localStorage.setItem('vh_tk', JSON.stringify(tk));
     tenKho = ''; localStorage.removeItem('vh_ten');   // tên gõ tay cũ trên máy → bỏ, nhật ký ghi tên tài khoản
     bao('Xin chào ' + r.ten); chay();
@@ -1076,7 +1076,7 @@ function veNhapMa(loi, cheDo) {
 }
 async function thoat() {
   if (laTK()) { try { await rpc('vh_dang_xuat', { p_ma: maTC }); } catch (_) { /* mất mạng thì thẻ tự hết hạn sau 30 ngày */ } }
-  maTC = ''; tk = null; localStorage.removeItem('vh_ma'); localStorage.removeItem('vh_tk');
+  maTC = ''; tk = null; dcMC = null; localStorage.removeItem('vh_ma'); localStorage.removeItem('vh_tk');
   traiVe = ''; $('trang').innerHTML = ''; datBen('');
   dongHop(); bao('Đã thoát'); chay();
 }

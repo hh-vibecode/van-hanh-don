@@ -388,6 +388,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **23/12/2026 14:30** — Anh hỏi báo cáo ở đâu (nick admin, máy đang vào mã chung). Sửa lỗi: đổi từ mã chung sang tài khoản ở trang khác trang đơn thì menu vẫn ẩn Báo cáo (nhớ `dcMC` của người trước).
 - **23/12/2026 chiều** — Rà phân quyền 5 vai trên máy chủ thật (giao dịch tự huỷ): thấy 3 chỗ hở của mục 3q, đã vá + thử lại đạt. Bỏ nút "Đổi tên người cập nhật".
 - **23/12/2026** — Mục 3q. Thử: giao dịch huỷ (12 đơn Kiot qua đủ các bước, 3 tài khoản tạm; vai khác bị chặn 03–04, báo vấn đề không kéo đơn 03 về 02), chụp + bấm nút bằng Chrome ẩn 1600 / 1366 / 390px trên dữ liệu đó. Không ghi đơn thật nào; ảnh, hồ sơ, dữ liệu tạm đã xoá.
 - **22/12/2026** — Xoá 7 phiếu test để chạy thật (DH003306, DH003299, DH003286, DH002916, DH000998, TRF002643, TRF002640), bản sao ở `vh_don_xoa`; còn mỗi đơn MẪU DH003212. Đổi 7 mật khẩu tài khoản vì Claude lỡ in ra phiên làm việc; sửa tên tht25, tht175; đối chiếu 17/17 mật khẩu trong file khớp máy chủ.
