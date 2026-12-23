@@ -315,7 +315,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- PA3 (mục 3r) CHƯA soát trên đơn thật (app chỉ có đơn MẪU), chưa thử điện thoại thật, chưa in giấy thật; số trung bình ở thẻ "Hiệu quả công việc" chưa kiểm được với dữ liệu thật.
+- PA3 (mục 3r) CHƯA soát trên đơn thật đi hết luồng (đơn thật đầu tiên DH003046 vào 23/12 17:17, theo dõi tới 08), chưa thử điện thoại thật, chưa in giấy thật; số trung bình ở thẻ "Hiệu quả công việc" chưa kiểm được với dữ liệu thật.
 - Đăng ký vào quy ước Supabase (23/12): bảng `vh_van_don`, `vh_kien`, `vh_kien_vd`, `vh_giao`, `vh_canh_so`, `vh_so_sua`, `vh_cau_hinh`, `vh_bc_ghi`; hàm `vh_bang`, `vh_don_them`, `vh_viec`, `vh_bc`; lịch `vh-canh-quet`.
 - Đăng ký vào quy ước Supabase (23/12): hàm `vh_bao_cao`; app đọc thêm `kiot_customers` (SĐT, địa chỉ).
 - Đăng ký vào quy ước Supabase (22/12): hàm `vh_lich`, view `vh_dong_hang_kt` (app Kế toán đọc).
@@ -399,7 +399,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
-- **23/12/2026 17:30** — Mục 3r (Phương án 3). Thử: 58/58 bài kiểm máy chủ + số thanh ngày khớp tài liệu trong giao dịch tự huỷ; chạy trang bằng Chrome ẩn 1726 / 1366 / 390px, 5 vai, 13 gói gửi từ nút bấm chạy lại trên hàm thật đều được; 606 đơn bảng ~0,4 giây. Lỗi tự bắt và sửa: báo cáo tính đơn chưa giao là "giao đủ"; lớp chữ `cam` trùng màn hình camera làm đen trang.
+- **23/12/2026 17:30** — Mục 3r (Phương án 3). Thử: 58/58 bài kiểm máy chủ + số thanh ngày khớp tài liệu trong giao dịch tự huỷ; chạy trang bằng Chrome ẩn 1726 / 1366 / 390px, 5 vai, 13 gói gửi từ nút bấm chạy lại trên hàm thật đều được; 606 đơn bảng ~0,4 giây. **Đã cài CSDL + lên web 17:20**, dữ liệu trước / sau giống hệt (2 đơn, 12 nhật ký, 79 vận đơn). Đơn thật đầu tiên DH003046 vào lúc 17:17, đang ở bước 02. Lỗi tự bắt và sửa: báo cáo tính đơn chưa giao là "giao đủ"; lớp chữ `cam` trùng màn hình camera làm đen trang.
 - **23/12/2026 14:30** — Anh hỏi báo cáo ở đâu (nick admin, máy đang vào mã chung). Sửa lỗi: đổi từ mã chung sang tài khoản ở trang khác trang đơn thì menu vẫn ẩn Báo cáo (nhớ `dcMC` của người trước).
 - **23/12/2026 chiều** — Rà phân quyền 5 vai trên máy chủ thật (giao dịch tự huỷ): thấy 3 chỗ hở của mục 3q, đã vá + thử lại đạt. Bỏ nút "Đổi tên người cập nhật".
 - **23/12/2026** — Mục 3q. Thử: giao dịch huỷ (12 đơn Kiot qua đủ các bước, 3 tài khoản tạm; vai khác bị chặn 03–04, báo vấn đề không kéo đơn 03 về 02), chụp + bấm nút bằng Chrome ẩn 1600 / 1366 / 390px trên dữ liệu đó. Không ghi đơn thật nào; ảnh, hồ sơ, dữ liệu tạm đã xoá.
