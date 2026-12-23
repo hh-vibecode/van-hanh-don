@@ -281,12 +281,22 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - **Vá phân quyền 23/12 chiều** (`supabase-schema-vh-va-quyen.sql`, chạy SAU 12cot): đơn đang chờ điều chuyển (03, hoặc 02 có tick) thì vai khác không ghi được bước 05 trở đi; đơn đang ở 03–04 không kéo về 01 được; không gỡ được ảnh 03–04; phiếu TRF không hiện "cho đơn DH…" với họ. Ngoại lệ giữ nguyên: gắn vận đơn hãng đã lấy hàng (`vh_vd_gan`) vẫn đẩy đơn sang 07.
 - **Mã chung = quyền Thủ kho** (không thấy 03–04, báo cáo). Đã bỏ nút "Đổi tên người cập nhật"; mã chung vẫn hỏi tên 1 lần khi ghi lần đầu trên máy.
 
+## 3r. Phương án 3 — theo tài liệu "SHIDAI-IT-PA3" (23/12/2026 — `supabase-schema-vh-pa3-1/2/3.sql` chạy đúng thứ tự, SAU 12cot + va-quyen; `index.html`)
+Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là lúc đề xuất vào app (`vh_don.len_luc`)**, không phải ngày tạo gốc Kiot.
+- **Trang Đơn hàng**: thanh đầu xanh than, 8 thẻ bước + thẻ Cần chú ý, 1 hàng lọc, thanh ngày (đơn · chờ đóng · chờ giao xe · chưa xuất đủ · quá hạn · Tỷ lệ xuất kho; bấm = lọc), bảng 13 cột đúng px tài liệu (dính tiêu đề + 3 cột đầu). Menu trái ẩn ở trang này, mở bằng ☰.
+  RPC `vh_bang` (thay `vh_ds` cho trang này), `vh_don_them` (việc, kiện, vận đơn, lần giao, cảnh báo, sổ sửa), `vh_viec` (vận đơn, cước, COD, phân công, xử lý cảnh báo, chuyển việc, mốc, ghi chú báo cáo), `vh_bc` (báo cáo).
+- **Kiện / vận đơn**: `vh_kien` (mã `<đơn>-K01` cố định), `vh_van_don`, `vh_kien_vd` (1 kiện 1 vận đơn hiệu lực, khoá ở CSDL), `vh_giao` (từng lần giao). 08 chỉ chốt khi kho giao đủ + khách nhận đủ nguyên vẹn; thiếu / hỏng / sai → "Lưu, giữ đơn mở".
+- **Cước / COD**: cước đặt ≠ cước thực tế → cảnh báo lệch, Kế toán ghi kết quả. Hãng báo đã trả COD vẫn chỉ là "chờ đối soát"; Kế toán nhập thu, khấu trừ, thực nhận, mã giao dịch khớp mới "đã đối soát"; lệch thì bắt buộc người + hạn.
+- **Cảnh báo** `vh_canh_so`, quét `vh-canh-quet` 5 phút / lần; mốc + giờ làm việc + ngày nghỉ sửa ở menu "Mốc cảnh báo" (Quản trị). Mặc định T2–T7 8:00–17:30, nghỉ 12:00–13:30 (tài liệu không cho giờ).
+- **Quyền kiểm ở máy chủ**: KD 01, 08 · Kho 02, 03, 04, 05, 07 · Kế toán 04, 06, cước, COD · Quản lý mọi bước. **03–04 nay Kho + Kế toán thấy** (theo tài liệu); KD + mã chung vẫn không thấy. Mã chung = quyền Kho. Nhân sự bán hàng / CSKH có vai Kho được làm cả phần KD. Báo cáo: Quản lý / Quản trị.
+  Sổ sửa cũ → mới: `vh_so_sua`. Khoá tài khoản / cho nghỉ thì hỏi chuyển việc đang mở trước.
+- **Quy ước tính**: "đang soạn" = đã có ảnh / video đóng; "tạm dừng" = có phát sinh chưa xử lý và chưa bàn giao; đơn MẪU ghim đầu, không tính số. Cần chú ý lấy mọi ngày tạo và ghi rõ phạm vi.
+- Mã sàn dài (DHSPE_…) hiện 2 dòng cho đủ mã. Lớp CSS `cam` là màn hình camera — KHÔNG dùng làm lớp màu chữ (dùng `chu-cam`).
+- Sao lưu trước khi cài: `vh_don_bk_1223`, `vh_buoc_bk_1223`, `vh_vd_bk_1223` (xoá sau khi chạy ổn ~2 tuần).
+
 ## 4. ĐANG CHỜ ANH
-- **Ghi theo vai (rà 23/12)**: ngoài 03–04, mọi vai vẫn ghi được mọi bước (KD bấm được cả đóng hàng, đặt VC). Có khoá theo bộ phận không?
+- **PA3: giờ làm việc** để tính hạn nội bộ đang đặt T2–T7 8:00–17:30, nghỉ trưa 12:00–13:30. Đúng giờ kho chưa?
 - **Mã chung** còn bật; ai có mã là ghi được 01, 02, 05–08. Nhân sự đã có tài khoản riêng → có tắt không?
-- **Vũ Hoàng Xuân (Giám sát Cửa hàng)** đang là Thủ kho nên không thấy 03–04. Có nâng lên Quản lý không?
-- **Khoá bước 03–04 (23/12)**: em hiểu "Quản lý mới nhìn được" là Thủ kho + Kế toán cũng không thấy. Thủ kho cần làm 03–04 thì anh báo để mở.
-- **Đối soát COD** hãng khác / nội bộ giao: có cần nút cho Kế toán bấm "Đã đối soát" không?
 - **Báo cáo cuối ngày**: có cần tự gửi đi (email / Zalo) không, hay mở app xem là đủ?
 - **Mẫu bảng kê chuẩn**: anh 22/12 "note lại phần này chưa làm, t gửi mẫu lại sau" — chờ anh gửi mẫu.
 - **Hoa hồng đóng gói**: anh mở phiên app Kế toán, bảo đọc view `vh_dong_hang_kt` (mục 3o). Phiếu test đã xoá 22/12, view đang trống chờ đơn thật.
@@ -305,8 +315,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- PA3 (mục 3r) CHƯA soát trên đơn thật (app chỉ có đơn MẪU), chưa thử điện thoại thật, chưa in giấy thật; số trung bình ở thẻ "Hiệu quả công việc" chưa kiểm được với dữ liệu thật.
+- Đăng ký vào quy ước Supabase (23/12): bảng `vh_van_don`, `vh_kien`, `vh_kien_vd`, `vh_giao`, `vh_canh_so`, `vh_so_sua`, `vh_cau_hinh`, `vh_bc_ghi`; hàm `vh_bang`, `vh_don_them`, `vh_viec`, `vh_bc`; lịch `vh-canh-quet`.
 - Đăng ký vào quy ước Supabase (23/12): hàm `vh_bao_cao`; app đọc thêm `kiot_customers` (SĐT, địa chỉ).
-- 12 cột + báo cáo (mục 3q) CHƯA soát trên đơn thật (app đang chỉ có đơn MẪU), chưa thử điện thoại thật, chưa in giấy thật.
 - Đăng ký vào quy ước Supabase (22/12): hàm `vh_lich`, view `vh_dong_hang_kt` (app Kế toán đọc).
 - Giao vận nội bộ (mục 3m): CHƯA có đơn thật nào chọn "Nội bộ giao" — đợi chuyến đầu tiên rồi soát lịch; chưa thử trên điện thoại thật.
 - Báo Sales chọn 1 đơn thật để đóng thử (Jaycie nhờ) — việc của anh / Sales, app sẵn sàng.
@@ -323,9 +334,9 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Thử trên điện thoại thật (chụp / quay, tải video lớn qua 4G).
 - Để sau (anh chưa chốt làm, 15/12): mã kiện riêng + in tem 100×150, Zalo OA báo khách, quy trình 10 bước / khu tập kết, thao tác ghi sang Nhất Tín (in đơn, yêu cầu hoàn, huỷ).
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
-- Khoá ghi theo vai (KD 01/08, KT 06, Kho còn lại) — khi anh muốn.
 
 ## 6. ĐÃ CHỐT
+- **23/12/2026 anh gửi ảnh mẫu Phương án 3 + PDF "SHIDAI-IT-PA3": "trừ phần ngày tạo đơn vẫn theo rule cũ ra, làm theo các yêu cầu này, làm đúng yêu cầu"** → làm đúng tài liệu (mục 3r), thay bảng 12 cột và chốt "03–04 chỉ Quản lý".
 - **23/12/2026 anh: nút "Đổi tên người cập nhật" → "cái này tác dụng gì đây, bỏ đi"** → đã bỏ ở menu trái + menu điện thoại.
 - **23/12/2026 anh gửi ảnh "Cấu trúc 12 cột chính": "ở mục Quản lý đơn hàng, anh cần chi tiết theo nội dung này luôn"** → bảng đúng 12 cột đó (mục 3q).
 - **23/12/2026 anh gửi ảnh tin Thinh Ho: "Phân quyền cho Quản lý mới nhìn được Bước 3 và B4. Kinh doanh chỉ có nhìn được bước 2 và đến bước 5" · "Báo cáo cuối ngày: tự động tổng hợp theo từng cơ sở, từng nhân sự, từng trạng thái để quản lý kho giảm thao tác thủ công"** → mục 3q.
@@ -388,6 +399,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **23/12/2026 17:30** — Mục 3r (Phương án 3). Thử: 58/58 bài kiểm máy chủ + số thanh ngày khớp tài liệu trong giao dịch tự huỷ; chạy trang bằng Chrome ẩn 1726 / 1366 / 390px, 5 vai, 13 gói gửi từ nút bấm chạy lại trên hàm thật đều được; 606 đơn bảng ~0,4 giây. Lỗi tự bắt và sửa: báo cáo tính đơn chưa giao là "giao đủ"; lớp chữ `cam` trùng màn hình camera làm đen trang.
 - **23/12/2026 14:30** — Anh hỏi báo cáo ở đâu (nick admin, máy đang vào mã chung). Sửa lỗi: đổi từ mã chung sang tài khoản ở trang khác trang đơn thì menu vẫn ẩn Báo cáo (nhớ `dcMC` của người trước).
 - **23/12/2026 chiều** — Rà phân quyền 5 vai trên máy chủ thật (giao dịch tự huỷ): thấy 3 chỗ hở của mục 3q, đã vá + thử lại đạt. Bỏ nút "Đổi tên người cập nhật".
 - **23/12/2026** — Mục 3q. Thử: giao dịch huỷ (12 đơn Kiot qua đủ các bước, 3 tài khoản tạm; vai khác bị chặn 03–04, báo vấn đề không kéo đơn 03 về 02), chụp + bấm nút bằng Chrome ẩn 1600 / 1366 / 390px trên dữ liệu đó. Không ghi đơn thật nào; ảnh, hồ sơ, dữ liệu tạm đã xoá.
