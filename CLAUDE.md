@@ -49,7 +49,7 @@ Máy anh không có node / gh: `ELECTRON_RUN_AS_NODE=1 "D:/Microsoft VS Code/Cod
 Khoá cục bộ: `vh-keys.local.txt` (`SUPABASE_ACCESS_TOKEN`, `GITHUB_TOKEN`) — `scripts/khoa.js` đọc, không in.
 Chạy SQL: `scripts/sql.js <file.sql>` · Edge: `scripts/trien-khai-edge.js vh-api` · đặt mã chung: `scripts/dat-ma.js`
 (1 mã cho mọi nhân sự, lưu `vh-ma.local.txt`, không in, không ghi vào repo) · tạo repo + Pages + đẩy main: `scripts/tao-repo.js`. Web: https://hh-vibecode.github.io/van-hanh-don/
-Phân quyền: tài khoản RIÊNG của app (`vh_tk`, admin = Quản trị) + mã chung (tắt được) — KHÔNG dùng tài khoản app MKT (anh chốt 14/12). Chi tiết `VIEC.md` mục 3, quyền từng bước mục 3r.
+Phân quyền: tài khoản RIÊNG của app (`vh_tk`, admin = Quản trị); mã chung ĐÃ TẮT 23/12 — KHÔNG dùng tài khoản app MKT (anh chốt 14/12). Chi tiết `VIEC.md` mục 3, quyền từng bước mục 3r.
 **Đẩy mã: `git push` thường** (Git Credential Manager đã có tài khoản `hh-vibecode`). KHÔNG BAO GIỜ đẩy bằng URL chứa token
 (`https://x-access-token:...@github.com`): 09/12 làm vậy → GCM lưu thêm tài khoản "x-access-token" → VS Code bật hộp
 "Select an account" mỗi lần đồng bộ. Lỡ bị thì gỡ: `git credential-manager github logout x-access-token`.

@@ -1124,6 +1124,7 @@ function veNhapMa(loi, cheDo) {
   vaiHT = ''; dcMC = null; bpHT = null; veDau();
   document.body.classList.add('chua-vao'); traiVe = ''; ctMa = ''; ctVd = ''; ctDuLieu = null; datBen('');
   const ma = cheDo === 'ma';
+  if (loi && /Sai mã truy cập/.test(loi)) { loi = 'Mã chung không dùng được nữa. Đăng nhập bằng tài khoản riêng.'; maTC = ''; tk = null; localStorage.removeItem('vh_ma'); localStorage.removeItem('vh_tk'); }   // quên mã cũ trên máy, khỏi tự gọi lại
   if (loi && /hết hạn/.test(loi)) { maTC = ''; tk = null; localStorage.removeItem('vh_ma'); localStorage.removeItem('vh_tk'); }
   $('trang').innerHTML = `<div class="the" style="max-width:380px;margin:40px auto;border-top:4px solid var(--tht)">
     <div style="text-align:center;margin:4px 0 6px"><svg style="width:64px;height:64px" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="dnV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4c534"/><stop offset="1" stop-color="#e8912a"/></linearGradient><linearGradient id="dnL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fb04a"/><stop offset="1" stop-color="#1f7a3a"/></linearGradient></defs><circle cx="20" cy="20" r="18.5" fill="#0f4d2c" stroke="#f2c230" stroke-width="1.6"/><path d="M20 7.5l5.6 8.3L20 24.2l-5.6-8.4z" fill="url(#dnV)"/><path d="M13.6 17.4l6.8 9.6 4.3 5.4H8.2z" fill="url(#dnL)"/><path d="M26.4 17.4l5.4 15H23l-1.3-1.8z" fill="#2f7fa3"/></svg></div>
@@ -1133,9 +1134,8 @@ function veNhapMa(loi, cheDo) {
          <label class="mo" style="display:block;margin-top:8px">Mật khẩu</label><input type="password" id="dnMk" autocomplete="current-password">`}
     <div class="tai" id="maLoi" style="color:#b91c1c;text-align:center">${esc(loi && !/^(Nhập mã|Đăng nhập để)/.test(loi) ? loi : '')}</div>
     <button class="nut dam to" style="width:100%" id="nutVao">${ma ? 'Vào' : 'Đăng nhập'}</button>
-    <div style="text-align:center;margin-top:8px"><button class="nut nho nhe" id="nutDoiCach">${ma ? 'Đăng nhập tài khoản' : 'Vào bằng mã chung'}</button></div>
     </div>`;
-  $('nutDoiCach').onclick = () => veNhapMa('', ma ? 'tk' : 'ma');
+  // Mã chung tắt 23/12 (anh Hải): đã gỡ nút "Vào bằng mã chung". Bật lại thì thêm nút gọi veNhapMa('', 'ma').
   const vao = () => khoa($('nutVao'), async () => {
     if (ma) {
       const m = $('oMa').value.trim(); if (!m) return;

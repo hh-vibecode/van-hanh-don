@@ -296,7 +296,6 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 
 ## 4. ĐANG CHỜ ANH
 - **PA3: giờ làm việc** để tính hạn nội bộ đang đặt T2–T7 8:00–17:30, nghỉ trưa 12:00–13:30. Đúng giờ kho chưa?
-- **Mã chung** còn bật; ai có mã là ghi được 01, 02, 05–08. Nhân sự đã có tài khoản riêng → có tắt không?
 - **Báo cáo cuối ngày**: có cần tự gửi đi (email / Zalo) không, hay mở app xem là đủ?
 - **Mẫu bảng kê chuẩn**: anh 22/12 "note lại phần này chưa làm, t gửi mẫu lại sau" — chờ anh gửi mẫu.
 - **Hoa hồng đóng gói**: anh mở phiên app Kế toán, bảo đọc view `vh_dong_hang_kt` (mục 3o). Phiếu test đã xoá 22/12, view đang trống chờ đơn thật.
@@ -336,6 +335,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **23/12/2026 anh: "tắt mã chung đi"** → xoá mã trong `vh_ma`, gỡ nút "Vào bằng mã chung" ở màn đăng nhập; từ nay chỉ vào bằng tài khoản riêng. Mọi chỗ ghi "mã chung" ở các mục trên là chuyện cũ. `supabase-schema-vh-tat-ma-chung.sql`: mã đã tắt thì mã cũ bị từ chối mà không tính lượt sai (kẻo tab cũ tự gọi lại làm khoá 15 phút cả mạng của kho). Bật lại: đặt mã ở menu Tài khoản & mã chung + thêm lại nút.
 - **23/12/2026 anh gửi ảnh mẫu Phương án 3 + PDF "SHIDAI-IT-PA3": "trừ phần ngày tạo đơn vẫn theo rule cũ ra, làm theo các yêu cầu này, làm đúng yêu cầu"** → làm đúng tài liệu (mục 3r), thay bảng 12 cột và chốt "03–04 chỉ Quản lý".
 - **23/12/2026 anh: nút "Đổi tên người cập nhật" → "cái này tác dụng gì đây, bỏ đi"** → đã bỏ ở menu trái + menu điện thoại.
 - **23/12/2026 anh gửi ảnh "Cấu trúc 12 cột chính": "ở mục Quản lý đơn hàng, anh cần chi tiết theo nội dung này luôn"** → bảng đúng 12 cột đó (mục 3q).
@@ -399,6 +399,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **23/12/2026 17:25** — Tắt mã chung. Thử: mã cũ bị từ chối cả xem lẫn ghi, không tăng lượt sai; 5 vai tài khoản vẫn vào được; máy còn nhớ mã cũ tự hiện ô đăng nhập.
 - **23/12/2026 17:30** — Mục 3r (Phương án 3). Thử: 58/58 bài kiểm máy chủ + số thanh ngày khớp tài liệu trong giao dịch tự huỷ; chạy trang bằng Chrome ẩn 1726 / 1366 / 390px, 5 vai, 13 gói gửi từ nút bấm chạy lại trên hàm thật đều được; 606 đơn bảng ~0,4 giây. **Đã cài CSDL + lên web 17:20**, dữ liệu trước / sau giống hệt (2 đơn, 12 nhật ký, 79 vận đơn). Đơn thật đầu tiên DH003046 vào lúc 17:17, đang ở bước 02. Lỗi tự bắt và sửa: báo cáo tính đơn chưa giao là "giao đủ"; lớp chữ `cam` trùng màn hình camera làm đen trang.
 - **23/12/2026 14:30** — Anh hỏi báo cáo ở đâu (nick admin, máy đang vào mã chung). Sửa lỗi: đổi từ mã chung sang tài khoản ở trang khác trang đơn thì menu vẫn ẩn Báo cáo (nhớ `dcMC` của người trước).
 - **23/12/2026 chiều** — Rà phân quyền 5 vai trên máy chủ thật (giao dịch tự huỷ): thấy 3 chỗ hở của mục 3q, đã vá + thử lại đạt. Bỏ nút "Đổi tên người cập nhật".
