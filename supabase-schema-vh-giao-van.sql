@@ -2,6 +2,7 @@
 -- Jaycie: "có cả trường hợp nhân sự nội bộ của mình đi giao trực tiếp cho khách nữa chứ ko phải mỗi bên thứ 3. khả năng cần tách thêm 1 mục giao vận để nắm lịch nữa"
 -- Dữ liệu: đơn có hang_vc = 'tugiao' (bước 06 chọn "Nội bộ giao"). Lịch nằm trong vh_don.ct -> 'dat_vc': nguoi_giao, hen_giao (ISO +07:00), ghi_giao.
 -- Không thêm bảng / cột mới. Chỉ ĐỌC qua vh__loc (vh_don + kiot_orders chỉ đọc).
+-- 24/12: đơn đã xong / hoàn mà không có giờ hẹn → nằm ở NGÀY XONG (trước đó bị rơi khỏi lịch, anh thử DH000675 không thấy).
 -- Hiện: đơn hẹn giao trong [p_tu, p_den] + MỌI đơn chưa giao xong mà chưa hẹn giờ hoặc đã quá hẹn (không để sót). Tối đa 300 dòng.
 
 create or replace function public.vh_giao_lich(p_ma text, p_tu date, p_den date, p_cs text default '', p_tim text default '') returns jsonb
@@ -15,10 +16,11 @@ begin
       case when l.ct -> 'dat_vc' ->> 'hen_giao' ~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}' then (l.ct -> 'dat_vc' ->> 'hen_giao')::timestamptz end hen,
       coalesce(nullif(l.ct -> 'dat_vc' ->> 'nguoi_giao', ''), nullif(l.ct -> 'ban_giao' ->> 'xac_nhan', '')) ng,
       case when l.buoc = 'khach_nhan' then 'xong' when l.buoc = 'hoan' then 'hoan'
-           when l.buoc in ('da_gui', 'dang_giao', 'da_giao') then 'dang' else 'cho' end tt
+           when l.buoc in ('da_gui', 'dang_giao', 'da_giao') then 'dang' else 'cho' end tt,
+      case when l.buoc in ('khach_nhan', 'hoan') then (select min(k.luc) from vh_buoc k where k.ma_dh = l.ma_dh and k.buoc = l.buoc) end luc_xong
     from vh__loc(date '2000-01-01', date '2100-01-01', p_tim, false) l
     where l.hang_vc = 'tugiao' and l.buoc <> 'huy' and l.ma_dh not in (select ma_dh from vh_don where mau)),
-  b as (select a.*, (a.hen at time zone 'Asia/Ho_Chi_Minh')::date ngay_hen,
+  b as (select a.*, (coalesce(a.hen, a.luc_xong) at time zone 'Asia/Ho_Chi_Minh')::date ngay_hen,
           a.tt in ('cho', 'dang') and a.hen < now() qua_hen from a),
   x0 as (select * from b where (b.ngay_hen between p_tu and p_den) or (b.tt in ('cho', 'dang') and (b.hen is null or b.ngay_hen < p_tu))),
   x as (select * from x0 where coalesce(p_cs, '') = '' or x0.chi_nhanh = p_cs)
@@ -41,9 +43,9 @@ begin
                'dia_chi', case when v in ('kho', 'nv') then p.dia_chi end,
                'cod', case when v in ('kho', 'nv') then p.ct -> 'dat_vc' -> 'cod' end,
                'so_kien', p.so_kien, 'hen', p.hen, 'qua_hen', p.qua_hen, 'nguoi_giao', p.ng, 'ghi_giao', p.ct -> 'dat_vc' ->> 'ghi_giao',
-               'luc_xong', (select max(k.luc) from vh_buoc k where k.ma_dh = p.ma_dh and k.buoc = 'khach_nhan'))
-             order by p.hen nulls first, p.ma_dh)
-             from (select * from x order by x.hen nulls first, x.ma_dh limit 300) p), '[]'))
+               'luc_xong', p.luc_xong)
+             order by coalesce(p.hen, p.luc_xong) nulls first, p.ma_dh)
+             from (select * from x order by coalesce(x.hen, x.luc_xong) nulls first, x.ma_dh limit 300) p), '[]'))
   into r;
   return r;
 end $function$;

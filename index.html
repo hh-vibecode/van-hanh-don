@@ -737,7 +737,7 @@ body:has(.ban-moi:not(.an)) .bao{transform:translate(-50%,-58px)}
 @media (max-width:999px){.thu-muc{padding:0 2px}.tm-o{padding:9px 12px 10px;font-size:14px}.tm-o.tat{margin-left:0}}
 .nut-xoa{color:#a8231a!important;border-color:#f1b7b2!important}.nut-xoa:hover{background:#fdecea!important}
 /* Giao vận nội bộ (21/12) */
-.dc{display:contents}.o-gv .chi-nb{display:none}.o-gv.gv-nb .chi-nb{display:contents}.o-gv.gv-nb .chi-hang{display:none}
+.dc{display:contents}.o-gv .chi-nb{display:none}.o-gv.gv-nb .chi-nb{display:contents}.o-gv.gv-nb .chi-hang,.o-gv.gv-nb~.chi-hang{display:none}
 .gv-ds{padding:0 14px 14px}
 .gv-nhom{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;padding:8px 12px;border-radius:8px;background:#e8ecf3;color:#1f2a44;font-weight:700;font-size:14px}
 .gv-nhom.tre{background:#fde3e1;color:#9b1c13}
@@ -1611,7 +1611,7 @@ async function taiGiaoVan() {
   const nhom = new Map(), ngayVN = s => new Date(new Date(s).getTime() + 7 * 3600e3).toISOString().slice(0, 10);
   const THU = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
   for (const d of ds) {
-    const k = !d.hen ? '0' : ngayVN(d.hen) < locGV.tu ? '1' : ngayVN(d.hen);
+    const l = d.hen || d.luc_xong, k = !l ? '0' : ngayVN(l) < locGV.tu ? '1' : ngayVN(l);   // xong mà không hẹn giờ → nằm ở ngày xong
     if (!nhom.has(k)) nhom.set(k, []); nhom.get(k).push(d);
   }
   const tenNhom = k => k === '0' ? 'Chưa hẹn giờ giao' : k === '1' ? 'Quá giờ hẹn, chưa giao xong'
@@ -1619,7 +1619,7 @@ async function taiGiaoVan() {
   const gioHen = s => { const d = new Date(new Date(s).getTime() + 7 * 3600e3); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
   const dong = d => { const [tt, m] = TT_GV[d.tt] || ['', 'xam'];
     return `<div class="gv-dong dong${d.qua_hen ? ' gv-tre' : ''}" data-ma="${esc(d.ma_dh)}">
-      <div class="gv-gio">${d.hen ? `<b class="so">${gioHen(d.hen)}</b>${ngayVN(d.hen) < locGV.tu ? `<span class="phu">${gio(d.hen).slice(0, 5)}</span>` : ''}` : '<span class="phu">—</span>'}</div>
+      <div class="gv-gio">${d.hen ? `<b class="so">${gioHen(d.hen)}</b>${ngayVN(d.hen) < locGV.tu ? `<span class="phu">${gio(d.hen).slice(0, 5)}</span>` : ''}` : d.luc_xong ? `<b class="so">${gioHen(d.luc_xong)}</b><span class="phu">${d.tt === 'hoan' ? 'hoàn' : 'giao xong'}</span>` : '<span class="phu">—</span>'}</div>
       <div class="gv-nd"><div><b class="ma">${esc(d.ma_dh)}</b> <span class="pill t-${m}">${esc(tt)}</span>${d.qua_hen ? ' ' + canhTag('tre_hen', 'quá giờ hẹn') : ''} <span class="phu">${esc(BUOC[d.buoc] || '')}</span></div>
         <div class="dam">${esc(d.khach || '')}</div>
         <div class="phu">${esc([d.dia_chi, d.khu_vuc].filter(Boolean).join(' – '))}</div>
@@ -2241,7 +2241,7 @@ function ganSp(khung, hang) {
 }
 const oGc = goiY => `<input type="text" data-gc maxlength="200" placeholder="${esc(goiY || 'Ghi chú (tuỳ chọn)')}" style="margin-top:8px">`;
 // Gom các ô data-f trong 1 khu → { ct: {...}, cot: {...} }; ô trống bỏ qua (lưu lại bước = thay cả khối của bước đó).
-document.addEventListener('change', e => { const x = e.target; if (!x.matches || !x.matches('.o-gv [data-f="#hang_vc"]')) return; x.closest('.o-gv').classList.toggle('gv-nb', x.value === 'tugiao'); });
+document.addEventListener('change', e => { const x = e.target; if (!x.matches || !x.matches('.o-gv [data-f="#hang_vc"],.o-gv [data-f="hang_vc"]')) return; x.closest('.o-gv').classList.toggle('gv-nb', x.value === 'tugiao'); });
 function layO(khu) {
   const ct = {}, cot = {};
   khu.querySelectorAll('[data-f]').forEach(x => {
@@ -2417,10 +2417,10 @@ function vePhieu(r, moc) {
         <div class="dc chi-hang">${oChu('Mã vận đơn', '#ma_van_don', d.ma_van_don, 'Nhập / dán mã', 'autocapitalize="characters"')}</div>
         <div class="dc chi-nb">${oNguoi('Người đi giao', 'nguoi_giao', dv.nguoi_giao, '', 'Vận hành')}${oGio('Hẹn giao lúc', 'hen_giao', dv.hen_giao)}
           ${oChu('Xe / ghi chú chuyến giao', 'ghi_giao', dv.ghi_giao, 'vd xe tải 29C…, gọi khách trước 30 phút')}</div>
-        ${oTien('Cước đặt (đ)', 'cuoc', dv.cuoc, 'vd 185.000')}${oChon('Thanh toán cho hãng', 'tra_cuoc', dv.tra_cuoc || yc.tra_cuoc, [['', '—'], ['khach', 'Khách'], ['shop', 'Shop']])}${oChon('Bên chịu phí cuối cùng', 'chiu_phi', dv.chiu_phi || dv.tra_cuoc || yc.tra_cuoc, [['', '—'], ['khach', 'Khách'], ['shop', 'Shop'], ['hang', 'Hãng']])}
+        <div class="dc chi-hang">${oTien('Cước đặt (đ)', 'cuoc', dv.cuoc, 'vd 185.000')}${oChon('Thanh toán cho hãng', 'tra_cuoc', dv.tra_cuoc || yc.tra_cuoc, [['', '—'], ['khach', 'Khách'], ['shop', 'Shop']])}${oChon('Bên chịu phí cuối cùng', 'chiu_phi', dv.chiu_phi || dv.tra_cuoc || yc.tra_cuoc, [['', '—'], ['khach', 'Khách'], ['shop', 'Shop'], ['hang', 'Hãng']])}</div>
         ${oTien('COD (đ)', 'cod', dv.cod != null ? dv.cod : yc.cod)}${s[5].tt !== 'dang' && d.ma_van_don ? oChu('Lý do nếu đổi mã / đổi hãng', 'ly_do', '') : ''}<div class="dc chi-hang">${oGio('Dự kiến lấy hàng', 'du_kien_lay', dv.du_kien_lay)}</div></div>
-      ${khuTep('dat_vc', 'Vận đơn đính kèm', 1)}${nutLuu(s[5].tt === 'dang', 'da_dat_vc', 'dat_vc', '✓ Xác nhận đã đặt vận chuyển')}
-      <div class="mo">Nhất Tín · GHN · Viettel Post: app tự theo dõi trạng thái sau khi lưu mã.</div>`
+      <div class="${r.tep.some(t => t.giai_doan === 'dat_vc') ? '' : 'chi-hang'}">${khuTep('dat_vc', 'Vận đơn đính kèm', 1)}</div>${nutLuu(s[5].tt === 'dang', 'da_dat_vc', 'dat_vc', '✓ Xác nhận đã đặt vận chuyển')}
+      <div class="mo chi-hang">Nhất Tín · GHN · Viettel Post: app tự theo dõi trạng thái sau khi lưu mã.</div>`
     : `<div class="luoi-tt">${tt('Hãng', esc(tenHang(d.hang_vc)) || '—')}${d.hang_vc === 'tugiao' ? tt('Người đi giao', esc(dv.nguoi_giao || '')) + tt('Hẹn giao', dv.hen_giao ? gio(dv.hen_giao) + tre(dv.hen_giao, !['khach_nhan', 'hoan'].includes(b), 0) : '<span class="mo">chưa hẹn</span>') + tt('Xe / ghi chú', esc(dv.ghi_giao || '')) : tt('Mã vận đơn', d.ma_van_don ? '<b>' + esc(d.ma_van_don) + '</b>' : '—')}${tt('Cước đặt', tien_(dv.cuoc))}
         ${tt('Thanh toán cho hãng', esc({ khach: 'Khách', shop: 'Shop' }[dv.tra_cuoc] || ''))}${tt('Bên chịu phí cuối cùng', esc({ khach: 'Khách', shop: 'Shop', hang: 'Hãng' }[dv.chiu_phi || dv.tra_cuoc] || ''))}${tt('COD', tien_(dv.cod))}${tt('Dự kiến lấy hàng', dv.du_kien_lay ? gio(dv.du_kien_lay) + tre(dv.du_kien_lay, b === 'da_dat_vc', 3600e3) : '')}
         ${tt('Kế toán', ai(lan('da_dat_vc')))}</div>${khuTep('dat_vc', 'Vận đơn đính kèm')}${d.so_kien ? `<div class="hang-nut"><button type="button" class="nut nho" data-in-tem>In tem dán thùng (${d.so_kien} kiện)</button></div>` : ''}${suaDuoc(5) ? nutSua(5) : ''}`);
@@ -2430,7 +2430,7 @@ function vePhieu(r, moc) {
         <b>${esc(x.ma_van_don)}</b>${badgeNhom(x.nhom)}${x.so_kien ? `<span class="so">${x.so_kien} kiện</span>` : ''}<span class="mo">${esc(x.vc_tt || '')}</span></a>`).join('')}</div>
       ${d.so_kien && d.kien_gui != null && (them.vdon || []).filter(v => v.hieu_luc).length < 2 ? `<div class="kien-o" style="margin-top:8px">Hãng nhận <span class="so">${d.kien_gui}/${d.so_kien}</span> kiện
         ${d.kien_gui < d.so_kien ? canhTag('thieu_kien', 'thiếu ' + (d.so_kien - d.kien_gui) + ' kiện') : ''}</div>` : ''}` : '';
-  const vcKhoi = !nb && (d.ma_van_don || d.vc_tt) ? `<div class="h-kh">Hãng vận chuyển</div>
+  const vcKhoi = !nb && (d.hang_vc !== 'tugiao' || dsVdDon.length) && (d.ma_van_don || d.vc_tt) ? `<div class="h-kh">Hãng vận chuyển</div>
       ${api ? `<div class="mo" style="margin-bottom:6px">${pill('xanh', 'Tự cập nhật từ ' + tenHang(d.hang_vc))} kiểm ${d.vc_kiem ? gio(d.vc_kiem) : 'chưa kiểm'}${d.vc_loi ? ` · <span class="canh">${esc(d.vc_loi)}</span>` : ''}</div>` : ''}
       <div class="luoi-tt">${tt('Trạng thái hãng', d.vc_tt ? `<b class="${lo ? 'canh' : ''}">${esc(d.vc_tt)}</b>${d.vc_luc ? ' · ' + gio(d.vc_luc) : ''}` : '<span class="mo">chưa có</span>')}
         ${tt('Ngày giao dự kiến', d.vc_du_kien && !['da_giao', 'khach_nhan', 'hoan'].includes(b) ? gio(d.vc_du_kien) + (d.canh === 'qua_hen' ? ' ' + canhTag('qua_hen', 'quá hạn') : '') : '')}
@@ -2599,10 +2599,11 @@ function ganThem(r) {
     if (k === 'huy') return hopNhap(`Huỷ / phí huỷ, hoàn ${esc(m)}`, `${oChu('Lý do *', 'ly_do', v.ly_do || '')}<div class="luoi-2">${oTien('Phí huỷ thực tế (đ)', 'phi_huy', v.phi_huy)}${oTien('Phí hoàn thực tế (đ)', 'phi_hoan', v.phi_hoan)}</div>${oChu('Số chứng từ (bắt buộc khi có phí)', 'chung_tu', v.chung_tu || '')}${v.hieu_luc ? oHop('Huỷ vận đơn này (kiện trở về chưa gắn vận đơn)', 'ngung', false) : ''}`, '✓ Lưu', async ct => { await viecGhi('vd_huy', { ma_van_don: m, ...ct }); bao('Đã lưu'); });
     const thay = k === 'thay', them = k === 'them', mv = them || thay ? '' : m;
     const gan = z => z.mvd === mv && !!mv || (them && !z.mvd);
-    hopNhap(them ? 'Thêm vận đơn' : thay ? `Thay mã ${esc(m)}` : `Sửa vận đơn ${esc(m)}`, `<div class="luoi-2">${oHang('Hãng vận chuyển', 'hang_vc', them ? '' : v.hang_vc)}${k === 'sua' ? '' : oChu(thay ? 'Mã vận đơn mới *' : 'Mã vận đơn *', 'ma_van_don', '', '', 'autocapitalize="characters"')}
-        ${oTien('Cước đặt (đ)', 'cuoc_dat', thay ? '' : v.cuoc_dat)}${oTien('Cước thực tế (đ)', 'cuoc_tt', thay ? '' : v.cuoc_tay, v.cuoc_tt && !thay ? 'hãng báo ' + so(v.cuoc_tt) : 'chưa có')}${oChon('Thanh toán cho hãng', 'tra_hang', v.tra_hang, BEN)}${oChon('Bên chịu phí cuối cùng', 'chiu_phi', v.chiu_phi, BEN.concat([['hang', 'Hãng']]))}${oTien('COD của vận đơn này (đ)', 'cod', them ? 0 : v.cod)}</div>
+    hopNhap(them ? 'Thêm vận đơn' : thay ? `Thay mã ${esc(m)}` : `Sửa vận đơn ${esc(m)}`, `<div class="luoi-2 o-gv${!them && v.hang_vc === 'tugiao' ? ' gv-nb' : ''}">${oHang('Hãng vận chuyển', 'hang_vc', them ? '' : v.hang_vc)}${k === 'sua' ? '' : oChu(thay ? 'Mã vận đơn mới *' : 'Mã vận đơn *', 'ma_van_don', '', '', 'autocapitalize="characters"')}
+        <div class="dc chi-hang">${oTien('Cước đặt (đ)', 'cuoc_dat', thay ? '' : v.cuoc_dat)}${oTien('Cước thực tế (đ)', 'cuoc_tt', thay ? '' : v.cuoc_tay, v.cuoc_tt && !thay ? 'hãng báo ' + so(v.cuoc_tt) : 'chưa có')}${oChon('Thanh toán cho hãng', 'tra_hang', v.tra_hang, BEN)}${oChon('Bên chịu phí cuối cùng', 'chiu_phi', v.chiu_phi, BEN.concat([['hang', 'Hãng']]))}</div>${oTien('COD của vận đơn này (đ)', 'cod', them ? 0 : v.cod)}</div>
       ${thay ? oChu('Lý do thay *', 'ly_do', '') : ks.length ? `<div class="h-kh">Kiện thuộc vận đơn này</div>${chonKien('vd', ks, gan)}` : ''}`, '✓ Lưu', async (ct, khu) => {
       const ma = k === 'sua' ? m : String(ct.ma_van_don || '').toUpperCase(); if (!ma) throw new Error('Nhập mã vận đơn'); if (thay && !ct.ly_do) throw new Error('Nhập lý do thay mã');
+      if (ct.hang_vc === 'tugiao') ['cuoc_dat', 'cuoc_tt', 'tra_hang', 'chiu_phi'].forEach(f => delete ct[f]);
       await viecGhi('vd_luu', { ma_dh: d.ma_dh, ...ct, ma_van_don: ma, ...(thay ? { thay: m } : ks.length ? { kien: layKien(khu, 'vd') } : {}) }); bao('Đã lưu vận đơn ' + ma);
       if (HANG_KEO.includes(ct.hang_vc)) edge('vc_keo', { ma_dh: d.ma_dh }).catch(() => { /* lịch mỗi giờ kéo lại */ }); });
   }
@@ -2716,7 +2717,7 @@ function ganKhuKho(r) {
       if (!e.hang_vc) throw new Error('Chọn hãng vận chuyển');
       if (!e.ma_van_don && !['nhaxe', 'tugiao', 'khac'].includes(e.hang_vc)) throw new Error('Nhập mã vận đơn');
       if (khoaCt === 'dat_vc') {
-        if (e.hang_vc === 'tugiao') { e.ma_van_don = ''; if (!ct.nguoi_giao) throw new Error('Chọn người đi giao'); }
+        if (e.hang_vc === 'tugiao') { e.ma_van_don = ''; if (!ct.nguoi_giao) throw new Error('Chọn người đi giao'); delete ct.cuoc; delete ct.tra_cuoc; delete ct.chiu_phi; }
         else { delete ct.nguoi_giao; delete ct.hen_giao; delete ct.ghi_giao; }
       }
       localStorage.setItem('vh_hang', e.hang_vc);

@@ -238,6 +238,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Jaycie: "có cả trường hợp nhân sự nội bộ của mình đi giao trực tiếp cho khách … tách thêm 1 mục giao vận để nắm lịch".
 - Bước 06: hãng **"Nội bộ giao (nhân sự shop)"** (mã cũ `tugiao`) → hiện ô **Người đi giao** (chọn nhân sự, bắt buộc), **Hẹn giao lúc**, **Xe / ghi chú chuyến giao**; ẩn Mã vận đơn + Dự kiến lấy hàng.
   Lưu trong `vh_don.ct.dat_vc` (nguoi_giao, hen_giao, ghi_giao) — không thêm bảng / cột. Bước 07: ô "Người đi giao nhận hàng" (mặc định người giao).
+  24/12 (anh: "nội bộ giao thì xem thông tin nào k cần lọc đi"): chọn Nội bộ giao thì ẩn và KHÔNG lưu Cước đặt, Thanh toán cho hãng, Bên chịu phí; ẩn khung Vận đơn đính kèm (đã có ảnh thì vẫn hiện), khối trạng thái hãng ở 07. Giữ COD. Hộp Thêm / Sửa / Thay vận đơn cũng vậy.
 - Menu mới **Giao vận nội bộ** (`#/gv`, menu trái + đáy điện thoại): thư mục cơ sở (số = chuyến chưa giao xong), thẻ Tất cả · Chưa hẹn giờ · Quá giờ hẹn · Chờ xuất đi (≤06) · Đang đi giao (07) · Đã giao (08),
   thời gian Hôm nay / Ngày mai / 7 ngày tới / 7 ngày qua / Tuỳ chọn, lọc Người đi giao. Danh sách nhóm theo ngày hẹn (giờ hẹn · mã + trạng thái · khách · địa chỉ · ghi chú · người giao · kiện · thu hộ).
   Đơn chưa giao xong mà chưa hẹn giờ / quá hẹn LUÔN hiện trên cùng. RPC `vh_giao_lich` (tối đa 62 ngày, 300 dòng; vai "xem" không thấy địa chỉ / thu hộ).
@@ -404,6 +405,8 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **24/12/2026** — Giao vận nội bộ: đơn đã xong / hoàn mà không có giờ hẹn bị rơi khỏi lịch (anh thử DH000675) → xếp vào ngày xong. Lỗi có từ lúc làm mục 3m.
+- **24/12/2026** — Bước 06 Nội bộ giao: bỏ các ô chỉ dành cho hãng (mục 3m). Thử Chrome ẩn với đơn giả lập, chặn mạng: ô hiện + dữ liệu gửi đúng cho Nội bộ giao và Nhất Tín.
 - **24/12/2026** — Tem dán thùng làm lại theo ảnh mẫu Thinh Ho. Thử: xuất PDF 100×150 bằng Chrome ẩn, 3 kiểu đơn (thường 4 kiện, mã sàn dài 12 kiện, điều chuyển), đọc lại mã vạch 17/17 đúng ở độ nét 203 dpi. Dữ liệu thử là giả lập, không ghi đơn thật.
 - **23/12/2026 17:25** — Tắt mã chung. Thử: mã cũ bị từ chối cả xem lẫn ghi, không tăng lượt sai; 5 vai tài khoản vẫn vào được; máy còn nhớ mã cũ tự hiện ô đăng nhập.
 - **23/12/2026 17:30** — Mục 3r (Phương án 3). Thử: 58/58 bài kiểm máy chủ + số thanh ngày khớp tài liệu trong giao dịch tự huỷ; chạy trang bằng Chrome ẩn 1726 / 1366 / 390px, 5 vai, 13 gói gửi từ nút bấm chạy lại trên hàm thật đều được; 606 đơn bảng ~0,4 giây. **Đã cài CSDL + lên web 17:20**, dữ liệu trước / sau giống hệt (2 đơn, 12 nhật ký, 79 vận đơn). Đơn thật đầu tiên DH003046 vào lúc 17:17, đang ở bước 02. Lỗi tự bắt và sửa: báo cáo tính đơn chưa giao là "giao đủ"; lớp chữ `cam` trùng màn hình camera làm đen trang.
