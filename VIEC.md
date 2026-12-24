@@ -296,7 +296,19 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Mã sàn dài (DHSPE_…) hiện 2 dòng cho đủ mã. Lớp CSS `cam` là màn hình camera — KHÔNG dùng làm lớp màu chữ (dùng `chu-cam`).
 - Sao lưu trước khi cài: `vh_don_bk_1223`, `vh_buoc_bk_1223`, `vh_vd_bk_1223` (xoá sau khi chạy ổn ~2 tuần).
 
+## 3s. Cửa hàng tự đóng + tự vận chuyển (24/12/2026 — thông báo Ban Giám đốc, `supabase-schema-vh-tu-vc.sql` chạy SAU pa3-1/2/3, `index.html`)
+- **Yêu cầu BGĐ**: đơn cửa hàng (Tổng kho SHIDAI, Chánh Tâm, Hiền Thuỷ) tự đóng + tự chở, rút còn 4 công đoạn nhưng giữ đủ 8 bước và lịch sử từng công đoạn. "Kiểm thử cả hai luồng và trình BGĐ duyệt trước khi triển khai chính thức".
+- **Công tắc** `vh_cau_hinh` k=`tu_vc` (chưa có dòng = TẮT): tắt thì chỉ Quản trị thấy và chọn được; bật ở menu "Mốc cảnh báo" → "Mở cho cửa hàng". RPC `vh_tvc`.
+- **Cách vận chuyển** `ct.yc.pt`: `hang` | `nhaxe` | `giao`, chọn khi "Cửa hàng tự đóng" ở hộp Đề xuất đơn hoặc bước 01. Đặt vận chuyển rồi thì không đổi được (Quản lý đưa về 01).
+- **PA01 gửi nhà xe**: 01 KD → 05 cửa hàng đóng → 06–07 nhân viên đi gửi (1 biểu mẫu, nút XÁC NHẬN ĐÃ GỬI NHÀ XE, app tự cấp mã NB…) → 08 KD. Gửi thiếu kiện thì gửi tiếp được; đủ kiện mới chốt 08.
+- **PA02 giao thẳng**: 01 KD → 05–06 cửa hàng chuẩn bị + phân công → 07 XÁC NHẬN XUẤT PHÁT → 08 XÁC NHẬN KẾT QUẢ GIAO HÀNG (giao đủ / một phần / không được + tiền). Một phần / không được = mở phát sinh, giao lại được; tiền cộng dồn từng lần ở `ct.thu`, Kế toán đối soát ở vận đơn như cũ. Trạng thái tiền mới `con_no` = Khách còn nợ.
+- **02–04**: tự bỏ; cửa hàng bấm "Thiếu hàng, cần điều chuyển về trước" thì 02–04 hiện lại.
+- **Quyền (máy chủ kiểm)**: phân công = nhân viên đúng cơ sở (không phải giao vận); gửi nhà xe = nhân viên đúng cơ sở kể cả giao vận; xuất phát + kết quả = đúng người được phân công; Quản lý / Quản trị làm hết.
+- **Em tự đặt, BGĐ chưa nói rõ**: ảnh bắt buộc khi gửi nhà xe và khi khách nhận hàng (không giao được thì không cần); phải có SĐT nhà xe hoặc biển số; phải chọn bên chịu cước, shop chịu thì phải có số cước; phải có giờ hẹn giao; đơn nhà xe kiểu cũ cũng nằm trong tab Gửi nhà xe.
+- **Giao vận nội bộ** (công tắc mở mới đổi): 3 tab + 6 màu theo quy chuẩn BGĐ, RPC `vh_tvc_lich`; chưa mở thì vẫn lịch cũ `vh_giao_lich`. Báo cáo cuối ngày có khối "Cửa hàng tự vận chuyển" + 1 câu trong bản chép Zalo.
+
 ## 4. ĐANG CHỜ ANH
+- **Luồng cửa hàng tự vận chuyển (mục 3s, 24/12)**: đang TẮT, chờ BGĐ xem thử bằng tài khoản Quản trị và duyệt → bật ở Mốc cảnh báo. Chánh Tâm chưa có ai chức danh Nhân viên giao vận: ai đi giao?
 - **Tem kiện (24/12)**: cuộn tem kho dùng khổ nào? Đang để 100×150 mm; mẫu Thinh Ho gửi gần vuông, không ghi khổ.
 - **PA3: giờ làm việc** để tính hạn nội bộ đang đặt T2–T7 8:00–17:30, nghỉ trưa 12:00–13:30. Đúng giờ kho chưa?
 - **Báo cáo cuối ngày**: có cần tự gửi đi (email / Zalo) không, hay mở app xem là đủ?
@@ -317,6 +329,8 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- Luồng cửa hàng tự vận chuyển (mục 3s): chưa có đơn thật nào đi hết, chưa thử điện thoại thật (chụp ảnh Timemark, tải ảnh qua 4G).
+- Đăng ký vào quy ước Supabase (24/12): hàm `vh_tvc`, `vh_tvc_viec`, `vh_tvc_lich`, trigger `vh_tvc_truoc` trên `vh_don`.
 - Tem kiện mẫu mới (24/12): chưa in giấy thật, chưa thử máy quét thật.
 - PA3 (mục 3r) CHƯA soát trên đơn thật đi hết luồng (đơn thật đầu tiên DH003046 vào 23/12 17:17, theo dõi tới 08), chưa thử điện thoại thật, chưa in giấy thật; số trung bình ở thẻ "Hiệu quả công việc" chưa kiểm được với dữ liệu thật.
 - Đăng ký vào quy ước Supabase (23/12): bảng `vh_van_don`, `vh_kien`, `vh_kien_vd`, `vh_giao`, `vh_canh_so`, `vh_so_sua`, `vh_cau_hinh`, `vh_bc_ghi`; hàm `vh_bang`, `vh_don_them`, `vh_viec`, `vh_bc`; lịch `vh-canh-quet`.
@@ -405,6 +419,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **24/12/2026** — Làm luồng cửa hàng tự đóng + tự vận chuyển theo thông báo BGĐ (mục 3s), cài máy chủ với công tắc TẮT. Kiểm: 2 luồng chạy trên máy chủ thật trong giao dịch rồi huỷ (sai cơ sở, sai người, thiếu ảnh, thu quá số, bấm lại đều bị chặn); web thử bằng Chrome ẩn 1600 + 390px với dữ liệu chụp từng chặng; so bản cũ / mới trên đơn đang có: chỉ khác 1 dòng bộ lọc tiền. Tự sửa khi thử: nhãn lịch giao bị xám, chữ giờ đè nội dung, ô Người đi giao hiện nhầm mục, nhãn bước tràn thẻ.
 - **24/12/2026** — Giao vận nội bộ: đơn đã xong / hoàn mà không có giờ hẹn bị rơi khỏi lịch (anh thử DH000675) → xếp vào ngày xong. Lỗi có từ lúc làm mục 3m.
 - **24/12/2026** — Bước 06 Nội bộ giao: bỏ các ô chỉ dành cho hãng (mục 3m). Thử Chrome ẩn với đơn giả lập, chặn mạng: ô hiện + dữ liệu gửi đúng cho Nội bộ giao và Nhất Tín.
 - **24/12/2026** — Tem dán thùng làm lại theo ảnh mẫu Thinh Ho. Thử: xuất PDF 100×150 bằng Chrome ẩn, 3 kiểu đơn (thường 4 kiện, mã sàn dài 12 kiện, điều chuyển), đọc lại mã vạch 17/17 đúng ở độ nét 203 dpi. Dữ liệu thử là giả lập, không ghi đơn thật.
