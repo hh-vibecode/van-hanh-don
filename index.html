@@ -1993,7 +1993,8 @@ function inDanhSachHang(r) {
     w.document.close();
   })().catch(e => { try { w.close(); } catch (_) { /* */ } bao('Không in được: ' + e.message, true); });
 }
-// ── Tem dán thùng (đề xuất Jaycie: sau bước đặt vận chuyển in tem dán ngoài thùng). Khổ 100×150 mm, mỗi kiện 1 tem.
+// ── Tem dán thùng — đúng mẫu Thinh Ho gửi (24/12): cơ sở · KIỆN 01/N · mã đơn · mã vạch <đơn>-01 · Người nhận · Địa chỉ (tỉnh) · Ngày đóng hàng.
+// Không in mã vận đơn / NVKD / ghi chú: hãng đã có tem vận đơn riêng. Khổ 100×150 mm, mỗi kiện 1 tem.
 // Mã vạch Code 128 (bộ B) tự vẽ SVG — không dùng gói ngoài. Tem KHÔNG in SĐT / địa chỉ đầy đủ của khách (chỉ tên + tỉnh).
 const C128 = '212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
 function maVach(chu, cao) {
@@ -2007,22 +2008,21 @@ function maVach(chu, cao) {
 }
 function inTem(r) {
   const d = r.don, nb = d.loai === 'nb', kc = d.chuyen || {}, n = Math.max(1, Math.min(+d.so_kien || 1, 200));
-  const gc = ((d.ct || {}).yc || {}).ghi_chu || '';
+  const ma = String(d.ma_dh || ''), dai = ma.length > 12, cs = nb ? kc.tu || '' : d.chi_nhanh || '';
+  const dau = !cs || /shidai/i.test(cs) ? 'SHIDAI' : csNgan(cs).toUpperCase();   // mỗi cơ sở 1 tên (pháp lí khác nhau)
+  const nhan = nb ? kc.den || '' : d.khach || '', tinh = nb ? '' : (/^Bà Rịa\s*-\s*Vũng Tàu/i.exec(d.khu_vuc || '') || [String(d.khu_vuc || '').split(' - ')[0]])[0];
+  const ngay = new Date(((r.buoc || []).filter(x => x.buoc === 'da_dong').pop() || {}).luc || Date.now()).toLocaleDateString('vi-VN', { timeZone: VN, day: '2-digit', month: '2-digit', year: 'numeric' });
   const tem = i => `<section class="tem">
-      <div class="t-dau"><b>${nb ? 'ĐIỀU CHUYỂN NỘI BỘ' : esc(tenHang(d.hang_vc) || 'GIAO HÀNG')}</b><span class="kien">Kiện ${p2(i)}/${p2(n)}</span></div>
-      <div class="t-ma">${esc(d.ma_dh)}</div>${maVach(d.ma_dh, 120)}
-      ${d.ma_van_don ? `<div class="t-nhan">Mã vận đơn</div><div class="t-vd">${esc(d.ma_van_don)}</div>${maVach(d.ma_van_don, 100)}` : ''}
-      <div class="t-o"><div><div class="t-nhan">Gửi từ</div><b>${esc(nb ? kc.tu || '' : d.chi_nhanh || '')}</b></div>
-        <div><div class="t-nhan">${nb ? 'Chuyển đến' : 'Người nhận'}</div><b>${esc(nb ? kc.den || '' : d.khach || '')}</b>${!nb && d.khu_vuc ? `<div>${esc(d.khu_vuc)}</div>` : ''}</div></div>
-      <div class="t-o"><div><div class="t-nhan">${nb ? 'Người đề xuất' : 'NVKD'}</div>${esc(nb ? d.len_boi || '' : d.sale || '')}</div><div><div class="t-nhan">Đóng ngày</div>${esc(new Date(((r.buoc || []).filter(x => x.buoc === 'da_dong').pop() || {}).luc || Date.now()).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }))}</div></div>
-      ${gc && !nb ? `<div class="t-gc">${esc(gc)}</div>` : ''}
-      <div class="t-chan">Hàng dễ vỡ — nhẹ tay · Quay video khi mở hàng</div></section>`;
-  moIn('Tem ' + d.ma_dh, Array.from({ length: n }, (_, i) => tem(i + 1)).join(''),
-    '@page{size:100mm 150mm;margin:0}body{padding:0;background:#ddd}.tem{width:100mm;height:150mm;padding:5mm;background:#fff;margin:0 auto 4mm;display:flex;flex-direction:column;gap:2.5mm;page-break-after:always;overflow:hidden;font-size:12.5px}' +
-    '.t-dau{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #000;padding-bottom:2mm;font-size:14px}.kien{border:2px solid #000;padding:1mm 3mm;font-size:20px;font-weight:800}' +
-    '.t-ma{font-size:30px;font-weight:900;letter-spacing:1px;text-align:center}.t-vd{font-size:20px;font-weight:800;text-align:center}.t-nhan{font-size:10px;text-transform:uppercase;color:#444}' +
-    '.t-o{display:grid;grid-template-columns:1fr 1fr;gap:3mm;border-top:1px solid #000;padding-top:2mm}.t-gc{border:1px dashed #000;padding:1.5mm 2mm;font-weight:700}.t-chan{margin-top:auto;text-align:center;font-size:11px;border-top:1px solid #000;padding-top:2mm}' +
-    'svg{fill:#000;display:block}@media print{body{background:#fff}.tem{margin:0}}');
+      <div class="t-dau"><b>${esc(dau)}</b><span class="kien">KIỆN ${p2(i)}/${p2(n)}</span></div>
+      <div class="t-giua"><div class="t-ma${dai ? ' dai' : ''}">${esc(ma)}</div>${maVach(ma + '-' + p2(i), 128)}<div class="t-mk${dai ? ' dai' : ''}">${esc(ma)}-${p2(i)}</div></div>
+      <div class="t-nhan"><div>${nb ? 'Chuyển đến' : 'Người nhận'}: <b>${esc(nhan.toUpperCase())}</b></div>${tinh ? `<div>Địa chỉ: ${esc(tinh)}</div>` : ''}</div>
+      <div class="t-chan">Ngày đóng hàng: ${esc(ngay)}</div></section>`;
+  moIn('Tem ' + ma, Array.from({ length: n }, (_, i) => tem(i + 1)).join(''),
+    '@page{size:100mm 150mm;margin:0}body{padding:0;background:#ddd}.tem{width:100mm;height:150mm;padding:6mm 5mm;background:#fff;color:#000;margin:0 auto 4mm;display:flex;flex-direction:column;page-break-after:always;overflow:hidden;font-size:19px;line-height:1.35}.tem:last-child{page-break-after:auto}' +
+    '.t-dau{display:flex;justify-content:space-between;align-items:center;gap:3mm;border-bottom:1.5px solid #000;padding-bottom:5mm;font-size:25px}.kien{border:2.5px solid #000;padding:1.5mm 3mm;font-size:25px;font-weight:800;white-space:nowrap}' +
+    '.t-giua{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3mm;text-align:center}.t-ma{font-size:40px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.t-ma.dai{font-size:25px}.t-mk{font-size:21px}.t-mk.dai{font-size:15px}' +
+    '.t-nhan{border-top:1.5px solid #000;border-bottom:1.5px solid #000;padding:5mm 0;display:grid;gap:3mm}.t-nhan b{font-size:22px}.t-chan{text-align:right;font-size:16px;padding-top:4mm}' +
+    'svg{fill:#000;display:block;flex:none}@media print{body{background:#fff}.tem{margin:0}}');
 }
 
 const hangCuoi = () => localStorage.getItem('vh_hang') || '';   // hãng kho chọn lần trước
