@@ -308,6 +308,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **Giao vận nội bộ** (công tắc mở mới đổi): 3 tab + 6 màu theo quy chuẩn BGĐ, RPC `vh_tvc_lich`; chưa mở thì vẫn lịch cũ `vh_giao_lich`. Báo cáo cuối ngày có khối "Cửa hàng tự vận chuyển" + 1 câu trong bản chép Zalo.
 
 ## 4. ĐANG CHỜ ANH
+- **Nâng quyền Quản trị cho Thịnh (25/12)**: app KHÔNG có tài khoản / nhân sự nào tên Thịnh (chỉ thấy tên Zalo "Thinh Ho" trong các ảnh góp ý). Chờ anh cho tên đầy đủ + tên đăng nhập để tạo mới, hoặc chỉ ra đang dùng nick nào.
 - **Luồng cửa hàng tự vận chuyển (mục 3s, 24/12)**: đang TẮT, chờ BGĐ xem thử bằng tài khoản Quản trị và duyệt → bật ở Mốc cảnh báo. Chánh Tâm chưa có ai chức danh Nhân viên giao vận: ai đi giao?
 - **Tem kiện (24/12)**: cuộn tem kho dùng khổ nào? Đang để 100×150 mm; mẫu Thinh Ho gửi gần vuông, không ghi khổ.
 - **PA3: giờ làm việc** để tính hạn nội bộ đang đặt T2–T7 8:00–17:30, nghỉ trưa 12:00–13:30. Đúng giờ kho chưa?
@@ -419,6 +420,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **25/12/2026** — Anh: "nâng nick anh Thịnh và chị Oanh cũng lên quản trị luôn" → `tht172` (Oanh) từ Kinh doanh lên Quản trị, sửa thẳng `vh_tk` (có dòng trong `vh_so_sua`). Trang nhớ vai lúc đăng nhập nên phải đăng xuất, vào lại mới hiện menu quản trị. Thịnh chưa làm được: không có tài khoản (mục 4).
 - **24/12/2026** — Làm luồng cửa hàng tự đóng + tự vận chuyển theo thông báo BGĐ (mục 3s), cài máy chủ với công tắc TẮT. Kiểm: 2 luồng chạy trên máy chủ thật trong giao dịch rồi huỷ (sai cơ sở, sai người, thiếu ảnh, thu quá số, bấm lại đều bị chặn); web thử bằng Chrome ẩn 1600 + 390px với dữ liệu chụp từng chặng; so bản cũ / mới trên đơn đang có: chỉ khác 1 dòng bộ lọc tiền. Tự sửa khi thử: nhãn lịch giao bị xám, chữ giờ đè nội dung, ô Người đi giao hiện nhầm mục, nhãn bước tràn thẻ.
 - **24/12/2026** — Giao vận nội bộ: đơn đã xong / hoàn mà không có giờ hẹn bị rơi khỏi lịch (anh thử DH000675) → xếp vào ngày xong. Lỗi có từ lúc làm mục 3m.
 - **24/12/2026** — Bước 06 Nội bộ giao: bỏ các ô chỉ dành cho hãng (mục 3m). Thử Chrome ẩn với đơn giả lập, chặn mạng: ô hiện + dữ liệu gửi đúng cho Nội bộ giao và Nhất Tín.
