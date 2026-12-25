@@ -306,8 +306,16 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **Quyền (máy chủ kiểm)**: phân công = nhân viên đúng cơ sở (không phải giao vận); gửi nhà xe = nhân viên đúng cơ sở kể cả giao vận; xuất phát + kết quả = đúng người được phân công; Quản lý / Quản trị làm hết.
 - **Em tự đặt, BGĐ chưa nói rõ**: ảnh bắt buộc khi gửi nhà xe và khi khách nhận hàng (không giao được thì không cần); phải có SĐT nhà xe hoặc biển số; phải chọn bên chịu cước, shop chịu thì phải có số cước; phải có giờ hẹn giao; đơn nhà xe kiểu cũ cũng nằm trong tab Gửi nhà xe.
 - **Giao vận nội bộ** (công tắc mở mới đổi): 3 tab + 6 màu theo quy chuẩn BGĐ, RPC `vh_tvc_lich`; chưa mở thì vẫn lịch cũ `vh_giao_lich`. Báo cáo cuối ngày có khối "Cửa hàng tự vận chuyển" + 1 câu trong bản chép Zalo.
+- **Góp ý Thinh Ho 25/12** (`supabase-schema-vh-tvc-gop-y.sql`, chạy SAU tu-vc; thay chỗ nào khác các dòng trên):
+  - Gửi chành xe: thẻ **03–04 Điều chuyển hàng** luôn hiện khi chưa đóng hàng (nút "Cần điều chuyển hàng về"), đóng xong mà không cần thì ẩn. Kinh doanh vẫn không thấy. Đơn giao trực tiếp giữ dòng "Thiếu hàng, cần điều chuyển về trước".
+  - Ô chọn người đóng (mọi loại đơn) / người gửi / người đi giao: chia theo cơ sở (`nsOptCs`), cơ sở của đơn lên đầu, bỏ Kế toán, BP Sales nằm cuối. Người đóng vẫn gõ được tên ngoài ("Gõ tên khác…").
+  - **Người gửi hàng**: `ct.dong.nguoi_gui` khai ở 05 (không bắt buộc), chốt lại ở 06–07 `ct.dat_vc.nguoi_gui` → phụ trách việc gửi, lịch giao vận, người bàn giao kiện.
+  - Thẻ bước 06 bỏ chữ "Kế toán", chỉ ghi "Đặt vận chuyển"; quyền làm bước 06 KHÔNG đổi (Kế toán, Quản lý).
+  - 07 giao trực tiếp có ảnh lúc xuất phát (thiếu thì hỏi lại, không chặn). 08: ảnh + thanh toán hiện sẵn: tiền mặt / chuyển khoản / chưa thanh toán / trả trước, có ngày giờ (`thu.luc_tt`, `thu.hen_ck_gio`).
+    Lúc phân công không ghi số cần thu thì người giao ghi số tiền ở 08, số đó thành số cần thu (`thu.khai` = 1) để Kế toán đối soát.
 
 ## 4. ĐANG CHỜ ANH
+- **Góp ý Thinh Ho 25/12**: ảnh thứ 2 bị cắt cuối, dưới "Tiếp đến là mục Giao Trực tiếp cho khách" còn 1 tin chưa đọc được. BP Sales có bỏ khỏi ô chọn người đóng / đi giao không (mới bỏ Kế toán)?
 - **Nâng quyền Quản trị cho Thịnh (25/12)**: app KHÔNG có tài khoản / nhân sự nào tên Thịnh (chỉ thấy tên Zalo "Thinh Ho" trong các ảnh góp ý). Chờ anh cho tên đầy đủ + tên đăng nhập để tạo mới, hoặc chỉ ra đang dùng nick nào.
 - **Luồng cửa hàng tự vận chuyển (mục 3s, 24/12)**: đang TẮT, chờ BGĐ xem thử bằng tài khoản Quản trị và duyệt → bật ở Mốc cảnh báo. Chánh Tâm chưa có ai chức danh Nhân viên giao vận: ai đi giao?
 - **Tem kiện (24/12)**: cuộn tem kho dùng khổ nào? Đang để 100×150 mm; mẫu Thinh Ho gửi gần vuông, không ghi khổ.
@@ -330,6 +338,8 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- Góp ý Thinh Ho 25/12 (mục 3s): mới thử bằng đơn giả lập và chạy thử máy chủ rồi huỷ; chưa thử điện thoại thật, chưa có đơn thật đi hết.
+- Đăng ký vào quy ước Supabase (25/12): không có bảng / hàm mới, chỉ thêm khoá trong `vh_don.ct`.
 - Luồng cửa hàng tự vận chuyển (mục 3s): chưa có đơn thật nào đi hết, chưa thử điện thoại thật (chụp ảnh Timemark, tải ảnh qua 4G).
 - Đăng ký vào quy ước Supabase (24/12): hàm `vh_tvc`, `vh_tvc_viec`, `vh_tvc_lich`, trigger `vh_tvc_truoc` trên `vh_don`.
 - Tem kiện mẫu mới (24/12): chưa in giấy thật, chưa thử máy quét thật.
@@ -354,6 +364,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **25/12/2026 Thinh Ho (anh gửi 4 ảnh)**: gửi chành xe thêm bước điều chuyển, người đóng hàng chia theo cơ sở + bỏ Kế toán, thêm người gửi hàng, mục 6 "Kế toán đặt vận chuyển" → "Đặt vận chuyển"; giao trực tiếp: người giao chia 3 cơ sở + bỏ Kế toán, ảnh ở mục 7 và 8, khách trả tiền mặt / chuyển khoản / chưa thanh toán có giờ phút → mục 3s.
 - **23/12/2026 Thinh Ho (anh gửi ảnh, khoanh 9 thẻ bước): "Cột màu hiển thị rộng hơn 1 chút để nhìn dễ dàng hơn"** → vạch màu trên thẻ 4px → 11px, số và chữ to hơn; điện thoại thẻ rộng hơn để đủ tên bước.
 - **23/12/2026 Thinh Ho (anh gửi ảnh): "Chỉnh thêm hiển thị rõ cột và hàng bằng nét nữa là hoàn chỉnh"** → bảng 13 cột có nét kẻ dọc + ngang, nét đậm hơn sau cột Mã đơn (hết phần cố định). Điện thoại dạng thẻ giữ nguyên.
 - **23/12/2026 anh: "tắt mã chung đi"** → xoá mã trong `vh_ma`, gỡ nút "Vào bằng mã chung" ở màn đăng nhập; từ nay chỉ vào bằng tài khoản riêng. Mọi chỗ ghi "mã chung" ở các mục trên là chuyện cũ. `supabase-schema-vh-tat-ma-chung.sql`: mã đã tắt thì mã cũ bị từ chối mà không tính lượt sai (kẻo tab cũ tự gọi lại làm khoá 15 phút cả mạng của kho). Bật lại: đặt mã ở menu Tài khoản & mã chung + thêm lại nút.
@@ -420,6 +431,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **25/12/2026** — Làm góp ý Thinh Ho cho 2 luồng cửa hàng tự vận chuyển (mục 3s). Kiểm: máy chủ chạy thử trên DH002337 + DHSPE_2210234H5G23DE trong 1 giao dịch rồi huỷ (thanh toán, chặn sai, cộng dồn, người gửi, điều chuyển, quyền tải ảnh); trang thử Chromium ẩn 1160px + 390px bằng đơn giả lập. Sửa kèm: chữ tên bộ phận tràn khỏi thẻ bước.
 - **25/12/2026** — Anh: "nâng nick anh Thịnh và chị Oanh cũng lên quản trị luôn" → `tht172` (Oanh) từ Kinh doanh lên Quản trị, sửa thẳng `vh_tk` (có dòng trong `vh_so_sua`). Trang nhớ vai lúc đăng nhập nên phải đăng xuất, vào lại mới hiện menu quản trị. Thịnh chưa làm được: không có tài khoản (mục 4).
 - **24/12/2026** — Làm luồng cửa hàng tự đóng + tự vận chuyển theo thông báo BGĐ (mục 3s), cài máy chủ với công tắc TẮT. Kiểm: 2 luồng chạy trên máy chủ thật trong giao dịch rồi huỷ (sai cơ sở, sai người, thiếu ảnh, thu quá số, bấm lại đều bị chặn); web thử bằng Chrome ẩn 1600 + 390px với dữ liệu chụp từng chặng; so bản cũ / mới trên đơn đang có: chỉ khác 1 dòng bộ lọc tiền. Tự sửa khi thử: nhãn lịch giao bị xám, chữ giờ đè nội dung, ô Người đi giao hiện nhầm mục, nhãn bước tràn thẻ.
 - **24/12/2026** — Giao vận nội bộ: đơn đã xong / hoàn mà không có giờ hẹn bị rơi khỏi lịch (anh thử DH000675) → xếp vào ngày xong. Lỗi có từ lúc làm mục 3m.
