@@ -458,6 +458,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026** — Anh (ảnh 11:59): menu trái ở trang Đơn hàng mở ra không tự thu → rê chuột ra ngoài 0,3 giây là tự thu, giống các trang khác. Thử bằng chuột trong Chrome 1920px: đạt.
 - **28/12/2026** — Trang Hướng dẫn trong app + thêm phần thông báo vào bộ in A5 (tổng quan 3 trang, chi tiết 21 trang) (mục 3u). Kiểm: 26 bài ở 360 / 390 / 1366 không tràn, không lỗi. Anh vướng bật thông báo vì mở bằng Safari mà app im lặng → thêm hộp chỉ cách làm và máy tự báo lý do.
 - **28/12/2026** — Thinh Ho (ảnh 11:15): kiểm chức năng thông báo điện thoại. Trước đó app chỉ có chuông khi đang mở, gửi chung cho mọi người → làm thông báo đẩy (mục 3t). Kiểm: đi đủ vòng đời đơn trên máy chủ trong giao dịch rồi huỷ (đúng người, không trùng, nhắc hạn, quá hạn, sự cố); mã hoá giải ra đúng; gửi thật CSDL → Edge → Google → Chrome, cả khi đã đóng app; giao diện 360 / 390 / 1366 không tràn.
 - **28/12/2026** — Anh: "oanh bùi cũng là tk kinh doanh", hỏi lại anh chốt **chuyển hẳn sang Kinh doanh** → `tht172` từ Quản trị về Kinh doanh (thay chốt 25/12; có dòng trong `vh_so_sua`), in lại danh sách tài khoản. Quản trị còn đúng 1 tài khoản `admin`. Máy chủ dùng chung sập thêm lần nữa 10:30–10:34; 10:41:10 có lệnh tắt chủ động (chưa rõ ai bấm), chạy lại 10:42:52, vẫn gói Micro. Đã nhắn phiên App kế toán 2 tin về giảm tải.

@@ -1391,6 +1391,13 @@ if (laDT) window.addEventListener('beforeinstallprompt', e => { e.preventDefault
 window.addEventListener('appinstalled', () => { hopCai = null; veCai(); if (laDT) bao('Đã cài app ra màn hình chính'); });
 // ☰ trên máy tính: thu menu trái về cột biểu tượng (nhớ trên máy).
 function thuSb(e) { if (trai === 'don' && rong()) { if (e) e.stopPropagation(); document.body.classList.toggle('sb-mo'); return; } localStorage.setItem('vh_sb_ghim', document.body.classList.toggle('sb-ghim') ? '1' : ''); }   // ☰ = ghim menu mở / thả về cột biểu tượng
+// Trang Đơn hàng: rê chuột ra khỏi menu là tự thu, như các trang khác (anh 28/12). Theo vị trí chuột chứ không dùng mouseleave: menu đang trượt ra mà chuột đã đi chỗ khác thì mouseleave không bắn.
+let henSb = 0;
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || !document.body.classList.contains('sb-mo')) return;
+  if (e.clientX <= 240) { clearTimeout(henSb); henSb = 0; }
+  else if (!henSb) henSb = setTimeout(() => { henSb = 0; document.body.classList.remove('sb-mo'); }, 300);
+});
 localStorage.removeItem('vh_sb');   // cờ "thu menu" cũ — từ 15/12 mặc định đã thu
 if (localStorage.getItem('vh_sb_ghim')) document.body.classList.add('sb-ghim');
 // Menu người dùng: đổi mật khẩu, quản trị tài khoản + mã chung, thoát.
