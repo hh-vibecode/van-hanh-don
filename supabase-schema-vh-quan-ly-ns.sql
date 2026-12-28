@@ -4,7 +4,7 @@ declare v text := vh__vai(p_ma);
 begin
   if not vh__qt() then return jsonb_build_object('loi', 'Chỉ quản trị'); end if;
   return jsonb_build_object('tk', coalesce((select jsonb_agg(jsonb_build_object('nick', t.nick, 'ten', t.ten, 'vai', t.vai, 'khoa', t.khoa, 'tao_luc', t.tao_luc, 'vao_luc', t.vao_luc, 'tao_boi', t.tao_boi,
-      'may', (select string_agg(distinct y.may, ', ') from vh_day y where y.nick = t.nick), 'bat', (select min(tao_luc) from vh_day y where y.nick = t.nick), 'nhan', (select max(ok_luc) from vh_day y where y.nick = t.nick),
+      'ds_may', (select jsonb_agg(jsonb_build_object('may', y.may, 'bat', y.tao_luc, 'nhan', y.ok_luc, 'loi', y.loi > 0) order by y.id) from vh_day y where y.nick = t.nick),
       'tt', z.tt, 'tt_nd', z.nd, 'tt_luc', z.luc) order by t.vai, t.nick) from vh_tk t left join vh_day_tt z on z.nick = t.nick), '[]'),
     'ma_chung', (select jsonb_build_object('doi_luc', doi_luc, 'doi_boi', doi_boi) from vh_ma where vai = 'kho'));
 end $$;
@@ -32,3 +32,9 @@ begin
 end $$;
 revoke all on function vh_nguoi_luu(text, text, jsonb, jsonb) from public; grant execute on function vh_nguoi_luu(text, text, jsonb, jsonb) to anon, authenticated;
 drop function if exists vh_tb_ai(text);
+
+-- Đổi / đặt lại mật khẩu, khoá tài khoản: mọi máy thôi nhận thông báo (phiên đăng nhập đã xoá thì thông báo cũng phải dừng). Máy của chính người đó vào lại app là tự nối lại.
+create or replace function vh__day_go_tg() returns trigger language plpgsql security definer set search_path to 'public' as $$ begin delete from vh_day where nick = new.nick; return null; end $$;
+drop trigger if exists vh_day_go on vh_tk;
+create trigger vh_day_go after update of mk_hash, khoa on vh_tk for each row when (old.mk_hash is distinct from new.mk_hash or (new.khoa and not old.khoa)) execute function vh__day_go_tg();
+revoke all on function vh__day_go_tg() from public, anon, authenticated;

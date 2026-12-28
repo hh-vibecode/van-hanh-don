@@ -824,9 +824,10 @@ em:is(.rong,.hep){font-style:normal}
   body.tr-don .dau .nut-icon:hover{background:rgba(255,255,255,.12)}
   body.tr-don .dau .chuong b{box-shadow:0 0 0 2px #182844}
   body.tr-don .dau .tim-o,body.tr-don.co-ct .dau .tim-o{display:none}
-  body.tr-don .app{grid-template-columns:minmax(0,1fr)}
+  body.tr-don .app{grid-template-columns:minmax(0,1fr);transition:padding-left .2s}
   body.tr-don .sb{position:fixed;left:0;top:0;bottom:0;width:232px;z-index:44;transform:translateX(-102%);transition:transform .2s;box-shadow:none}
-  body.tr-don.sb-mo .sb{transform:none;box-shadow:8px 0 30px -8px rgba(0,0,0,.5)}
+  body.tr-don.sb-mo .sb{transform:none}
+  body.tr-don.sb-mo .app{padding-left:232px}   /* mở menu thì trang lùi sang phải, không bị che (anh 28/12) */
   body.tr-don .o-trai{background:#f3f6fb}
   body.tr-don .o-trai .khung{padding:0;height:100%;min-height:460px;display:flex;flex-direction:column}
 }
@@ -863,7 +864,7 @@ em:is(.rong,.hep){font-style:normal}
 .b13-o::-webkit-scrollbar-thumb{background:#b7c2d2;border-radius:8px;border:4px solid #f3f6fb}
 .b13-o::-webkit-scrollbar-track,.b13-o::-webkit-scrollbar-corner{background:transparent}
 /* 13 cột đúng số px của tài liệu, tổng 1.694; màn rộng hơn thì 5 cột chữ chia nhau phần dư (3 cột cố định giữ nguyên bề rộng) */
-.b13{--du:max(0px,calc((100cqw - 1694px)/5));table-layout:fixed;border-collapse:separate;border-spacing:0;width:calc(1694px + var(--du)*5);font-size:14px}
+.b13{--du:max(-14px,calc((100cqw - 1694px)/5));table-layout:fixed;border-collapse:separate;border-spacing:0;width:calc(1694px + var(--du)*5);font-size:14px}
 .b13 th{position:sticky;top:0;z-index:4;background:#182844;color:#fff;font-size:13px;font-weight:700;text-align:left;padding:0 9px;height:42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b13 td{padding:0 9px;height:62px;border-bottom:1px solid #e3e9f1;background:var(--nd,#fff);vertical-align:middle;overflow:hidden}
 .b13 :is(th,td):is(.x1,.x2,.x3){position:sticky;z-index:3}.b13 th:is(.x1,.x2,.x3){z-index:5}
@@ -904,6 +905,8 @@ em:is(.rong,.hep){font-style:normal}
 .nh13{display:none}
 @media (max-width:1300px) and (min-width:1000px){.b9{gap:7px}.b9 button{padding:8px 8px 7px}.b9 span{font-size:12px}.b9 span i{margin-right:4px}.b9 b{font-size:24px}.lo3{gap:7px}.lo3 select{max-width:150px}}
 @media (min-width:1000px) and (max-width:1200px){.b9 button{padding:8px 6px 7px}.b9 span{font-size:10.8px;letter-spacing:-.1px}.b9 span i{margin-right:3px}}
+@media (min-width:1000px) and (max-width:1530px){body.sb-mo .lo3{flex-wrap:wrap}body.sb-mo .lo3 .o-tim{flex:1 1 calc(100% - 170px);order:-2}body.sb-mo .lo3 #oDeXuat{order:-1}body.sb-mo .lo3 #blMau{margin-left:auto}
+  body.sb-mo .b9 span{white-space:normal;font-size:12px;line-height:1.3;height:2.6em}body.sb-mo .b9 button{padding:8px 7px 7px}}
 @media (min-width:1301px) and (max-width:1500px){.b9 span{font-size:12.5px}.b9 span i{margin-right:5px}.lo3 select{max-width:160px}}
 @media (max-width:999px){
   body.tr-don .khung:not(#ben){padding:0}
@@ -1390,14 +1393,7 @@ async function caiApp() {
 if (laDT) window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); hopCai = e; veCai(); });
 window.addEventListener('appinstalled', () => { hopCai = null; veCai(); if (laDT) bao('Đã cài app ra màn hình chính'); });
 // ☰ trên máy tính: thu menu trái về cột biểu tượng (nhớ trên máy).
-function thuSb(e) { if (trai === 'don' && rong()) { if (e) e.stopPropagation(); document.body.classList.toggle('sb-mo'); return; } localStorage.setItem('vh_sb_ghim', document.body.classList.toggle('sb-ghim') ? '1' : ''); }   // ☰ = ghim menu mở / thả về cột biểu tượng
-// Trang Đơn hàng: rê chuột ra khỏi menu là tự thu, như các trang khác (anh 28/12). Theo vị trí chuột chứ không dùng mouseleave: menu đang trượt ra mà chuột đã đi chỗ khác thì mouseleave không bắn.
-let henSb = 0;
-document.addEventListener('pointermove', e => {
-  if (e.pointerType !== 'mouse' || !document.body.classList.contains('sb-mo')) return;
-  if (e.clientX <= 240) { clearTimeout(henSb); henSb = 0; }
-  else if (!henSb) henSb = setTimeout(() => { henSb = 0; document.body.classList.remove('sb-mo'); }, 300);
-});
+function thuSb(e) { if (trai === 'don' && rong()) { if (e) e.stopPropagation(); localStorage.setItem('vh_sb_don', document.body.classList.toggle('sb-mo') ? '1' : ''); return; } localStorage.setItem('vh_sb_ghim', document.body.classList.toggle('sb-ghim') ? '1' : ''); }   // ☰ = ghim menu mở / thả về cột biểu tượng
 localStorage.removeItem('vh_sb');   // cờ "thu menu" cũ — từ 15/12 mặc định đã thu
 if (localStorage.getItem('vh_sb_ghim')) document.body.classList.add('sb-ghim');
 // Menu người dùng: đổi mật khẩu, quản trị tài khoản + mã chung, thoát.
@@ -1430,38 +1426,49 @@ function moDoiMk() {
   $('mkLuu').onclick = () => khoa($('mkLuu'), async () => {
     const r = await rpc('vh_doi_mk', { p_ma: maTC, p_mk_cu: $('mkCu').value, p_mk_moi: $('mkMoi').value });
     if (r.loi) throw new Error(r.loi);
-    dongHop(); bao('Đã đổi mật khẩu — các máy khác đã bị đăng xuất');
+    dongHop(); bao('Đã đổi mật khẩu — các máy khác đã bị đăng xuất'); dangKyDay(false).catch(() => {});   // máy chủ gỡ hết máy khi đổi mật khẩu → nối lại máy này
   });
 }
 // ── Quản lý nhân sự (chỉ Quản trị, anh 28/12): nhân sự + tài khoản + thiết bị nhận thông báo gộp 1 chỗ, mỗi người 1 dòng, ghép theo tên. ──
 const VAI_GIU = { kd: 'Bước 01, 08', kho: 'Bước 02, 03, 04, 05, 07', kt: 'Bước 04, 06, cước, COD', nv: 'Mọi bước, Báo cáo cuối ngày', qt: 'Mọi việc, quản lý nhân sự, mốc cảnh báo' };
-const nsMay = t => !t ? '<span class="badge t-xam">Chưa có TK</span>' : t.khoa ? '<span class="badge t-do">Khoá</span>' : t.may ? `<span class="badge t-la">${esc(t.may)}</span>`
+const nsMay = t => !t ? '<span class="badge t-xam">Chưa có TK</span>' : t.khoa ? '<span class="badge t-do">Khoá</span>' : (t.ds_may || []).length ? (t.ds_may.every(m => m.loi) ? '<span class="badge t-do">Gửi lỗi</span>' : `<span class="badge t-la">${['iPhone', 'Android'].map(k => [k, t.ds_may.filter(m => m.may === k).length]).filter(x => x[1]).map(([k, n]) => (n > 1 ? n + ' ' : '') + k).join(', ')}</span>`)
   : `<span class="badge t-do">${{ cai: 'Chưa cài app', chan: 'Đang chặn', loi: 'Bật lỗi' }[t.tt] || 'Chưa bật'}</span>`;
 async function moNhanSu(loc = 'lam') {
-  const [a, b] = await Promise.all([rpc('vh_tk_ds', { p_ma: maTC }), rpc('vh_ns_ds', { p_ma: maTC, p_het: true })]);
-  if (a.loi || b.loi) { bao(a.loi || b.loi, true); return; }
-  const da = new Set(), ds = (b.ns || []).map(n => { const t = a.tk.find(x => x.ten === n.ten && !da.has(x.nick)); if (t) da.add(t.nick); return { n, t }; });
-  ds.push(...a.tk.filter(t => !da.has(t.nick)).map(t => ({ t })));
+  let a, ds, N, cu = '';
   const nghi = x => x.n ? !x.n.dang_lam : x.t.khoa;
-  const N = { lam: ['Đang làm', ds.filter(x => !nghi(x))], chua: ['Chưa bật báo', ds.filter(x => !nghi(x) && !(x.t && x.t.may))], nghi: ['Đã nghỉ', ds.filter(nghi)] };
+  const tai = async () => {
+    const [p, q] = await Promise.all([rpc('vh_tk_ds', { p_ma: maTC }), rpc('vh_ns_ds', { p_ma: maTC, p_het: true })]);
+    if (p.loi || q.loi) throw new Error(p.loi || q.loi);
+    const moi = JSON.stringify([p, q]); if (moi === cu) return false; cu = moi; a = p;
+    const da = new Set(); ds = (q.ns || []).map(n => { const t = a.tk.find(x => x.ten === n.ten && !da.has(x.nick)); if (t) da.add(t.nick); return { n, t }; });
+    ds.push(...a.tk.filter(t => !da.has(t.nick)).map(t => ({ t })));
+    N = { lam: ['Đang làm', ds.filter(x => !nghi(x))], chua: ['Chưa bật báo', ds.filter(x => !nghi(x) && !(x.t && x.t.ds_may))], nghi: ['Đã nghỉ', ds.filter(nghi)] };
+    return true;
+  };
   const ve = () => {
-    hop(`<h2>Quản lý nhân sự</h2>
-      <div class="hd-loc">${Object.entries(N).map(([k, [ten, v]]) => `<button data-loc="${k}" class="${k === loc ? 'chon' : ''}">${ten} ${v.length}</button>`).join('')}</div>
+    $('nsVung').innerHTML = `<div class="hd-loc">${Object.entries(N).map(([k, [ten, v]]) => `<button data-loc="${k}" class="${k === loc ? 'chon' : ''}">${ten} ${v.length}</button>`).join('')}</div>
       <table class="bang-tk" style="margin-top:6px">${N[loc][1].map(x => `<tr><td><b>${esc((x.n || x.t).ten)}</b><div class="mo">${x.n ? [x.n.don_vi, x.n.chuc_danh].filter(Boolean).map(esc).join(' · ') : 'Ngoài ô chọn người'}</div>
         ${x.t ? `<div class="mo">${esc(x.t.nick)} · ${esc(VAI_TK[x.t.vai] || x.t.vai)}${x.t.vao_luc ? '' : ' · chưa vào'}</div>` : ''}</td>
-        <td class="phai">${nsMay(x.t)}</td><td class="phai"><button class="nut nho" data-i="${ds.indexOf(x)}">Sửa</button></td></tr>`).join('') || '<tr><td class="mo">Không có ai.</td></tr>'}</table>
-      ${a.ma_chung ? '<div class="hang-nut"><button class="nut" id="mcTat">Tắt mã chung</button></div>' : ''}
-      <div class="hang-nut"><button class="nut" onclick="dongHop()">Đóng</button><span style="flex:1"></span><button class="nut dam" id="nsThem">+ Thêm người</button></div>`);
-    document.querySelectorAll('#lopHop [data-loc]').forEach(n => n.onclick = () => { loc = n.dataset.loc; ve(); });
-    document.querySelectorAll('#lopHop [data-i]').forEach(n => n.onclick = () => moSuaNguoi(ds[+n.dataset.i], ds, loc));
-    $('nsThem').onclick = () => moSuaNguoi(null, ds, loc);
-    if ($('mcTat')) $('mcTat').onclick = () => khoa($('mcTat'), async () => {
-      if (!await hoi('Tắt mã chung? Ai đang vào bằng mã sẽ bị thoát, chỉ còn đăng nhập tài khoản.', 'Tắt mã')) { moNhanSu(loc); return; }
-      const k = await rpc('vh_dat_ma', { p_ma: maTC, p_ma_moi: '', p_tat: true }); if (k.loi) throw new Error(k.loi);
-      bao('Đã tắt mã chung'); moNhanSu(loc);
-    });
+        <td class="phai">${nsMay(x.t)}</td><td class="phai"><button class="nut nho" data-i="${ds.indexOf(x)}">Sửa</button></td></tr>`).join('') || '<tr><td class="mo">Không có ai.</td></tr>'}</table>`;
+    $('nsVung').querySelectorAll('[data-loc]').forEach(n => n.onclick = () => { loc = n.dataset.loc; ve(); });
+    $('nsVung').querySelectorAll('[data-i]').forEach(n => n.onclick = () => moSuaNguoi(ds[+n.dataset.i], ds, loc));
   };
+  try { await tai(); } catch (x) { bao(x.message, true); return; }
+  hop(`<h2>Quản lý nhân sự</h2><div id="nsVung"></div>
+    ${a.ma_chung ? '<div class="hang-nut"><button class="nut" id="mcTat">Tắt mã chung</button></div>' : ''}
+    <div class="hang-nut"><button class="nut" onclick="dongHop()">Đóng</button><span style="flex:1"></span><button class="nut dam" id="nsThem">+ Thêm người</button></div>`);
   ve();
+  $('nsThem').onclick = () => moSuaNguoi(null, ds, loc);
+  if ($('mcTat')) $('mcTat').onclick = () => khoa($('mcTat'), async () => {
+    if (!await hoi('Tắt mã chung? Ai đang vào bằng mã sẽ bị thoát, chỉ còn đăng nhập tài khoản.', 'Tắt mã')) { moNhanSu(loc); return; }
+    const k = await rpc('vh_dat_ma', { p_ma: maTC, p_ma_moi: '', p_tat: true }); if (k.loi) throw new Error(k.loi);
+    bao('Đã tắt mã chung'); moNhanSu(loc);
+  });
+  // đang mở danh sách thì 10 giây tự tải lại 1 lần, có gì đổi mới vẽ lại
+  const vung = $('nsVung'), hen = setInterval(async () => {
+    if (!vung.isConnected) { clearInterval(hen); return; }
+    if (!document.hidden) try { if (await tai() && vung.isConnected) ve(); } catch (_) { /* mất mạng: lượt sau */ }
+  }, 10e3);
 }
 function moSuaNguoi(x, ds, loc) {
   const n = x && x.n, t = x && x.t, moi = !x, dv = [...new Set(ds.map(y => y.n && y.n.don_vi).filter(Boolean))], toi = t && t.nick === tk.nick;
@@ -1478,7 +1485,7 @@ function moSuaNguoi(x, ds, loc) {
     <div class="mo" id="tkGiu"></div>
     <label>${t ? 'Đặt lại mật khẩu' : 'Mật khẩu'}</label><input type="text" id="tkMk" autocomplete="off" placeholder="${t ? 'Để trống là giữ nguyên' : 'Từ 6 ký tự'}">
     ${t && !toi ? `<label class="ql-tich"><input type="checkbox" id="tkKhoa" ${t.khoa ? 'checked' : ''}> Khoá, không cho đăng nhập</label>` : ''}
-    ${t ? `<div class="ql-nhom">Thông báo trên điện thoại</div><div class="ql-may">${nsMay(t)}<span class="mo">${t.may ? 'Bật ' + gio(t.bat) + (t.nhan ? ' · nhận gần nhất ' + gio(t.nhan) : ' · chưa nhận lần nào') : esc([t.tt_luc && 'Mở app ' + gio(t.tt_luc), t.tt === 'loi' && t.tt_nd].filter(Boolean).join(' · '))}</span></div>` : ''}
+    ${t ? `<div class="ql-nhom">Thông báo trên điện thoại</div>${(t.ds_may || []).length ? t.ds_may.map(m => `<div class="ql-may"><span class="badge ${m.loi ? 't-do' : 't-la'}">${esc(m.may)}</span><span class="mo">Bật ${gio(m.bat)} · ${m.loi ? 'lần gửi cuối bị lỗi' : m.nhan ? 'gửi được ' + gio(m.nhan) : 'chưa gửi lần nào'}</span></div>`).join('') : `<div class="ql-may">${nsMay(t)}<span class="mo">${esc([t.tt_luc && 'Mở app ' + gio(t.tt_luc), t.tt === 'loi' && t.tt_nd].filter(Boolean).join(' · '))}</span></div>`}` : ''}
     <div class="hang-nut" style="margin-top:16px">${t && !toi ? '<button class="nut" id="tkXoa" style="color:#b91c1c">Xoá tài khoản</button>' : ''}<span style="flex:1"></span>
       <button class="nut" id="nsHuy">Huỷ</button><button class="nut dam" id="nsLuu">Lưu</button></div>`);
   const lam = $('nsLam'), kh = $('tkKhoa'), veVai = () => { $('tkGiu').textContent = VAI_GIU[$('tkVai').value] || ''; };
@@ -1661,7 +1668,7 @@ function moKy(e) {
   p.querySelectorAll('[data-ky]').forEach(x => x.onclick = () => { p.remove(); datKy(x.dataset.ky); locLai({ ngay: '', chi: '' }); });
   $('kyOk').onclick = () => { let tu = $('oTu').value || loc.tu, den = $('oDen').value || loc.den; if (tu > den) [tu, den] = [den, tu]; p.remove(); locLai({ tu, den, ky: 'tuy', ngay: '', chi: '' }); };
 }
-document.addEventListener('click', () => { if ($('kyPan')) $('kyPan').remove(); if (document.body.classList.contains('sb-mo')) document.body.classList.remove('sb-mo'); });
+document.addEventListener('click', () => { if ($('kyPan')) $('kyPan').remove(); });
 window.addEventListener('hashchange', () => { if ($('kyPan')) $('kyPan').remove(); });
 async function veDanhSach() {
   $('trang').innerHTML = `<div id="b9" class="b9"></div>
@@ -3651,7 +3658,7 @@ async function chay() {
   if (!don && !vd) trai = h === '#/nt' ? 'nt' : h === '#/gv' ? 'gv' : h === '#/bc' ? 'bc' : /^#\/hd(\/|$)/.test(h) ? 'hd' : ['#/lich', '#/lich-mau', '#/gantt'].includes(h) ? 'li' : 'don';
   else if (!trai) trai = vd ? 'nt' : 'don';
   document.querySelectorAll('a[data-k]').forEach(a => a.classList.toggle('chon', a.dataset.k === trai));
-  cl.toggle('tr-don', trai === 'don'); cl.toggle('sb-ghim', trai === 'don' || !!localStorage.getItem('vh_sb_ghim')); cl.remove('sb-mo');
+  cl.toggle('tr-don', trai === 'don'); cl.toggle('sb-ghim', trai === 'don' || !!localStorage.getItem('vh_sb_ghim')); cl.toggle('sb-mo', trai === 'don' && !!localStorage.getItem('vh_sb_don'));
   if (trai === 'don') $('tieuDe').innerHTML = '<b>SHIDAI</b>Quản lý đơn hàng';
   else $('tieuDe').textContent = trai === 'nt' ? 'Vận đơn' : trai === 'gv' ? 'Giao vận nội bộ' : trai === 'li' ? 'Lịch Chạy Đơn' : trai === 'bc' ? 'Báo cáo cuối ngày' : trai === 'hd' ? 'Hướng dẫn' : 'Quản lý đơn hàng';
   if (!dangMo && (don || vd)) cuonDs = scrollY;
@@ -3722,7 +3729,7 @@ const chTieng = () => localStorage.getItem('vh_ch_tieng') !== '0';
 document.addEventListener('pointerdown', () => { if (!amThanh) try { amThanh = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { amThanh = null; } }, true);
 // ── Thông báo đẩy ra điện thoại ──
 const VAPID = 'BOd9TfLnTbmzyO8c8S2H0g_C4OReObRE33dP-ZCwVPOU_jrUv9iyTTzWU5e6SOoNoXmqw4tjFAnsqksQxh1rhmg';   // khoá công khai (scripts/dat-khoa-day.js); đổi khoá = mọi máy phải bật lại
-let tbDs = [], tbChua = 0, tbMay = 0, tbTruoc = null, tbNick = '', chTab = '';
+let tbDs = [], tbChua = 0, tbTruoc = null, tbNick = '', chTab = '';
 // CHỈ điện thoại (anh 28/12: "thông báo chỉ áp cho đt, k áp vào chrome"): trình duyệt máy tính không hỏi quyền, không đăng ký, không tự báo; chỉ có chuông trong trang.
 function dayCo() { return laDT && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol !== 'file:'; }
 // Trạng thái máy này: bat · chua · chan (đã từ chối) · cai (iPhone phải mở từ app ngoài màn hình chính / đang mở trong Zalo) · khong · '' (máy tính / chưa đăng nhập tài khoản)
@@ -3732,7 +3739,7 @@ function dayTT() {
   if (!dayCo()) return 'khong';
   return Notification.permission === 'denied' ? 'chan' : Notification.permission === 'granted' && (localStorage.getItem('vh_day') || '').startsWith(tk.nick + '|') ? 'bat' : 'chua';
 }
-// Báo máy chủ vì sao máy này chưa nhận được (Quản lý xem ở "Ai đã bật"; dò lỗi khi có người kêu không bật được)
+// Báo máy chủ vì sao máy này chưa nhận được (Quản trị xem ở Quản lý nhân sự; dò lỗi khi có người kêu không bật được)
 const baoDay = (tt, nd) => { if (laTK() && laDT) rpc('vh_day_bao', { p_ma: maTC, p_tt: tt, p_may: laIOS ? 'iPhone' : 'Android', p_nd: [navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'app' : trongApp ? 'zalo' : 'web', nd].filter(Boolean).join(' · ') }).catch(() => {}); };
 async function dangKyDay(bam) {
   if (!laTK() || !dayCo() || trongApp) return false;
@@ -3740,13 +3747,19 @@ async function dangKyDay(bam) {
   if (Notification.permission !== 'granted') return false;
   const g = await Promise.race([navigator.serviceWorker.ready, new Promise((_, x) => setTimeout(x, 10e3, new Error('App chưa sẵn sàng, tải lại trang rồi bấm lại')))]);
   const s = await g.pushManager.getSubscription() || await g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(VAPID.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) });
-  const dau = tk.nick + '|' + s.endpoint;
-  if (bam || !tbMay || localStorage.getItem('vh_day') !== dau) {
-    const j = s.toJSON(), r = await rpc('vh_day_luu', { p_ma: maTC, p_e: s.endpoint, p_p: j.keys.p256dh, p_a: j.keys.auth, p_may: laIOS ? 'iPhone' : 'Android' });
-    if (r.loi) throw new Error(r.loi);
-    localStorage.setItem('vh_day', dau); tbMay = tbMay || 1;
-  }
+  // mỗi lần mở app đều ghi lại: máy chủ có thể đã gỡ máy này (đổi mật khẩu, hãng báo hỏng)
+  const cu = localStorage.getItem('vh_day') || '', j = s.toJSON(), r = await rpc('vh_day_luu', { p_ma: maTC, p_e: s.endpoint, p_p: j.keys.p256dh, p_a: j.keys.auth, p_may: laIOS ? 'iPhone' : 'Android' });
+  if (r.loi) throw new Error(r.loi);
+  localStorage.setItem('vh_day', tk.nick + '|' + s.endpoint);
+  if (cu.startsWith(tk.nick + '|') && !cu.endsWith('|' + s.endpoint)) rpc('vh_day_xoa', { p_ma: maTC, p_e: cu.slice(tk.nick.length + 1) }).catch(() => {});
   return true;
+}
+// Người dùng tắt / mở quyền trong Cài đặt điện thoại: lần sau vào app thì sửa lại ghi nhận trên máy chủ cho đúng.
+function soatDay() {
+  if (!laTK() || !dayCo() || trongApp) return;
+  const cu = localStorage.getItem('vh_day') || '', duoc = Notification.permission === 'granted';
+  if (!duoc && cu.startsWith(tk.nick + '|')) { localStorage.removeItem('vh_day'); rpc('vh_day_xoa', { p_ma: maTC, p_e: cu.slice(tk.nick.length + 1) }).catch(() => {}); baoDay(dayTT(), 'tắt trong cài đặt máy'); veCai(); veChuongPan(); }
+  else if (duoc && !cu) dangKyDay(false).then(veCai).catch(() => {});
 }
 async function batDay(e) {
   const n = e && e.currentTarget;
@@ -3801,7 +3814,7 @@ function docTb(ts, loc) {
 }
 function batChuong() {
   if (vaiHT && !chHen) { taiChuong(); chHen = setInterval(taiChuong, 120e3); }
-  if (!vaiHT && chHen) { clearInterval(chHen); chHen = null; chTruoc = null; tbTruoc = null; chDs = []; tbDs = []; tbChua = 0; tbMay = 0; tbNick = ''; chTab = ''; dongChuong(); $('soChuong').classList.add('an'); }
+  if (!vaiHT && chHen) { clearInterval(chHen); chHen = null; chTruoc = null; tbTruoc = null; chDs = []; tbDs = []; tbChua = 0; tbNick = ''; chTab = ''; dongChuong(); $('soChuong').classList.add('an'); }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && vaiHT && Date.now() - chLuc > 15e3) taiChuong(); });
 const canCanh = () => !laTK() || xemBC() || (chTab === 'canh' && !!$('chPan'));   // cảnh báo chung: Quản lý theo dõi liên tục, người khác mở thẻ mới tải (đỡ tải máy chủ)
@@ -3812,10 +3825,10 @@ async function taiChuong() {
   if (ma !== maTC || !vaiHT) return;
   let keu = false;
   if (b && Array.isArray(b.dong)) {
-    tbDs = b.dong; tbChua = b.chua; tbMay = b.may;
+    tbDs = b.dong; tbChua = b.chua;
     if (tbTruoc && tbDs.some(x => !x.doc && !x.xong && !tbTruoc.has(x.id))) keu = true;
     tbTruoc = new Set(tbDs.map(x => x.id));
-    if (tbNick !== tk.nick) { tbNick = tk.nick; dangKyDay(false).then(veCai).catch(x => baoDay('loi', x.name + ': ' + x.message)).finally(() => { const tt = dayTT(); if (tt && tt !== 'bat') baoDay(tt, 'quyền ' + ('Notification' in window ? Notification.permission : 'không có')); }); }
+    if (tbNick === tk.nick) soatDay(); else { tbNick = tk.nick; soatDay(); dangKyDay(false).then(veCai).catch(x => baoDay('loi', x.name + ': ' + x.message)).finally(() => { const tt = dayTT(); if (tt && tt !== 'bat') baoDay(tt, 'quyền ' + ('Notification' in window ? Notification.permission : 'không có')); }); }
     hoiBatDay();   // mở app = tự nối lại nếu máy đã cho phép
     docTheoDon();
   }

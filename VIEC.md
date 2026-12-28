@@ -336,6 +336,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 ## 3v. Quản lý nhân sự (28/12/2026 — `supabase-schema-vh-quan-ly-ns.sql`, `index.html`)
 - Anh: gộp tài khoản + danh sách nhân sự + thiết bị thông báo vào 1 chỗ, **chỉ admin (Quản trị) có**. Menu trái / menu tên mình → "Quản lý nhân sự". Thay cho 2 mục "Tài khoản & mã chung", "Danh sách nhân sự" và nút "Ai đã bật" ở chuông (Quản lý không còn xem được ai đã bật).
 - Mỗi người 1 dòng, ghép nhân sự với tài khoản theo TÊN. 3 thẻ: Đang làm · Chưa bật báo · Đã nghỉ. Sửa = 1 form, lưu 1 lần bằng `vh_nguoi_luu` (lỗi 1 phần thì không ghi phần nào; chặn trùng tên, trùng tên đăng nhập). Bỏ tích Đang làm = khoá tài khoản, hỏi chuyển việc đang mở trước.
+- **Ghi nhận thiết bị**: bấm Bật là ghi ngay; danh sách đang mở tự tải lại 10 giây / lượt. Người dùng tắt quyền trong Cài đặt máy → ghi nhận sửa lại khi họ mở app; gỡ app → sửa khi gửi lần kế mà hãng báo hỏng (404 / 410). Đổi mật khẩu hoặc khoá tài khoản → trigger `vh_day_go` gỡ mọi máy, máy còn đăng nhập mở app là tự nối lại. "Gửi được" = Apple / Google đã nhận, không chắc người đó đã xem.
 - Đổi tên người thì đơn cũ vẫn giữ tên cũ (việc giao theo tên). Mã chung đang tắt nên bỏ khỏi màn hình; nếu lỡ bật lại thì hiện nút Tắt.
 
 ## 4. ĐANG CHỜ ANH
@@ -392,6 +393,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **28/12 — Menu trái mở ra thì nội dung lùi vào cho cân, không che** (trang Đơn hàng).
 - **28/12 — Nhân sự, tài khoản, thiết bị thông báo gộp vào "Quản lý nhân sự", chỉ Quản trị có** (mục 3v).
 - **28/12 — Hướng dẫn có trong app**, chia theo chức năng cho dễ đọc, không kèm danh sách tài khoản (mục 3u).
 - **28/12 — Thông báo đẩy chỉ áp cho điện thoại**, không áp vào Chrome máy tính (mục 3t).
@@ -464,8 +466,9 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026** — Anh (ảnh 12:49): mở menu trái ở trang Đơn hàng thì trang phải lùi sang phải cho cân → đẩy nội dung, không che; ☰ để mở / đóng, nhớ trên máy. Thử 1024 / 1366 / 1915. Anh hỏi ghi nhận thiết bị có chuẩn không → sửa các chỗ ghi nhận sai (mục 3v).
 - **28/12/2026** — Gộp thành Quản lý nhân sự (mục 3v). Bỏ bài "Xem ai chưa bật thông báo" khỏi hướng dẫn, bộ in chi tiết còn 20 trang. Kiểm: 9 ca lưu trên máy chủ trong giao dịch rồi huỷ; giao diện 360 / 390 / 1366 không tràn; vai Quản lý không thấy mục này.
-- **28/12/2026** — Anh (ảnh 11:59): menu trái ở trang Đơn hàng mở ra không tự thu → rê chuột ra ngoài 0,3 giây là tự thu, giống các trang khác. Thử bằng chuột trong Chrome 1920px: đạt.
+- **28/12/2026** — Anh (ảnh 11:59): menu trái ở trang Đơn hàng mở ra không tự thu → em hiểu nhầm thành tự thu menu khi rê chuột ra; đã bỏ, xem dòng 12:49 phía trên.
 - **28/12/2026** — Trang Hướng dẫn trong app + thêm phần thông báo vào bộ in A5 (tổng quan 3 trang, chi tiết 21 trang) (mục 3u). Kiểm: 26 bài ở 360 / 390 / 1366 không tràn, không lỗi. Anh vướng bật thông báo vì mở bằng Safari mà app im lặng → thêm hộp chỉ cách làm và máy tự báo lý do.
 - **28/12/2026** — Thinh Ho (ảnh 11:15): kiểm chức năng thông báo điện thoại. Trước đó app chỉ có chuông khi đang mở, gửi chung cho mọi người → làm thông báo đẩy (mục 3t). Kiểm: đi đủ vòng đời đơn trên máy chủ trong giao dịch rồi huỷ (đúng người, không trùng, nhắc hạn, quá hạn, sự cố); mã hoá giải ra đúng; gửi thật CSDL → Edge → Google → Chrome, cả khi đã đóng app; giao diện 360 / 390 / 1366 không tràn.
 - **28/12/2026** — Anh: "oanh bùi cũng là tk kinh doanh", hỏi lại anh chốt **chuyển hẳn sang Kinh doanh** → `tht172` từ Quản trị về Kinh doanh (thay chốt 25/12; có dòng trong `vh_so_sua`), in lại danh sách tài khoản. Quản trị còn đúng 1 tài khoản `admin`. Máy chủ dùng chung sập thêm lần nữa 10:30–10:34; 10:41:10 có lệnh tắt chủ động (chưa rõ ai bấm), chạy lại 10:42:52, vẫn gói Micro. Đã nhắn phiên App kế toán 2 tin về giảm tải.
