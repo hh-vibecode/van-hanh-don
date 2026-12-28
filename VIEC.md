@@ -270,7 +270,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Lưu vào màn hình chính thì mở toàn màn hình, đúng logo THT. Nút "Thêm vào màn hình chính" là của trình duyệt; từ 28/12 có thêm thanh "Cài app" (`caiBar`) + nút trong mục Tài khoản: chỉ trình duyệt điện thoại, đã đăng nhập, chưa mở từ app đã cài. Android mở hộp cài của Chrome; iPhone / trình duyệt trong Zalo, Facebook hiện cách làm. Bấm ✕ thì thanh ẩn hẳn trên máy đó.
 - `sw.js` chỉ lưu khung app (trang, icon, logo); không lưu dữ liệu đơn / khách / ảnh. Có mạng luôn lấy bản mới; mất mạng hoặc quá 6 giây mới dùng bản đã lưu.
 - Đổi danh sách tệp lưu trong `sw.js` thì tăng số ở `KHO` (`vh-khung-1` → `-2`). Tiền tố bắt buộc `vh-khung-` vì tên miền dùng chung với app khác.
-- Chưa làm: thông báo đẩy, xem đơn khi mất mạng.
+- Chưa làm: xem đơn khi mất mạng. Thông báo đẩy: mục 3t.
 
 ## 3q. Bảng 12 cột, khoá bước 03–04, Báo cáo cuối ngày (23/12/2026 — `supabase-schema-vh-12cot.sql`, `index.html`)
 - **Bảng Quản lý đơn hàng = đúng 12 cột ảnh anh gửi**: Mã đơn · Mã vận đơn + hãng · Ngày bàn giao · Khách + SĐT · Phường/Xã – Tỉnh · NVKD – cơ sở · Kiện + kg · Trạng thái + vị trí gần nhất · Thời gian VC · Cước + bên chịu · COD + đối soát · Thao tác (Xem, Tra cứu, In, Báo lỗi).
@@ -314,6 +314,16 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   - 07 giao trực tiếp có ảnh lúc xuất phát (thiếu thì hỏi lại, không chặn). 08: ảnh + thanh toán hiện sẵn: tiền mặt / chuyển khoản / chưa thanh toán / trả trước, có ngày giờ (`thu.luc_tt`, `thu.hen_ck_gio`).
     Lúc phân công không ghi số cần thu thì người giao ghi số tiền ở 08, số đó thành số cần thu (`thu.khai` = 1) để Kế toán đối soát.
 
+## 3t. Thông báo đẩy ra điện thoại (28/12/2026 — `supabase-schema-vh-thong-bao.sql`, Edge `tb_gui`, `sw.js`, `index.html`, `scripts/dat-khoa-day.js`)
+- **Yêu cầu Thinh Ho 28/12 (8 ý)**: báo khi phân công; bộ phận sau được báo khi bộ phận trước xong; chạy cả khi khoá máy / thoát app; bấm vào mở thẳng đơn; nhắc trước hạn + quá hạn; đã đọc / chưa đọc; chống trùng; thử thật iPhone + Android.
+  Nguyên tắc: chỉ gửi đúng người phải xử lý. Lúc đào tạo 100% nhân sự phải bật và thử trên máy mình.
+- **Ai nhận**: có người được giao → chỉ người đó. Chưa giao → bộ phận ở nơi giữ hàng: cửa hàng tự đóng = cửa hàng của đơn, "Kho đóng" = kho Shidai, có người phụ trách kho = đơn vị của người đó. Giao vận chỉ nhận việc bàn giao / đi giao. Kinh doanh = người bán trên Kiot, không khớp tài khoản thì bộ phận bán của cơ sở.
+  Người tự bấm không nhận. `admin` và `jaycie` không thuộc cơ sở nào → chỉ nhận khi được giao đích danh.
+- **4 loại**: Bạn được giao · Việc mới · Sắp đến hạn (trước 30 phút; việc ngắn 7–10 phút) · Quá hạn / Cần xử lý (người phụ trách; việc kho thêm quản lý cơ sở; ngoài giờ làm thì đợi tới giờ làm). Trùng: `unique (nick, khoa)` + thẻ trên máy.
+- Nội dung chỉ có mã đơn, cơ sở, việc, hạn; KHÔNG tên khách / SĐT / địa chỉ / tiền. Lỗi thông báo không chặn việc ghi đơn. Giữ 60 ngày.
+- Bảng `vh_day` (máy đã bật), `vh_tb` (thông báo), `vh_tb_moc` (đơn đã báo tới đâu); trigger `vh_tb_don`, `vh_tb_canh` chạy cuối giao dịch; lịch `vh-tb-quet` 5 phút. Khoá VAPID ở `vh-keys.local.txt` + secret `VH_VAPID`: KHÔNG tạo lại, đổi khoá là mọi máy phải bật lại.
+- Chuông 2 thẻ: "Việc của tôi" (đọc / chưa đọc theo tài khoản, mở đơn = đã đọc) và "Cảnh báo" (chung). Quản lý có nút "Ai đã bật". iPhone: phải cài app ra màn hình chính (iOS 16.4 trở lên) mới bật được. Đăng xuất thì máy thôi nhận.
+
 ## 4. ĐANG CHỜ ANH
 - **Máy chủ Supabase dùng chung quá tải (28/12)**: đang ở gói Micro (1 GB) cho mọi app; 10:16 sập 1 lần. Chờ anh: (a) nhờ phiên Kế toán giảm số báo cáo gọi cùng lúc; (b) có nâng gói máy chủ không (tốn thêm tiền hằng tháng, mọi app gián đoạn ngắn lúc nâng).
 - **Góp ý Thinh Ho 25/12**: ảnh thứ 2 bị cắt cuối, dưới "Tiếp đến là mục Giao Trực tiếp cho khách" còn 1 tin chưa đọc được. BP Sales có bỏ khỏi ô chọn người đóng / đi giao không (mới bỏ Kế toán)?
@@ -339,6 +349,8 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- **Thông báo đẩy (mục 3t)**: CHƯA thử iPhone / Android thật (mới thử Chrome máy tính). Cần ít nhất 1 iPhone + 1 Android bật rồi bấm "Gửi thử"; xem "Ai đã bật" tới khi đủ 100%. Hướng dẫn A5 chưa có trang bật thông báo, ảnh chuông trong đó là bản cũ.
+- Đăng ký vào quy ước Supabase (28/12): bảng `vh_day`, `vh_tb`, `vh_tb_moc`, lịch `vh-tb-quet`, secret `VH_VAPID`.
 - Giao diện điện thoại mới + nút Cài app (28/12): chưa thử iPhone / Android thật.
 - Góp ý Thinh Ho 25/12 (mục 3s): mới thử bằng đơn giả lập và chạy thử máy chủ rồi huỷ; chưa thử điện thoại thật, chưa có đơn thật đi hết.
 - Đăng ký vào quy ước Supabase (25/12): không có bảng / hàm mới, chỉ thêm khoá trong `vh_don.ct`.
@@ -435,6 +447,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026** — Thinh Ho (ảnh 11:15): kiểm chức năng thông báo điện thoại. Trước đó app chỉ có chuông khi đang mở, gửi chung cho mọi người → làm thông báo đẩy (mục 3t). Kiểm: đi đủ vòng đời đơn trên máy chủ trong giao dịch rồi huỷ (đúng người, không trùng, nhắc hạn, quá hạn, sự cố); mã hoá giải ra đúng; gửi thật CSDL → Edge → Google → Chrome, cả khi đã đóng app; giao diện 360 / 390 / 1366 không tràn.
 - **28/12/2026** — Anh: "oanh bùi cũng là tk kinh doanh", hỏi lại anh chốt **chuyển hẳn sang Kinh doanh** → `tht172` từ Quản trị về Kinh doanh (thay chốt 25/12; có dòng trong `vh_so_sua`), in lại danh sách tài khoản. Quản trị còn đúng 1 tài khoản `admin`. Máy chủ dùng chung sập thêm lần nữa 10:30–10:34; 10:41:10 có lệnh tắt chủ động (chưa rõ ai bấm), chạy lại 10:42:52, vẫn gói Micro. Đã nhắn phiên App kế toán 2 tin về giảm tải.
 - **28/12/2026** — Trang Đơn hàng báo "canceling statement due to statement timeout": máy chủ Supabase dùng chung (gói Micro 1 GB) quá tải từ 10:13, sập rồi tự khởi động lại 10:16, còn nghẽn tới 10:24; hầu hết lượt hỏng là báo cáo app Kế toán (`kt_ds`, `kt_bao_cao`, `kt_doi_soat`…), app này dính 2 lượt `vh_bang` (câu chính chạy lại chỉ 41 ms). Sửa phía trang: `rpc()` tự thử lại 2 lần (hàm ghi chỉ thử lại khi máy chủ chắc chắn đã huỷ), báo tiếng Việt + nút Thử lại (`loiTai`), ẩn hàng lọc trống khi chưa tải được. Thử 8 kiểu hỏng bằng máy chủ giả. Nhật ký Supabase nay đọc ở `/analytics/endpoints/logs` (đường `logs.all` đã bị gỡ).
 - **28/12/2026** — Hướng dẫn chi tiết 18 trang có hình (chụp app thật chạy dữ liệu giả) + chuyển bộ tổng quan sang khổ A5 (Thinh Ho nhắn "in cho nhỏ gọn"): `Desktop\Huong dan app Van hanh don\In A5 - ….pdf`, bỏ bản A4; không đưa vào repo (có danh sách nhân sự). Vừa làm vừa soát lỗi, đã sửa: (1) điện thoại từ 23/12 mọi hộp nhập (Phân công, Ghi xử lý, Đối soát COD, lệch cước, sửa / thêm / huỷ vận đơn, Mốc cảnh báo) chỉ hiện màn tối vì `.hop.rong` dính luật ẩn `.rong` → **đừng đặt lớp `rong` / `hep` cho hộp nào cần hiện ở cả hai bên**; (2) hộp chọn ngày tràn lề máy 360px; (3) nút ✕ ở Kế hoạch ca sau, nút Chép quá nhỏ; (4) ô tick xô lệch, nút Lưu dính sát ô nhập trong hộp. Đã thử 21 luồng ghi / in / phân quyền × 2 cỡ màn bằng máy chủ giả; CHƯA thử với máy chủ thật và máy iPhone / Android thật.
