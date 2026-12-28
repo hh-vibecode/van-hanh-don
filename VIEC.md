@@ -358,7 +358,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- **Thông báo đẩy (mục 3t)**: CHƯA thử iPhone / Android thật (mới thử Chrome máy tính). Cần ít nhất 1 iPhone + 1 Android bật rồi bấm "Gửi thử"; xem "Ai đã bật" tới khi đủ 100%. Điện thoại anh (28/12): anh báo đã cài + bật nhưng máy chủ chưa thấy máy nào đăng ký → xem `vh_day_tt` (lý do từng máy) sau khi anh mở lại app.
+- **Thông báo đẩy (mục 3t)**: CHƯA thử iPhone / Android thật (mới thử Chrome máy tính). Cần ít nhất 1 iPhone + 1 Android bật rồi bấm "Gửi thử"; xem "Ai đã bật" tới khi đủ 100%. iPhone anh Hải: đăng ký 11:56 28/12, đã gửi 1 thông báo thử, Apple nhận; chờ anh xác nhận có hiện trên máy. Còn thiếu Android.
 - Đăng ký vào quy ước Supabase (28/12): bảng `vh_day`, `vh_day_tt`, `vh_tb`, `vh_tb_moc`, lịch `vh-tb-quet`, secret `VH_VAPID`.
 - Giao diện điện thoại mới + nút Cài app (28/12): chưa thử iPhone / Android thật.
 - Góp ý Thinh Ho 25/12 (mục 3s): mới thử bằng đơn giả lập và chạy thử máy chủ rồi huỷ; chưa thử điện thoại thật, chưa có đơn thật đi hết.
