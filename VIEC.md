@@ -434,6 +434,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026** — Thinh Ho (ảnh Zalo): làm 3 tờ A4 trực quan (cài app iPhone / Android; hướng dẫn Ban quản lý; danh sách tài khoản KHÔNG có mật khẩu), PNG + PDF ở `Desktop\Huong dan app Van hanh don` trên máy anh, không đưa vào repo vì có danh sách nhân sự. Anh dặn: gọn, trực quan, không dài dòng. Hình điện thoại là hình vẽ minh hoạ, không phải ảnh chụp app.
 - **28/12/2026** — Điện thoại: ẩn đơn mẫu ghim đầu danh sách, thay bằng nút "Xem mẫu" cạnh Bộ lọc (mở thẳng phiếu mẫu); ô ngày rút gọn "22/12 – 28/12". Sau đó anh chốt PC cũng vậy: bỏ dòng mẫu khỏi bảng, nút "Xem mẫu" cạnh "+ Đề xuất đơn mới".
 - **28/12/2026** — Điện thoại: cân đối các hàng ô (nhãn 1 dòng, ô bằng nhau; nhãn ngắn chỉ trên điện thoại qua `dtNgan`), đưa chữ về 6 cỡ chuẩn 17/16/15/13/12/11 (trước 15 cỡ), ô nhập 16px để iPhone không tự phóng to. Đo 390 + 360px; PC 1440 so 6 màn trùng điểm ảnh.
 - **28/12/2026** — Điện thoại: BỎ mọi chỗ kéo ngang (anh: "nhiều cái phải kéo ngang lắm"; chuẩn = web app mở từ màn hình chính iPhone 14, 390px; không được tác động giao diện web PC). Thẻ bước lưới 3×3, tab cơ sở chia đều, nhãn trạng thái xếp lưới, đầu phiếu nhãn xuống dòng, bảng Báo cáo cuối ngày thành thẻ (`data-l`), nút Xoá phiếu xuống cạnh "Báo phát sinh vấn đề". Dò tự động 19 màn ở 390px: không còn khung cuộn ngang; PC 1440 so ảnh 8 màn trước / sau giống. CHƯA thử iPhone thật.
