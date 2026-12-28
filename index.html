@@ -703,6 +703,7 @@ body:has(.ban-moi:not(.an)) .bao{transform:translate(-50%,-58px)}
 .so-lieu>.sl-o span{font-size:13px!important;font-weight:700!important;color:var(--tf);white-space:nowrap!important}
 .so-lieu>.sl-o b{font-size:13px!important;font-weight:800;line-height:1.5;min-width:26px;padding:0 7px;border-radius:6px;
   background:#fff;color:var(--tk);text-align:center}
+em:is(.rong,.hep){font-style:normal}
 .so-lieu>.sl-o:hover{background:var(--tc);filter:brightness(1.08)}
 .so-lieu>.sl-o.chon{background:var(--tc);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--tc)}
 /* 21/12 — 6 đề xuất Jaycie (Monsieur Claude) */
@@ -958,15 +959,17 @@ body:has(.ban-moi:not(.an)) .bao{transform:translate(-50%,-58px)}
   .b9 span{font-size:11.5px;letter-spacing:-.3px}.b9 span i{margin-right:3px}.b9 b,.b9 .cy b{font-size:18px;line-height:1.25}
   .b9:has(>:nth-child(7):last-child) .cy{grid-column:1/-1}
   .thu-muc{overflow:visible;gap:3px;padding:0}.tm-o,.tm-o.tat{flex:1 1 0;min-width:0;flex-direction:column;justify-content:space-between;gap:3px;padding:8px 3px 7px;font-size:12.5px;line-height:1.2;white-space:normal;text-align:center}.tm-o .ic{display:none}.tm-o b{font-size:12px}
+  .thu-muc:has(>:nth-child(5)) .tm-o{padding-left:1px;padding-right:1px;font-size:12px;letter-spacing:-.2px}
   .lo3{padding:10px 12px 12px}.pham-vi{margin:0 12px 12px}
-  /* nhãn trạng thái: lưới 3 ô (4 ô khi có 7 nhãn), số trên chữ dưới */
+  /* nhãn trạng thái: lưới 3 ô bằng nhau, số trên chữ dưới, chữ 1 dòng; có 7 nhãn thì "Tất cả" thành 1 thanh mỏng trên cùng (anh 28/12: "cân đối lại các ô") */
   .so-lieu{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;gap:7px;padding:12px 12px 8px!important}
-  .so-lieu:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}.so-lieu:has(>:nth-child(7):last-child)>:first-child{grid-column:span 2!important}
   .so-lieu>.sl-o{flex-direction:column-reverse;justify-content:center;gap:3px;min-height:48px;padding:5px 3px;grid-column:auto!important}
   .so-lieu>.sl-o span{font-size:12px!important;line-height:1.2;white-space:normal!important;text-align:center}.so-lieu>.sl-o b{font-size:12.5px!important;line-height:1.35}
+  .so-lieu>.sl-o span{letter-spacing:-.2px}.so-lieu:has(>:nth-child(7):last-child)>:first-child{grid-column:1/-1!important;flex-direction:row;gap:8px;min-height:36px}
   .bo-loc{padding:6px 12px 12px!important}
   .bo-loc:has(#gvKy):not(:has(#gvKy option[value="tuy"]:checked)) .bl-ngay{display:none!important}
   .bo-loc:not(:has(.bl-them)):not(:has(#gvKy)) .bl-gd{grid-column:1/-1}
+  .bo-loc:has(#gvKy){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   /* thanh đầu phiếu (dính trên cùng): mã + tổng tiền · khách · nhãn tự xuống dòng; nút Xoá phiếu chuyển xuống cạnh "Báo phát sinh vấn đề" */
   .phieu-dau{gap:10px;align-items:center}
   .phieu-dau .pd-so{gap:3px 6px}.phieu-dau .pd-so>b:first-child{flex:1 1 100%;font-size:18px;line-height:1.25;padding-right:112px;min-width:0;overflow-wrap:anywhere}.phieu-dau .pd-so .badge{font-size:11.5px;padding:1px 7px}
@@ -1012,13 +1015,31 @@ body:has(.ban-moi:not(.an)) .bao{transform:translate(-50%,-58px)}
   .bc-b td:not(.s){grid-column:1/-1;text-align:right}.bc-b td:first-child{font-size:15px;font-weight:700;text-align:left}.bc-b td:first-child:before,.bc-b td:empty{display:none}
   .phieu-dau .pd-so>b.ma-lon:first-child{font-size:14.5px;line-height:1.55}.b13 .x4 .c1{white-space:normal}
   /* giao vận */
-  .gv-tab{padding:12px 12px 0}.gv-tab button{min-height:46px;line-height:1.25}.gv-ds{padding:0 12px 12px}
+  .gv-tab{padding:12px 12px 0}.gv-tab button{min-height:44px;padding:6px 4px;white-space:nowrap}.gv-ds{padding:0 12px 12px}
   .gv-dong{padding:13px 14px;margin-bottom:10px;border-radius:12px;gap:8px 10px}
   .gv-dong:has(.gv-gio>.phu:only-child){grid-template-columns:minmax(0,1fr) auto}
   .gv-dong:has(.gv-gio>.phu:only-child) .gv-gio{display:none}
   .gv-dong:has(.gv-gio>.phu:only-child) .gv-nd{grid-column:1/-1}.gv-dong:has(.gv-gio>.phu:only-child) .gv-ng{grid-column:1}.gv-dong:has(.gv-gio>.phu:only-child) .gv-so:last-child{grid-column:2}
 }
-@media (max-width:380px){.b9 span{font-size:10.5px}.pc-buoc.thu .pc-moc .bs{font-size:9.5px;letter-spacing:-.1px}.phieu-dau .pd-so>b.ma-lon:first-child{font-size:13px}}
+/* ── 28/12 CỠ CHỮ CHUẨN APP ĐIỆN THOẠI (anh: "kích cỡ chữ cho về chuẩn của app đt hết"). Chỉ dùng: 17 tiêu đề · 16 nội dung chính, nút, ô nhập (dưới 16 iPhone tự phóng to) · 15 nội dung phụ · 13 chú thích · 12 nhãn · 11 thanh đáy, nhãn bộ phận. Không thêm cỡ lẻ. ── */
+@media (max-width:999px){
+  body :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important}
+  body :is(.dau h1,.hop h2,.the h2,.the-ds h3,.li-dau h2,.li-ben h3,.ch-dau h3,.vp-1 .vp-v,.vd-the-dau h2){font-size:17px!important}
+  .b13 .x3 .c1,.phieu-dau .pd-so>b:first-child,.vd-ma>b,.gv-gio b,.b9 b,.b9 .cy b{font-size:17px!important}
+  body :is(.nut:not(.nho),.nut-v,.pc-moc .bt,.pd-tien b,.ld-cs button,.ld-the button,.ch-o .m,.hang1 .ma,.c-ma .ma,.gv-nd .ma,.li-d .dam,.gv-nd .dam,.c-kh .dam,.vd-ng .ten,.pc-gap>summary,.bc-b td:first-child:not(.s)),.b13 .x4 .c1,.b13 .x3 .ma-dai,.phieu-dau .pd-so>b.ma-lon:first-child{font-size:16px!important}
+  body :is(.dau .nut.vang,.nut.nho,.lo3 .nut-ky,.bl-them,.gv-tab button,.gv-tab b,.gv-nhom,.gv-ng b,.gv-so b,.c-vc .dam,.c-vc .canh,.li-so,.bc-cau,.bc-b td,.hop label,.ld-noi label,.kien-chon label,.vdk-d b,.vdk-d span:not(.badge),.moc .m,.cb-d b,.kv,.kv-hop,.kv-mot,.vd-ng .noi,.the,.ng-ngay,.pc-moc>i,.trong),.b13 :is(.x5,.x7,.x8,.x10,.x12) .c1{font-size:15px!important}
+  body :is(.phu,.mo,.bl-dem,.bl-dem :is(b,span),.ng-o button:not(.ng-ngay),.ng-tl,.ng-tl b,.bc-the button,.h-kh,.nut-tai button,.gio,.ch3,.ch-o .p,.ch-bat span,.pc-moc .ba,.vp-1 .vp-h,.cb-d span,.so-sua td,.so-sua th,.kt-dong span,.bl-o>span,.tai,.li-c .ngan,.vd-ma .nut-chep),.b13 .c2,.b13 .x13 .c2{font-size:13px!important}
+  body :is(.badge,.pill,.canh-tag,.nh13,.tm-o,.tm-o b,.tm-o span,.sl-o b,.li-thu,.ch-o .t,.o-tep .nhan),.b9 span,.so-lieu>.sl-o span,.b13 .x6 .badge,.phieu-dau .pd-so .badge,.bc-b td:before{font-size:12px!important}
+  body :is(.day-duoi>*,.day-duoi span,.chuong b,.tag-ch,.tag-nb,.tag-mau,.pc-moc .bs){font-size:11px!important}
+  .phieu-dau .pd-so .badge .mo,.vp-1 .vp-h .mo{font-size:inherit!important}
+  .li-c .ngan{font-size:12px!important}
+  #ben :is(.vdk,.the,.pc-kh,.o,.kv) :is(div,span,b,td):not([class]),#ben :is(.kv,.noi,.o>div,.o>div>.so,td.dam,tr.moi-nhat td){font-size:15px!important}#ben :is(.so-sua,.vdk) :is(td,th,td *),#ben .h-kh *,#ben .mo *,#ben .phu *{font-size:13px!important}#ben .badge *{font-size:12px!important}
+  .pc-buoc.thu .pc-moc .bs:before{display:none}.pc-buoc.thu .pc-moc .bs{letter-spacing:-.1px}
+  /* thẻ bước: số bước + số đơn cùng hàng, tên bước trọn 1 dòng bên dưới */
+  .b9 button{position:relative;padding:6px 6px 6px 8px}.b9 span{letter-spacing:-.1px}.b9 span i{display:block;font-size:13px;line-height:22px;margin:0}.b9 b,.b9 .cy b{position:absolute;right:9px;top:6px;line-height:22px}
+  .b9 .cy span{padding-top:22px}.b9 .cy b{right:auto;left:8px}
+}
+@media (max-width:380px){.so-lieu>.sl-o span,.thu-muc:has(>:nth-child(5)) .tm-o span{font-size:11px!important;letter-spacing:-.2px}.phieu-dau .pd-so>b.ma-lon:first-child{font-size:15px!important}}
 </style>
 </head>
 <body>
@@ -1161,7 +1182,8 @@ function chiaDeu(el) {
   while (hi - lo > 4) { const m = (lo + hi) / 2; el.style.paddingRight = (goc + m) + 'px'; if (hang() > R) hi = m; else lo = m; }
   el.style.paddingRight = (goc + lo) + 'px';
 }
-const theSo = (ds, chon) => `<div class="so-lieu">${ds.map(([k, t, n, m]) => `<button class="sl-o t-${m} ${chon === k ? 'chon' : ''}" data-k="${k}"><span>${esc(t)}</span><b>${so(n || 0)}</b></button>`).join('')}</div>`;
+const dtNgan = (dai, ngan) => `<em class="rong">${dai}</em><em class="hep">${ngan}</em>`;   // nhãn: máy tính chữ đủ, điện thoại chữ ngắn
+const theSo = (ds, chon) => `<div class="so-lieu">${ds.map(([k, t, n, m]) => `<button class="sl-o t-${m} ${chon === k ? 'chon' : ''}" data-k="${k}"><span>${t === 'Quá hạn / Phát sinh' ? dtNgan(t, 'Trễ / Phát sinh') : t === 'Tất cả' ? dtNgan(t, 'Mọi trạng thái') : esc(t)}</span><b>${so(n || 0)}</b></button>`).join('')}</div>`;
 function bao(msg, loi) {
   const e = document.createElement('div'); e.className = 'bao' + (loi ? ' loi' : ''); e.textContent = msg;
   document.body.appendChild(e); setTimeout(() => e.remove(), loi ? 6000 : 3000);
@@ -1485,7 +1507,7 @@ const tenCs = c => (CO_SO.find(x => x[0] === c) || [c, c])[1];
 // Dải thư mục cơ sở trên đầu trang: [Tổng kho Shidai n] [Chánh Tâm n] [Hiền Thủy n] … [Tất cả n]. ds = [{ten, so}] máy chủ trả; them = mục phụ (vd "Chưa rõ cơ sở").
 function veThuMuc(id, ds, chon, them, chonCs) {
   const so = t => ((ds || []).find(x => x.ten === t) || {}).so || 0, tong = (ds || []).reduce((a, x) => a + (x.so || 0), 0);
-  const o = (k, t, n, lop) => `<button type="button" class="tm-o${chon === k ? ' chon' : ''}${lop ? ' ' + lop : ''}" data-cs="${esc(k)}"><svg class="ic"><use href="#icThuMuc"/></svg><span>${esc(t)}</span><b class="so">${n}</b></button>`;
+  const o = (k, t, n, lop) => `<button type="button" class="tm-o${chon === k ? ' chon' : ''}${lop ? ' ' + lop : ''}" data-cs="${esc(k)}"><svg class="ic"><use href="#icThuMuc"/></svg><span>${/ (Shidai|cơ sở)$/.test(t) ? dtNgan(esc(t), esc(t.replace(/ (Shidai|cơ sở)$/, ''))) : esc(t)}</span><b class="so">${n}</b></button>`;
   const ngoai = (ds || []).filter(x => x.ten && !CO_SO.some(c => c[0] === x.ten));   // chi nhánh Kiot mới (nếu có)
   $(id).innerHTML = CO_SO.map(([k, t]) => o(k, t, so(k))).join('') + ngoai.map(x => o(x.ten, x.ten, x.so)).join('')
     + (them || []).map(([k, t, n]) => o(k, t, n, 'phu')).join('') + o('', 'Tất cả cơ sở', tong, 'tat');
@@ -1674,7 +1696,7 @@ const locGV = { ky: '7', tu: homNay, den: congNgay(homNay, 6), cs: localStorage.
 const TT_GV = { cho: ['Chờ xuất đi', 'vang'], dang: ['Đang đi giao', 'duong'], xong: ['Đã giao', 'la'], hoan: ['Hoàn', 'do'] };
 // Đã mở luồng cửa hàng tự vận chuyển: 3 tab + 6 màu theo quy chuẩn Ban Giám đốc (vh_tvc_lich). Chưa mở: lịch cũ (vh_giao_lich).
 const TT_GV2 = { chua_pc: ['Chưa phân công', 'xam'], cho: ['Chờ xuất đi', 'vang'], dang: ['Đang vận chuyển', 'duong'], gui_xe: ['Đã gửi nhà xe', 'la'], nhan: ['Khách đã nhận đủ', 'tim'], loi: ['Quá hạn / Phát sinh', 'do'] };
-const TAB_GV = [['', 'Tất cả'], ['nhaxe', 'Gửi nhà xe / chành xe'], ['giao', 'Giao trực tiếp cho khách']];
+const TAB_GV = [['', 'Tất cả'], ['nhaxe', '<em class="rong">Gửi nhà xe / chành xe</em><em class="hep">Gửi nhà xe</em>'], ['giao', '<em class="rong">Giao trực tiếp cho khách</em><em class="hep">Giao khách</em>']];
 locGV.lv = '';
 function datKyGV(k) {
   locGV.ky = k;
@@ -1844,7 +1866,7 @@ async function veBaoCao() {
       <button type="button" class="nut nho" id="bcTruoc" aria-label="Kỳ trước">◀</button><input type="date" id="bcTu" max="${ngayVN()}"><input type="date" id="bcDen" max="${ngayVN()}"><button type="button" class="nut nho" id="bcSau" aria-label="Kỳ sau">▶</button>
       <select id="bcCs"><option value="">Tất cả cơ sở</option>${CO_SO.map(([k]) => `<option value="${esc(k)}" ${locBC.cs === k ? 'selected' : ''}>${esc(csNgan(k))}</option>`).join('')}</select>
       <select id="bcViec"><option value="">Mọi việc</option>${Object.entries(VIEC_BC).map(([k, t]) => `<option value="${k}" ${locBC.viec === k ? 'selected' : ''}>${t}</option>`).join('')}</select><select id="bcNguoi"><option value="">Mọi người</option>${nsOpt(locBC.nguoi, 'Vận hành')}</select><span class="bl-dem" id="bcLuc"></span></div>
-    <div class="bc-the" id="bcThe">${[['kho', 'Báo cáo kho'], ['ns', 'Năng suất'], ['tc', 'Tài chính'], ['hq', 'Hiệu quả công việc']].map(([k, t]) => `<button type="button" data-t="${k}">${t}</button>`).join('')}</div>
+    <div class="bc-the" id="bcThe">${[['kho', 'Báo cáo kho'], ['ns', 'Năng suất'], ['tc', 'Tài chính'], ['hq', '<em class="rong">Hiệu quả công việc</em><em class="hep">Hiệu quả</em>']].map(([k, t]) => `<button type="button" data-t="${k}">${t}</button>`).join('')}</div>
     <div id="bcNd"><div class="trong">Đang tải…</div></div></div>`;
   datTim('Tìm mã đơn trong báo cáo', '', v => { const q = boDau(v); $('bcNd').querySelectorAll('tr[data-ma]').forEach(x => x.classList.toggle('an', !!q && !boDau(x.textContent).includes(q))); }, () => { /* đã lọc lúc gõ */ });
   const o = () => { $('bcKy').value = locBC.ky; $('bcTu').value = locBC.tu; $('bcDen').value = locBC.den; $('bcDen').classList.toggle('an', locBC.ky === 'ngay'); };
