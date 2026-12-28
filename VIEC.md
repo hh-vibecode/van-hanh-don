@@ -329,7 +329,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **Máy nào chưa bật được thì tự báo lý do** (28/12): RPC `vh_day_bao` → bảng `vh_day_tt`, mỗi tài khoản 1 dòng: `cai` (chưa cài app / mở bằng Safari, Zalo), `chan` (đã bấm chặn), `chua`, `loi` (kèm lỗi). Hiện ở "Ai đã bật". iPhone mở bằng Safari: hộp hỏi có nút "Cách làm".
 
 ## 3u. Hướng dẫn sử dụng (28/12/2026)
-- **Trong app**: trang `#/hd` (điện thoại: bấm tên mình → Hướng dẫn; máy tính: menu trái). 26 bài chia 6 nhóm, tự lọc theo bộ phận đang đăng nhập, có ô tìm. KHÔNG có danh sách tài khoản (anh chốt 28/12).
+- **Trong app**: trang `#/hd` (điện thoại: bấm tên mình → Hướng dẫn; máy tính: menu trái, nhóm Tài khoản, anh chốt 28/12). 26 bài chia 6 nhóm, tự lọc theo bộ phận đang đăng nhập, có ô tìm. KHÔNG có danh sách tài khoản (anh chốt 28/12).
 - **Một nguồn chữ duy nhất**: `hd/noi-dung.json` + ảnh `hd/anh/*.webp`, dùng cho cả trang trong app lẫn bộ in A5. Đổi chức năng → sửa chữ ở đây, chụp lại ảnh, in lại.
 - Chụp lại: `scripts/huong-dan/chup.js [tên ảnh…]` (danh sách ở `man.js`, dữ liệu giả ở `gia.js`, KHÔNG dùng đơn thật). Hình vẽ: `in-a5.js --anh`. In: `in-a5.js <thư mục>` ra 2 PDF + 3 PNG → chép vào `Desktop\Huong dan app Van hanh don`.
 
