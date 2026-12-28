@@ -435,6 +435,7 @@ body.chua-vao .o-ben{display:none}
 .vd-dau .mo{margin-top:2px}
 .vd-nut{display:flex;gap:8px;flex-wrap:wrap}
 .nut-chep{border:1px solid var(--vien);background:#fff;border-radius:6px;cursor:pointer;color:var(--nhat);padding:2px 8px;font-size:12px;font-weight:700}
+@media (max-width:999px){.nut-chep{min-height:36px;padding:4px 14px}}
 .vd-nguoi{position:relative;background:#f6f7fa}
 .vd-ng{position:relative;padding:0 0 12px 22px}
 .vd-ng:last-child{padding-bottom:0}
@@ -946,8 +947,9 @@ em:is(.rong,.hep){font-style:normal}
 .bc-kh{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,1fr) 34px;gap:6px;margin-bottom:6px;align-items:center}.bc-kh button{border:0;background:none;cursor:pointer;color:var(--nhat)}
 .bc-khoi textarea{min-height:76px;font-family:inherit}
 .ch-canh{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:6px 10px;align-items:center;font-size:14px}.ch-canh input[type=checkbox]{width:20px;height:20px;justify-self:center}
-.hop.rong{max-width:640px}
-@media (max-width:640px){.bc-kh{grid-template-columns:1fr 1fr}.bc-kh input:first-child{grid-column:1/-1}}
+.hop.rong{max-width:640px;display:block}   /* .rong = "chỉ máy tính" (display:none ở điện thoại) → hộp nhập phải bật lại, 28/12 */
+@media (max-width:640px){.hop.rong .luoi-2{grid-template-columns:minmax(0,1fr)}.bc-kh{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.bc-kh input:first-child{grid-column:1/-1}.bc-kh button{height:40px;font-size:17px}.ky-pan{left:8px!important;right:8px;width:auto}}
+.hop .o-hop{display:flex}.hn-than + .hang-nut{margin-top:16px}
 /* ── 28/12 ĐIỆN THOẠI thoáng hơn (anh: "tối ưu lại giao diện app đt, đang hơi chật"). Chỉ ≤ 999px, máy tính giữ nguyên ── */
 .cai-bar{display:none}
 @media (max-width:999px){
@@ -1316,7 +1318,7 @@ let hopCai = null;
 const laDT = /Android.*Mobile|iPhone|iPod/.test(navigator.userAgent), laIOS = /iPhone|iPod/.test(navigator.userAgent), trongApp = /Zalo|FBAN|FBAV/.test(navigator.userAgent);
 const caiDuoc = () => laDT && !!vaiHT && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
 function veCai() { $('caiBar').classList.toggle('an', !(caiDuoc() && (hopCai || laIOS || trongApp) && !localStorage.getItem('vh_an_cai'))); }
-function anCai() { localStorage.setItem('vh_an_cai', '1'); veCai(); bao('Cần cài lại thì vào mục Tài khoản'); }
+function anCai() { localStorage.setItem('vh_an_cai', '1'); veCai(); bao('Cần cài lại: bấm tên mình ở góc phải dưới'); }
 async function caiApp() {
   if (hopCai) { const h = hopCai; hopCai = null; h.prompt(); await h.userChoice.catch(() => null); veCai(); return; }
   const b = trongApp ? ['Bấm nút ⋯ hoặc ⋮ ở góc trên', laIOS ? 'Chọn mở bằng Safari' : 'Chọn mở bằng Chrome', 'Đăng nhập rồi bấm lại Cài app']
@@ -1607,7 +1609,7 @@ function moKy(e) {
   const b = $('oKyNut').getBoundingClientRect(), p = document.createElement('div'); p.className = 'ky-pan'; p.id = 'kyPan';
   p.style.top = b.bottom + 6 + 'px'; p.style.left = Math.max(8, Math.min(b.left, innerWidth - 312)) + 'px';
   p.innerHTML = `<div class="ky-nh">${Object.entries(KY).filter(([k]) => k !== 'tuy').map(([k, t]) => `<button type="button" class="nut nho${loc.ky === k ? ' dam' : ''}" data-ky="${k}">${t}</button>`).join('')}</div>
-    <div class="luoi-2" style="grid-template-columns:1fr 1fr"><div><label class="mo">Từ ngày</label><input type="date" id="oTu" value="${loc.tu}"></div><div><label class="mo">Đến ngày</label><input type="date" id="oDen" value="${loc.den}"></div></div>
+    <div class="luoi-2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div><label class="mo">Từ ngày</label><input type="date" id="oTu" value="${loc.tu}"></div><div><label class="mo">Đến ngày</label><input type="date" id="oDen" value="${loc.den}"></div></div>
     <div class="hang-nut"><button type="button" class="nut dam to" id="kyOk">Áp dụng</button></div>`;
   p.onclick = x => x.stopPropagation(); document.body.appendChild(p);
   p.querySelectorAll('[data-ky]').forEach(x => x.onclick = () => { p.remove(); datKy(x.dataset.ky); locLai({ ngay: '', chi: '' }); });
