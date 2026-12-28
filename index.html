@@ -545,14 +545,15 @@ body{text-wrap-style:pretty}
 .ch-o i{width:8px;height:8px;border-radius:50%;margin-top:6px}
 .ch-o.moi{background:#fffaf0}.ch-o.moi i{background:#d92d20}
 .ch-o .m{font-weight:700;min-width:0}
-.ch-o .t{font-size:12px;color:var(--nhat);white-space:nowrap}
+.ch-o .t{text-align:right;font-size:12px;color:var(--nhat);white-space:nowrap}
 .ch-o .p{grid-column:2;grid-row:2;font-size:12.5px;color:var(--nhat);min-width:0}
 .ch-them{display:block;width:100%;padding:8px 12px;border:0;border-top:1px solid #eef1f6;background:#f6f7fa;color:var(--tht);font-weight:700;cursor:pointer;text-align:left;font:inherit}
 .ch-tab{display:flex;flex:1;min-width:0;gap:4px;background:#eef1f6;border-radius:9px;padding:3px}
 .ch-tab button{flex:1;min-width:0;min-height:34px;border:0;border-radius:7px;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--nhat);cursor:pointer;white-space:nowrap}
 .ch-tab button.chon{background:#fff;color:var(--chu);box-shadow:0 1px 3px rgba(17,28,51,.18)}.ch-tab b{color:#d92d20;margin-left:4px}
 .ch-bat.nhe{background:#f6f7fa;border-color:var(--vien)}.ch-bat span{flex:1;min-width:0}.ch-bat .nut{flex:none}
-.ch-o.xong .m{color:var(--nhat);font-weight:600}
+.ch-o .t.tre{color:#b42318;font-weight:700}.ch-nhom b{font-size:14px}.ch-nhom.n-do b{color:#b42318}.ch-nhom.n-cam b{color:#a15c00}.ch-nhom.n-duong b{color:var(--tht)}
+.ch-cuoi{display:flex;justify-content:flex-end;gap:4px;padding:6px 8px;border-top:1px solid var(--vien)}.ch-cuoi button{min-height:36px;padding:4px 10px;border:0;background:none;color:var(--nhat);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .ch-trong{padding:28px 12px;text-align:center;color:var(--nhat)}
 /* ── 19/12: nút ảnh to, ô chọn hàng từ đơn, ô ảnh đang tải, camera trong trang (dùng cả máy tính lẫn điện thoại) ── */
 .nut-tai{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
@@ -3991,7 +3992,7 @@ function docTheoDon() {
 }
 window.addEventListener('hashchange', docTheoDon);
 function docTb(ts, loc) {
-  tbDs.forEach(x => { if (loc(x) && !x.doc) { x.doc = true; if (!x.xong) tbChua = Math.max(0, tbChua - 1); } });
+  tbDs.forEach(x => { if (loc(x)) x.doc = true; });
   veSoChuong(); veChuongPan();
   rpc('vh_tb_doc', Object.assign({ p_ma: maTC }, ts)).catch(() => { /* lần tải sau hiện lại chưa đọc */ });
 }
@@ -4012,7 +4013,7 @@ async function taiChuong() {
   if (ma !== maTC || !vaiHT) return;
   let keu = false;
   if (b && Array.isArray(b.dong)) {
-    tbDs = b.dong; tbChua = b.chua;
+    tbDs = b.dong;
     if (tbTruoc && tbDs.some(x => !x.doc && !x.xong && !tbTruoc.has(x.id))) keu = true;
     tbTruoc = new Set(tbDs.map(x => x.id));
     if (tbNick === tk.nick) soatDay(); else { tbNick = tk.nick; soatDay(); rpc('vh_ho_so', { p_ma: ma }).then(nhanHoSo).catch(() => {}); dangKyDay(false).then(veCai).catch(x => baoDay('loi', x.name + ': ' + x.message)).finally(() => { const tt = dayTT(); if (tt && tt !== 'bat') baoDay(tt, 'quyền ' + ('Notification' in window ? Notification.permission : 'không có')); }); }
@@ -4030,6 +4031,7 @@ async function taiChuong() {
 }
 const chMoi = () => { const xem = chDaXem(); return chDs.filter(d => !xem.has(chKhoa(d))); };
 function veSoChuong() {
+  tbChua = gomTb().filter(g => g.moi).length;
   const moi = xemBC() || !laTK() ? chMoi() : [], n = tbChua + moi.length, b = $('soChuong');
   b.textContent = n > 99 ? '99+' : n;
   b.classList.toggle('an', !n);
@@ -4069,18 +4071,31 @@ function dongChuong() { const p = $('chPan'); if (p) p.remove(); }
 document.addEventListener('click', () => dongChuong());
 document.addEventListener('keydown', e => { if (e.key === 'Escape') dongChuong(); });
 window.addEventListener('hashchange', dongChuong);
-const truocDo = s => { const m = Math.round((Date.now() - Date.parse(s)) / 60e3);
-  return isNaN(m) ? '' : m < 1 ? 'vừa xong' : m < 60 ? m + ' phút' : m < 24 * 60 ? Math.round(m / 60) + ' giờ' : gio(s); };
+// Thẻ Việc của tôi (anh 28/12: "dễ nhìn dễ nắm, k cho thông tin k cần thiết vào"): chỉ việc CÒN phải làm, mỗi đơn 1 dòng (việc mới + sắp hạn + quá hạn gộp lại), gấp nhất lên đầu.
+// Đã xong, thử thông báo, "Theo dõi vận đơn" (không phải làm gì) thì không hiện. Chênh lệch / sự cố ("Cần xử lý: …") là việc khác nên đứng dòng riêng.
+const hanTb = nd => { const m = String(nd || '').match(/Hạn (\d\d):(\d\d) (\d\d)\/(\d\d)/); if (!m) return null; const nam = +homNayVN().slice(0, 4), g = y => Date.parse(`${y}-${m[4]}-${m[3]}T${m[1]}:${m[2]}:00+07:00`), h = g(nam);
+  return h - Date.now() > 200 * 864e5 ? g(nam - 1) : Date.now() - h > 200 * 864e5 ? g(nam + 1) : h; };
+const lauTre = ms => { const p = Math.max(1, Math.round(ms / 60e3)); return p < 60 ? p + ' phút' : p < 1440 ? Math.round(p / 60) + ' giờ' : Math.round(p / 1440) + ' ngày'; };
+function gomTb() {
+  const o = new Map();
+  tbDs.forEach(x => { if (x.xong || x.loai === 'thu' || /Theo dõi vận đơn$/.test(x.td)) return; const rieng = /^Cần (xử lý|xem)|Xử lý sự cố|Xử lý cảnh báo/.test(x.td), k = x.ma + (rieng ? '|' + x.td : ''); if (!o.has(k)) o.set(k, []); o.get(k).push(x); });
+  return [...o].map(([k, ds]) => { const c = ds.find(x => x.loai !== 'qua') || ds[0], han = hanTb((ds.find(x => hanTb(x.nd)) || c).nd), gap = ds.some(x => x.loai === 'qua') || (han && han < Date.now()) ? 0 : ds.some(x => x.loai === 'sap') ? 1 : 2;
+    return { k, ds, ma: c.ma, viec: c.td.replace(/^[^:]*: /, ''), phu: c.nd.split(' · ').filter(z => !/^Hạn /.test(z)).join(' · '), han, gap, moi: ds.some(x => !x.doc), luc: Date.parse(c.luc) }; })
+    .sort((a, b) => a.gap - b.gap || (a.han || 9e15) - (b.han || 9e15) || b.luc - a.luc);
+}
+const NHOM_TB = [['Quá hạn, cần xử lý', 'do'], ['Sắp đến hạn', 'cam'], ['Cần làm', 'duong']];
+const chHan = g => !g.han ? '' : g.han < Date.now() ? `<span class="t tre">Trễ ${lauTre(Date.now() - g.han)}</span>` : `<span class="t">Hạn ${new Date(g.han + 7 * 36e5).toISOString().slice(11, 16)}${new Date(g.han + 7 * 36e5).toISOString().slice(0, 10) === homNayVN() ? '' : ' ' + new Date(g.han + 7 * 36e5).toISOString().slice(5, 10).split('-').reverse().join('/')}</span>`;
+const chCat = (k, ds, ve) => { const het = chMo.has(k) || ds.length <= 6; return (het ? ds : ds.slice(0, 5)).map(ve).join('') + (het ? '' : `<button class="ch-them" data-mo="${esc(k)}">Xem cả ${ds.length} ▶</button>`); };
 function veToi() {
-  const tt = dayTT(), chua = tbDs.filter(x => !x.doc && !x.xong), roi = tbDs.filter(x => x.doc || x.xong);
+  const tt = dayTT(), ds = gomTb();
   const D = { chua: ['Bật để máy báo việc mới, cả khi khoá màn hình', 'Bật', batDay], chan: ['Thông báo đang bị chặn', 'Cách mở', cachMoTB], cai: [trongApp ? 'Mở app bằng trình duyệt để bật thông báo' : 'Cài app ra màn hình chính, mở từ đó để bật', 'Cách làm', () => { dongChuong(); caiApp(); }],
-    bat: ['Máy này đang nhận thông báo', 'Gửi thử', e => khoa(e.currentTarget, thuDay)], khong: ['Trình duyệt này không nhận được thông báo'] }[tt];
-  const dong = x => `<div role="button" tabindex="0" class="ch-o${x.doc || x.xong ? '' : ' moi'}${x.xong ? ' xong' : ''}" data-tb="${x.id}"><i></i><span class="m">${esc(x.td)}</span><span class="t">${esc(truocDo(x.luc))}</span><span class="p">${esc([x.nd, x.xong && x.loai !== 'thu' ? 'Đã xong' : ''].filter(Boolean).join(' · '))}</span><button type="button" class="ch-xl" data-xl-tb="${x.id}">✓ Đã xử lý</button></div>`;
-  const h = (D ? `<div class="ch-bat${['bat', 'khong'].includes(tt) ? ' nhe' : ''}"><span>${D[0]}</span>${D[1] ? `<button class="nut nho${tt === 'bat' ? '' : ' dam'}" id="chDay">${D[1]}</button>` : ''}</div>` : '')
-    + (tbDs.length ? '' : '<div class="ch-trong">Chưa có thông báo nào.</div>')
-    + (chua.length ? `<div class="ch-nhom"><b>Chưa đọc</b><button class="nut nho" id="chHet">Đọc hết</button></div>` + chua.map(dong).join('') : '')
-    + (roi.length ? `<div class="ch-nhom"><b>Đã đọc</b><span class="so">${roi.length}</span></div>` + roi.map(dong).join('') : '');
-  return { h, D };
+    bat: ['', 'Gửi thử', e => khoa(e.currentTarget, thuDay)] }[tt];
+  const dong = g => `<div role="button" tabindex="0" class="ch-o${g.moi ? ' moi' : ''}" data-tb="${esc(g.k)}"><i></i><span class="m">${esc(g.viec)}</span>${chHan(g)}<span class="p">${esc(g.phu)}</span><button type="button" class="ch-xl" data-xl-tb="${esc(g.k)}">✓ Đã xử lý</button></div>`;
+  const h = (D && D[0] ? `<div class="ch-bat"><span>${D[0]}</span><button class="nut nho dam" id="chDay">${D[1]}</button></div>` : '')
+    + (ds.length ? '' : '<div class="ch-trong">Không còn việc nào.</div>')
+    + NHOM_TB.map(([ten, mau], i) => { const x = ds.filter(g => g.gap === i); return x.length ? `<div class="ch-nhom n-${mau}"><b>${ten}</b><span class="so">${x.length}</span></div>` + chCat('tb' + i, x, dong) : ''; }).join('');
+  const chan = (tt === 'bat' ? '<button type="button" id="chDay">Gửi thử</button>' : '') + (ds.some(g => g.moi) ? '<button type="button" id="chHet">Đọc hết</button>' : '');
+  return { h: h + (chan ? `<div class="ch-cuoi">${chan}</div>` : ''), D };
 }
 function veChuongPan() {
   const p = $('chPan'); if (!p) return;
@@ -4089,24 +4104,24 @@ function veChuongPan() {
     <button class="nut-icon" onclick="dongChuong()" title="Đóng" style="width:32px;height:32px">✕</button></div>`;
   if (toi) h += T.h;
   else {
-  h += `<div class="ch-bat nhe"><span>${chDs.length} cảnh báo đang mở</span><button class="nut nho" id="chTieng">${chTieng() ? 'Tắt tiếng' : 'Bật tiếng'}</button></div>`;
   if (!chDs.length) h += '<div class="ch-trong">Không có cảnh báo nào.</div>';
   CANH_THU.concat([...new Set(chDs.map(d => d.canh))].filter(c => !CANH_THU.includes(c))).forEach(c => {
     const ds = chDs.filter(d => d.canh === c); if (!ds.length) return;
-    const het = chMo.has(c) || ds.length <= 6, xem = het ? ds : ds.slice(0, 5);
-    h += `<div class="ch-nhom">${canhTag(c) || esc(c)}<span class="so">${ds.length}</span></div>` + xem.map(d => `
+    const tre = !['su_co', 'thieu_kien', 'dung_im', 'van_de', 'lech_cuoc', 'lech_cod'].includes(c);
+    h += `<div class="ch-nhom">${canhTag(c) || esc(c)}<span class="so">${ds.length}</span></div>` + chCat(c, ds, d => `
       <div role="button" tabindex="0" class="ch-o ${chMoiKhiMo.has(chKhoa(d)) ? 'moi' : ''}" data-di="${esc(d.loai === 'vd' ? '#/vd/' : '#/don/')}${esc(encodeURIComponent(d.ma))}">
-        <i></i><span class="m">${esc(d.ma)}${d.khach || d.tinh ? ' · <span style="font-weight:500">' + esc(d.khach || d.tinh) + '</span>' : ''}</span><span class="t">${esc(truocDo(d.luc))}</span>
-        <span class="p">${esc([d.loai === 'vd' ? 'Vận đơn chưa gắn đơn' : (BUOC[d.buoc] || ''), d.chi, d.chi_nhanh].filter(Boolean).join(' · '))}</span>${d.an && laTK() ? `<button type="button" class="ch-xl" data-xl-ch="${esc(d.an)}">✓ Đã xử lý</button>` : ''}
-      </div>`).join('') + (het ? '' : `<button class="ch-them" data-mo="${esc(c)}">Xem cả ${ds.length} ▶</button>`);
+        <i></i><span class="m">${esc(d.khach || d.ma)}</span><span class="t${tre ? ' tre' : ''}">${tre ? 'Trễ ' : ''}${esc(lauTre(Date.now() - Date.parse(d.luc)))}</span>
+        <span class="p">${esc([d.khach ? d.ma : '', d.loai === 'vd' ? 'Chưa gắn đơn' : tenCs(d.chi_nhanh || ''), d.tinh, d.chi].filter(Boolean).join(' · '))}</span>${d.an && laTK() ? `<button type="button" class="ch-xl" data-xl-ch="${esc(d.an)}">✓ Đã xử lý</button>` : ''}
+      </div>`);
   });
+  if (chDs.length) h += `<div class="ch-cuoi"><button type="button" id="chTieng">${chTieng() ? 'Tắt tiếng' : 'Bật tiếng'}</button></div>`;
   }
   p.innerHTML = h; p.scrollTop = cu;
   p.querySelectorAll('[data-the]').forEach(b => b.onclick = () => moThe(b.dataset.the));
-  p.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => { const x = tbDs.find(y => y.id === +b.dataset.tb); if (!x) return; if (!x.doc) docTb({ p_id: x.id }, y => y.id === x.id); if (x.ma) { dongChuong(); location.hash = '#/don/' + encodeURIComponent(x.ma); } });
+  p.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => { const g = gomTb().find(y => y.k === b.dataset.tb); if (!g) return; if (g.moi) docTb({ p_ma_dh: g.ma }, y => y.ma === g.ma); if (g.ma) { dongChuong(); location.hash = '#/don/' + encodeURIComponent(g.ma); } });
   // 28/12 "nút tích đã xử lý để clear thông báo ấy đi": chỉ ẩn khỏi chuông của mình, đơn và việc trong đơn giữ nguyên
-  p.querySelectorAll('[data-xl-tb]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = +b.dataset.xlTb, x = tbDs.find(y => y.id === id); if (!x) return;
-    tbDs = tbDs.filter(y => y.id !== id); if (!x.doc && !x.xong) tbChua = Math.max(0, tbChua - 1); xuLyTB({ p_id: id }); });
+  p.querySelectorAll('[data-xl-tb]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = gomTb().find(y => y.k === b.dataset.xlTb); if (!g) return; const id = g.ds.map(y => y.id);
+    tbDs = tbDs.filter(y => !id.includes(y.id)); id.forEach(i => xuLyTB({ p_id: i })); });
   p.querySelectorAll('[data-xl-ch]').forEach(b => b.onclick = e => { e.stopPropagation(); chDs = chDs.filter(y => y.an !== b.dataset.xlCh); xuLyTB({ p_canh: b.dataset.xlCh }); });
   p.querySelectorAll('.ch-o').forEach(o => o.onkeydown = e => { if (e.target === o && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); o.click(); } });
   if ($('chHet')) $('chHet').onclick = () => docTb({ p_het: true }, () => true);

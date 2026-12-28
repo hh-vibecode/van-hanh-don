@@ -50,7 +50,7 @@
    "luu": "<b>iPhone</b> phải cài app ra màn hình chính rồi mở từ biểu tượng đó mới bật được. Lỡ bấm Để sau: bấm chuông, bấm <b>Bật</b>."},
   "tb-nhan": {"ten": "Khi có thông báo", "tom": "4 loại thông báo, xem lại ở chuông", "vai": ["all"], "phan": [
     {"ten": "Trên màn hình khoá", "anh": "tbkhoa", "ve": true, "y": ["Bấm vào thông báo là mở thẳng đơn cần làm"]},
-    {"ten": "Xem lại trong app", "anh": "chuong", "y": ["Số đỏ: thông báo chưa đọc", "<b>Việc của tôi</b> là việc của mình. <b>Cảnh báo</b> là đơn trễ mình phải xử lý, Quản lý thấy mọi đơn", "Bấm vào dòng để mở đơn, mở xong là đã đọc", "Bấm <b>Đã xử lý</b> để xoá thông báo khỏi danh sách"]}],
+    {"ten": "Xem lại trong app", "anh": "chuong", "y": ["Số đỏ: thông báo chưa đọc", "<b>Việc của tôi</b> là việc của mình. <b>Cảnh báo</b> là đơn trễ mình phải xử lý, Quản lý thấy mọi đơn", "Mỗi đơn 1 dòng: việc phải làm, mã đơn, hạn. Gấp nhất ở trên cùng. Bấm vào để mở đơn", "Bấm <b>Đã xử lý</b> để xoá thông báo khỏi danh sách"]}],
    "bang": [["Bạn được giao", "Có người phân công việc cho mình"], ["Việc mới", "Bước trước làm xong, tới lượt mình"], ["Sắp đến hạn", "Báo trước 30 phút, việc gấp báo trước 7 đến 10 phút"], ["Quá hạn, Cần xử lý", "Việc bị trễ hoặc đơn có sự cố"]],
    "luu": "Việc đã giao đích danh thì chỉ người đó nhận. Chưa giao ai thì cả bộ phận phụ trách nhận."},
   "tb-loi": {"ten": "Không nhận được thông báo", "tom": "Cách sửa trên iPhone và Android", "vai": ["all"], "hoi": [
