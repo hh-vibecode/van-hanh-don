@@ -394,6 +394,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- Dọn bản sao lưu lúc xoá dữ liệu 28/12 khi chạy ổn ~2 tuần (sau 11/01/2027, hỏi anh trước): 13 bảng `vh_*_bk_2812` + 7 ảnh / video cũ (14 MB) trong kho `vh-don`.
 - **Thông báo + "Việc của tôi" đúng người (mục 3y)**: `supabase-schema-vh-bao-dung-nguoi-2812.sql` đã viết, thử đạt trong giao dịch huỷ, **CHƯA chạy lên CSDL thật**. Chạy xong thì thêm vào bài Hướng dẫn b03 câu "cửa hàng ở ô Bên nhận được báo ngay".
 - Lấy đơn mới thẳng từ Kiot (`kiot_moi`, mục 3x): đã lên máy chủ, CHƯA thử được với đơn thật (cần 1 tài khoản đang đăng nhập mở hộp Đề xuất). Kiểm: `vh_kiot_don` có dòng, so với `kiot_orders` khi app MKT đồng bộ về.
 - Chưa kiểm (mục 3x): nén video + chọn ảnh hồ sơ trên iPhone / Android thật; đơn thật được hãng báo giao xong rồi tự hoàn thành.
@@ -427,6 +428,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **28/12 anh: "xóa hết data đi nhé, bắt đầu chạy từ bây giờ… clear hết các dữ liệu người nhập vào app, t cho mn làm từ bây giờ"** → từ 28/12 chiều là dữ liệu THẬT, không xoá / không thử trên đơn thật nữa.
 - **28/12 anh: "báo cáo vấn đề cho về chỗ cũ đi, thêm bước gặp vấn đề, để chọn các bước trong cái đơn đấy"** → thay ý 14 trong 25 góp ý (nút ở từng bước).
 - **28/12 anh: thẻ chuông "Việc của tôi" và "Cảnh báo" ok, bên trong "dễ nhìn dễ nắm thông tin, k cho các thông tin k cần thiết vào"** → chỉ hiện việc còn phải làm, mỗi đơn 1 dòng.
 - **28/12 anh: "trừ quản lý, ai việc nào làm đúng phần đấy, không bị overload thông tin… thông báo cover được phần họ cần làm kịp lúc"** → mục 3y.
@@ -509,6 +511,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026 ~16:50** — Xoá dữ liệu mọi người nhập (`supabase-schema-vh-chay-that-2812.sql`): 20 đơn / phiếu + nhật ký, kiện, bàn giao, ảnh, thông báo, cảnh báo, sổ sửa. Giữ đơn mẫu DH003212, 81 vận đơn hãng đẩy về, 17 tài khoản, nhân sự, máy đã bật thông báo. Sao lưu ở `vh_*_bk_2812`.
 - **28/12/2026 16:40** — Báo vấn đề về lại 1 nút cuối đơn, thêm ô "Bước gặp vấn đề" (mục 3x). Thử 360 / 390 / 1440 dữ liệu giả; chụp lại ảnh Hướng dẫn.
 - **28/12/2026 16:35** — Khung chuông: giữ 2 thẻ "Việc của tôi" / "Cảnh báo" (anh: ok), sắp lại bên trong cho dễ nắm: mỗi đơn 1 dòng (gộp việc mới + sắp hạn + quá hạn), 3 nhóm Quá hạn / Sắp đến hạn / Cần làm, bên phải là hạn hoặc trễ bao lâu. Không hiện nữa: việc đã xong, thử thông báo, "Theo dõi vận đơn", dòng "Máy này đang nhận thông báo", "N cảnh báo đang mở"; Gửi thử / Đọc hết / Tắt tiếng dời xuống cuối. Số đỏ đếm theo đơn. Thử 360 / 390 / 1440 dữ liệu giả.
 - **28/12/2026 16:20** — Mục 3x lên thật: SQL, Edge, web. Soát lại thông báo theo lời anh, thấy sai: bước 07 và bước 05 chưa phân công chỉ báo Quản lý; bên nhận điều chuyển không được báo; Kế toán bị báo thừa "Theo dõi vận đơn"; người đóng bị báo khi hàng chưa về; việc đã giao người này vẫn nằm trong "Việc của tôi" của người khác. Đã viết bản sửa (mục 3y).
