@@ -9,9 +9,10 @@
   {"ten": "Việc khác", "bai": ["baocao", "bangke", "menu", "hoi"]}
  ],
  "bai": {
-  "cai": {"ten": "Cài app lên điện thoại", "tom": "iPhone dùng Safari, Android dùng Chrome", "vai": ["all"], "phan": [
+  "cai": {"ten": "Cài app lên điện thoại", "tom": "iPhone 1 cách, Android 2 cách", "vai": ["all"], "phan": [
     {"ten": "iPhone, mở bằng Safari", "nho": [["ip1", "Bấm nút Chia sẻ"], ["ip2", "Chọn Thêm vào MH chính"], ["ip3", "Bấm Thêm"]], "luu": "Không thấy nút Chia sẻ thì bấm ⋯ trước."},
-    {"ten": "Android, mở bằng Chrome", "nho": [["ad1", "Bấm Cài app"], ["ad2", "Bấm Cài đặt"], ["ad3", "Không có nút đó thì bấm ⋮"]]}],
+    {"ten": "Android cách 1: bấm nút trong app", "nho": [["ad1", "Bấm Cài app"], ["ad2", "Bấm Cài đặt"]], "luu": "Không thấy thanh Cài app thì bấm tên mình ở góc phải dưới, chọn Cài app ra màn hình chính."},
+    {"ten": "Android cách 2: dùng menu Chrome", "nho": [["ad3", "Bấm ⋮, chọn dòng khung đỏ"], ["ad2", "Bấm Cài đặt"]], "luu": "Dòng Thêm vào màn hình chính, có máy ghi là Cài đặt ứng dụng. Cả 2 cách đều ra cùng một app, làm 1 cách là đủ."}],
    "luu": "Đang mở trong Zalo thì bấm ⋯ chọn mở bằng trình duyệt trước. Cài xong, từ lần sau bấm biểu tượng app để mở."},
   "vao": {"ten": "Đăng nhập, màn hình chính", "tom": "Tìm đơn, lọc đơn, mở đơn", "vai": ["all"], "phan": [
     {"ten": "Đăng nhập", "anh": "dn", "y": ["Gõ tên đăng nhập", "Gõ mật khẩu", "Bấm <b>Đăng nhập</b>"]},

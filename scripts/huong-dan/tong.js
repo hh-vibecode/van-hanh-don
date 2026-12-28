@@ -9,6 +9,9 @@ const buoc=(n,chu,hinh)=>`<div class="b"><div class="so"><b>${n}</b><span>${chu}
 const dau=t=>`<div class="dau"><img src="${ic}"><div><small>APP VẬN HÀNH ĐƠN</small><h1>${t}</h1></div></div>`;
 const bar=`<div class="cb"><span>Đưa app ra màn hình chính</span><em class="bam">Cài app</em></div>`;
 const top_=`<div class="tt">Quản lý đơn hàng</div>`;
+const AD=[dt(`${top_}${bar}<div class="nd">${xam(5)}</div>`),
+ dt(`<div class="mo2"></div><div class="hopc"><div class="ap" style="margin:0 0 10px"><img src="${ic}"><span>Cài đặt ứng dụng</span></div><div style="text-align:right"><span style="color:#6b7280;margin-right:12px">Huỷ</span><em class="vong nho">Cài đặt</em></div></div>`),
+ dt(`<div class="chr"><span>${LINK.slice(0,14)}…</span><em class="vong nho">⋮</em></div><div class="tam tren"><p>Thẻ mới</p><p>Dấu trang</p><p class="bam2">Thêm vào màn hình chính</p><p>Cài đặt</p></div>`)];   // 3 hình Android, dùng chung cho tờ in và ảnh trong app
 const t1=`<section>${dau('Cài app lên điện thoại')}
 <div class="mo1"><b>Trước tiên</b> mở link và đăng nhập<span class="lk">${LINK}</span></div>
 <h2><u style="background:#111827">iPhone</u> mở bằng Safari</h2><div class="hang">
@@ -16,10 +19,9 @@ ${buoc(1,'Bấm nút Chia sẻ',dt(`${top_}<div class="nd">${xam(5)}</div><div c
 ${buoc(2,'Chọn Thêm vào MH chính',dt(`<div class="mo2"></div><div class="tam"><p>Sao chép</p><p>Thêm dấu trang</p><p class="bam2">Thêm vào MH chính ${cong}</p><p>Tìm trong trang</p></div>`))}
 ${buoc(3,'Bấm Thêm',dt(`<div class="ios"><span>Huỷ</span><b>MH chính</b><em class="vong nho">Thêm</em></div><div class="ap"><img src="${ic}"><span>Vận hành đơn</span></div><div class="nd">${xam(2)}</div>`))}
 </div><div class="nho1">Không thấy nút Chia sẻ thì bấm ⋯ trước.</div>
-<h2><u style="background:#15803d">Android</u> mở bằng Chrome</h2><div class="hang">
-${buoc(1,'Bấm Cài app',dt(`${top_}${bar}<div class="nd">${xam(5)}</div>`))}
-${buoc(2,'Bấm Cài đặt',dt(`<div class="mo2"></div><div class="hopc"><div class="ap" style="margin:0 0 10px"><img src="${ic}"><span>Cài đặt ứng dụng</span></div><div style="text-align:right"><span style="color:#6b7280;margin-right:12px">Huỷ</span><em class="vong nho">Cài đặt</em></div></div>`))}
-${buoc('?','Không có nút đó thì bấm ⋮',dt(`<div class="chr"><span>${LINK.slice(0,14)}…</span><em class="vong nho">⋮</em></div><div class="tam tren"><p>Thẻ mới</p><p>Dấu trang</p><p class="bam2">Thêm vào màn hình chính</p><p>Cài đặt</p></div>`))}
+<h2><u style="background:#15803d">Android</u> mở bằng Chrome, chọn 1 trong 2 cách</h2><div class="hang bon hc">
+<div class="ck">Cách 1: bấm nút trong app</div><div class="ck">Cách 2: dùng menu Chrome</div>
+${buoc(1,'Bấm Cài app',AD[0])}${buoc(2,'Bấm Cài đặt',AD[1])}${buoc(1,'Bấm ⋮, chọn dòng khung đỏ',AD[2])}${buoc(2,'Bấm Cài đặt',AD[1])}
 </div>
 <div class="xong"><img src="${ic}"><span><b>Xong!</b> Từ lần sau bấm biểu tượng này để mở app. Đăng nhập lại 1 lần, app hỏi bật thông báo thì bấm Bật.</span></div></section>`;
 const KD=['Kinh doanh','#b45309','#fef3c7'],KH=['Kho','#1d4ed8','#dbeafe'],KT=['Kế toán','#15803d','#dcfce7'];
@@ -54,7 +56,7 @@ ${buoc(3,'Khoá màn hình, đợi vài giây',dt(kho(tbao('Thử thông báo','
 </div>
 <div class="luu"><b>App báo khi nào</b><span><em>Bạn được giao:</em> có người phân công việc cho mình.</span><span><em>Việc mới:</em> bước trước làm xong, tới lượt mình.</span><span><em>Sắp đến hạn:</em> báo trước 30 phút, việc gấp 7 đến 10 phút.</span><span><em>Quá hạn, Cần xử lý:</em> việc bị trễ hoặc đơn có sự cố.</span></div>
 <div class="nho1">Lỡ bấm Không: vào Cài đặt điện thoại, Thông báo, Vận hành đơn, bật lên.</div></section>`;
-const css=`.dt.thap{height:262px}.dt.lun{height:196px}.luu em{font-weight:700}.khoa{position:absolute;inset:0;background:linear-gradient(170deg,#23406e,#0f1a30);color:#fff;text-align:center;padding:16px 8px}.khoa small{font-size:13px;opacity:.85}.khoa strong{display:block;font-size:38px;line-height:1.1;margin-bottom:12px;font-weight:600}.tbk{display:flex;gap:9px;align-items:center;background:#fffffff2;color:#111827;border-radius:13px;padding:9px;text-align:left;margin-top:8px}.tbk img{width:32px;border-radius:8px}.tbk b{display:block;font-size:13px;line-height:1.25}.tbk span{font-size:12px;color:#4b5563;line-height:1.25;display:block}.cp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;align-items:center;color:#6b7280}.cp em{color:#1d5fd6;font-weight:700;border-radius:8px;padding:6px 2px}.ch{border-radius:9px;padding:3px 5px;display:grid}@page{size:148mm 210mm;margin:0}*{box-sizing:border-box;margin:0}body{font-family:"Segoe UI",sans-serif;color:#111827;-webkit-print-color-adjust:exact;background:#fff}
+const css=`.ck{grid-column:span 2;font-weight:700;font-size:17px;color:#15803d;border-bottom:2px solid #15803d;padding-bottom:4px}.hang.hc .dt{height:236px}.hc .chr span{white-space:nowrap;font-size:11.5px;padding:4px 7px}.hc .hopc{top:50px}.hc .hopc .ap{padding:4px 0;gap:8px}.hc .hopc .ap img{width:36px}.dt.thap{height:262px}.dt.lun{height:196px}.luu em{font-weight:700}.khoa{position:absolute;inset:0;background:linear-gradient(170deg,#23406e,#0f1a30);color:#fff;text-align:center;padding:16px 8px}.khoa small{font-size:13px;opacity:.85}.khoa strong{display:block;font-size:38px;line-height:1.1;margin-bottom:12px;font-weight:600}.tbk{display:flex;gap:9px;align-items:center;background:#fffffff2;color:#111827;border-radius:13px;padding:9px;text-align:left;margin-top:8px}.tbk img{width:32px;border-radius:8px}.tbk b{display:block;font-size:13px;line-height:1.25}.tbk span{font-size:12px;color:#4b5563;line-height:1.25;display:block}.cp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;align-items:center;color:#6b7280}.cp em{color:#1d5fd6;font-weight:700;border-radius:8px;padding:6px 2px}.ch{border-radius:9px;padding:3px 5px;display:grid}@page{size:148mm 210mm;margin:0}*{box-sizing:border-box;margin:0}body{font-family:"Segoe UI",sans-serif;color:#111827;-webkit-print-color-adjust:exact;background:#fff}
 section{zoom:var(--z,.704);width:794px;height:1122px;padding:30px 36px;overflow:hidden;page-break-after:always;position:relative}section:last-child{page-break-after:auto}
 em,i,u,s{font-style:normal;text-decoration:none}.dau{display:flex;gap:16px;align-items:center;background:#111c33;color:#fff;border-radius:16px;padding:14px 20px}.dau img{width:56px;border-radius:13px}.dau small{letter-spacing:1.5px;opacity:.75;font-weight:600}h1{font-size:30px;line-height:1.15}
 h2{font-size:21px;margin:22px 0 12px}h2 u{color:#fff;border-radius:8px;padding:2px 12px;margin-right:4px}
@@ -78,4 +80,4 @@ h2{font-size:21px;margin:22px 0 12px}h2 u{color:#fff;border-radius:8px;padding:2
 table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15.5px;line-height:1.25}th{text-align:left;font-size:15px;color:#4b5563;padding:5px 10px}td{padding:3.5px 8px;border-bottom:1px solid #e5e7eb}.nh td{color:#fff;font-weight:700;padding:3px 10px;border:0}.g{text-align:center;color:#6b7280;width:44px}.nk{font-weight:700;color:#1d5fd6;font-size:16px}
 .q{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.q div{background:#f3f5f9;border-radius:10px;padding:8px 9px;font-size:14.5px;line-height:1.3}.q b{display:block;font-size:16px}`;
 const W=(t,b)=>`<!DOCTYPE html><html lang="vi"><meta charset="utf-8"><title>${t}</title><style>${css}</style><body>${b}</body></html>`;
-module.exports={t1,t2,t4,W,css,khung:{ip:t1,tb:t4}};
+module.exports={t1,t2,t4,W,css,hinhAd:`<section><div class="hang">${AD.map((x,i)=>buoc(i+1,'x',x)).join('')}</div></section>`};
