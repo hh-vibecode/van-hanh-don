@@ -64,6 +64,7 @@ textarea{min-height:140px;font-family:ui-monospace,Consolas,monospace;font-size:
 .dong .phai{text-align:right}
 .dong input[type=checkbox]{width:22px;height:22px}
 .so{font-variant-numeric:tabular-nums}
+#b9:empty ~ .lo3{visibility:hidden}   /* chưa tải được thì ẩn hàng lọc trống, 28/12 */
 .trong{padding:28px;text-align:center;color:var(--nhat)}
 .luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0}
 .o-tep{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#e5e7eb;cursor:pointer;border:0;padding:0}
@@ -1206,14 +1207,28 @@ async function khoa(nut, viec) {
 // ── đăng nhập: tài khoản riêng của app (anh chốt 14/12: "app nào ra app đấy, không xài chung acc") hoặc mã chung ──
 // Thẻ phiên tài khoản gửi trong p_ma dạng 'tk.<thẻ>' (supabase-schema-vh-tk.sql). Không còn đăng nhập bằng tài khoản app MKT.
 localStorage.removeItem('vh_phien');   // phiên tài khoản MKT cũ trên máy → bỏ
+// Máy chủ dùng chung với các app khác, có lúc quá tải / khởi động lại (28/12) → tự thử lại 2 lần rồi mới báo, báo bằng tiếng Việt.
+// Bị ngắt vì quá giờ (57014) hay đang khởi động (57P03) thì máy chủ đã huỷ hết, thử lại hàm nào cũng an toàn. Mất mạng / 502–504 thì chỉ thử lại hàm ĐỌC (hàm ghi có thể đã ghi xong).
+const RPC_DOC = new Set(['vh_bang', 'vh_bang_ke', 'vh_bc', 'vh_chuong', 'vh_don_ct', 'vh_don_them', 'vh_giao_lich', 'vh_in_phieu', 'vh_lich', 'vh_ns_ds', 'vh_tim_chuyen', 'vh_tim_kiot', 'vh_tk_ds', 'vh_tvc_lich', 'vh_vd_ct', 'vh_vd_ds']);
 async function rpc(fn, args) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST',
-    headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) })
-    .catch(() => { throw new Error('không kết nối được máy chủ, kiểm tra mạng rồi thử lại'); });
-  const t = await r.text();
-  if (!r.ok) { let m = t; try { m = JSON.parse(t).message || t; } catch (_) { /* giữ chữ gốc */ } throw new Error(m); }
-  return t ? JSON.parse(t) : null;
+  for (let lan = 0; ; lan++) {
+    let loi, thu;
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST',
+        headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) });
+      const t = await r.text();
+      if (r.ok) return t ? JSON.parse(t) : null;
+      let m = t, ma = ''; try { const j = JSON.parse(t); m = j.message || t; ma = j.code || ''; } catch (_) { /* giữ chữ gốc */ }
+      const huy = ['57014', '57P03'].includes(ma) || /statement timeout/.test(m), ban = huy || [502, 503, 504].includes(r.status) || (r.status >= 520 && r.status < 530);
+      thu = huy || (ban && RPC_DOC.has(fn));
+      loi = new Error(ban ? 'Máy chủ đang bận, thử lại sau ít phút' : m); loi.ban = ban;
+    } catch (_) { thu = RPC_DOC.has(fn); loi = new Error('Không kết nối được máy chủ, kiểm tra mạng rồi thử lại'); loi.ban = true; }
+    if (!thu || lan >= 2) throw loi;
+    await new Promise(x => setTimeout(x, (lan ? 4000 : 1500) + Math.random() * 1000));   // lệch nhau để cả kho không dồn vào cùng lúc
+  }
 }
+// Khung báo khi một trang tải hỏng: máy chủ bận thì có nút Thử lại. `lai` = lệnh chạy lại trang đó.
+const loiTai = (e, lai) => `<div class="trong">${e.ban ? esc(e.message) : 'Lỗi tải: ' + esc(e.message)}<br><button type="button" class="nut" style="margin-top:14px" onclick="this.disabled=true;this.textContent='Đang tải…';${lai || 'location.reload()'}">Thử lại</button></div>`;
 let maTC = localStorage.getItem('vh_ma') || '', tenKho = localStorage.getItem('vh_ten') || '', vaiHT = '';
 let tk = null; try { tk = JSON.parse(localStorage.getItem('vh_tk') || 'null'); } catch (_) { tk = null; }
 if (!maTC.startsWith('tk.')) tk = null;
@@ -1645,7 +1660,7 @@ function nutBoLoc() {   // điện thoại: 4 ô lọc thu vào nút này
 async function taiDanhSach() {
   const luot = ++dsLuot; let r;
   try { r = await rpc('vh_bang', { p_ma: maTC, p_loc: { tu: loc.tu, den: loc.den, buoc: loc.buoc, tim: loc.tim, cs: loc.cs, nv: loc.nv, hang: loc.hang, loai: loc.loai, giao: loc.chiGiao, ngay: loc.ngay || null, chi: loc.chi, bo: loc.bo, lay: LAY } }); }
-  catch (e) { if (luot === dsLuot && $('ds')) $('ds').innerHTML = `<div class="trong">Lỗi tải: ${esc(e.message)}</div>`; return; }
+  catch (e) { if (luot === dsLuot && $('ds')) $('ds').innerHTML = loiTai(e, 'taiDanhSach()'); return; }
   if (r && r.can_ma) { veNhapMa(r.loi); return; }
   if (luot !== dsLuot || !$('b9')) return;
   vaiHT = r.vai; dcMC = r.xem_dc ?? dcMC; bpHT = r.bp || []; veDau();
@@ -1732,7 +1747,7 @@ async function veGiaoVan() {
 async function taiGiaoVan() {
   let r; const moi = (await taiTvc()).mo, tv = { p_ma: maTC, p_tu: locGV.tu, p_den: locGV.den, p_cs: locGV.cs === '?' ? '' : locGV.cs, p_tim: locGV.tim };
   try { r = moi ? await rpc('vh_tvc_lich', { ...tv, p_loai: locGV.lv }) : await rpc('vh_giao_lich', tv); }
-  catch (e) { if ($('gvDs')) $('gvDs').innerHTML = `<div class="trong">Lỗi tải: ${esc(e.message)}</div>`; return; }
+  catch (e) { if ($('gvDs')) $('gvDs').innerHTML = loiTai(e); return; }
   if (r && r.can_ma) { veNhapMa(r.loi); return; }
   if (!$('gvDs')) return;
   vaiHT = r.vai; veDau();
@@ -1821,7 +1836,7 @@ async function taiLich() {
   const [y, m] = locLi.thang.split('-').map(Number), soO = Math.ceil(((t + 6) % 7 + new Date(Date.UTC(y, m, 0)).getUTCDate()) / 7) * 7;
   let r;
   try { r = location.hash === '#/lich-mau' ? lichMau() : await rpc('vh_lich', { p_ma: maTC, p_tu: tu, p_den: congNgay(tu, soO - 1), p_cs: locLi.cs, p_tim: locLi.tim }); }
-  catch (e) { if (l === liLuot && $('liBen')) $('liBen').innerHTML = `<div class="trong">Lỗi tải: ${esc(e.message)}</div>`; return; }
+  catch (e) { if (l === liLuot && $('liBen')) $('liBen').innerHTML = loiTai(e); return; }
   if (r && r.can_ma) { veNhapMa(r.loi); return; }
   if (l !== liLuot || !$('liLuoi')) return;
   vaiHT = r.vai; veDau();
@@ -1893,7 +1908,7 @@ async function veBaoCao() {
 async function taiBaoCao() {
   const l = ++bcLuot; let r;
   try { r = await rpc('vh_bc', { p_ma: maTC, p_loc: { tu: locBC.tu, den: locBC.den, cs: locBC.cs, nguoi: locBC.nguoi, viec: locBC.viec } }); }
-  catch (e) { if (l === bcLuot && $('bcNd')) $('bcNd').innerHTML = `<div class="trong">Lỗi tải: ${esc(e.message)}</div>`; return; }
+  catch (e) { if (l === bcLuot && $('bcNd')) $('bcNd').innerHTML = loiTai(e); return; }
   if (r && r.can_ma) { veNhapMa(r.loi); return; }
   if (l !== bcLuot || !$('bcNd')) return;
   vaiHT = r.vai; veDau();
@@ -2949,7 +2964,7 @@ async function veChiTiet(ma, im) {
   if (moLoi) moSua.add('vd');
   if (!im) choBen();
   let r;
-  try { const [a, z] = await Promise.all([rpc('vh_don_ct', { p_ma: maTC, p_ma_dh: ma }), rpc('vh_don_them', { p_ma: maTC, p_ma_dh: ma }).catch(() => null)]); r = a; if (r && z && z.t) r.them = z; if (z && z.bp) bpHT = z.bp; } catch (e) { if (!im && ctMa === ma) datBen(`<div class="trong">Lỗi tải: ${esc(e.message)}</div>`); return; }
+  try { const [a, z] = await Promise.all([rpc('vh_don_ct', { p_ma: maTC, p_ma_dh: ma }), rpc('vh_don_them', { p_ma: maTC, p_ma_dh: ma }).catch(() => null)]); r = a; if (r && z && z.t) r.them = z; if (z && z.bp) bpHT = z.bp; } catch (e) { if (!im && ctMa === ma) datBen(loiTai(e)); return; }
   if (ctMa !== ma) return;
   if (r && r.can_ma) { veNhapMa(r.loi); return; }
   vaiHT = r.vai; dcMC = r.xem_dc ?? dcMC; veDau();
@@ -3117,7 +3132,7 @@ async function veNhatTin() {
 async function taiNhatTin() {
   let r;
   try { r = await rpc('vh_vd_ds', { p_ma: maTC, p_nhom: locNT.nhom, p_tim: locNT.tim, p_bo: locNT.bo, p_lay: LAY, p_cs: locNT.cs }); }
-  catch (e) { if ($('ntDs')) $('ntDs').innerHTML = `<div class="trong">Lỗi tải: ${esc(e.message)}</div>`; return; }
+  catch (e) { if ($('ntDs')) $('ntDs').innerHTML = loiTai(e); return; }
   if (r && r.can_ma) { veNhapMa(r.loi); return; }
   if (!$('ntDs')) return;
   vaiHT = r.vai; veDau();
@@ -3218,7 +3233,7 @@ async function veVanDon(mvd) {
   ctMa = ''; const taiLai = ctVd === mvd; ctVd = mvd;
   if (!taiLai) choBen();
   let r;
-  try { r = await rpc('vh_vd_ct', { p_ma: maTC, p_ma_van_don: mvd }); } catch (e) { if (ctVd === mvd) datBen(`<div class="trong">Lỗi tải: ${esc(e.message)}</div>`); return; }
+  try { r = await rpc('vh_vd_ct', { p_ma: maTC, p_ma_van_don: mvd }); } catch (e) { if (ctVd === mvd) datBen(loiTai(e)); return; }
   if (ctVd !== mvd) return;   // đã bấm sang dòng khác trong lúc chờ
   if (r && r.can_ma) { veNhapMa(r.loi); return; }
   vaiHT = r.vai; veDau();
