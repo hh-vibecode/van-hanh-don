@@ -318,7 +318,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **Yêu cầu Thinh Ho 28/12 (8 ý)**: báo khi phân công; bộ phận sau được báo khi bộ phận trước xong; chạy cả khi khoá máy / thoát app; bấm vào mở thẳng đơn; nhắc trước hạn + quá hạn; đã đọc / chưa đọc; chống trùng; thử thật iPhone + Android.
   Nguyên tắc: chỉ gửi đúng người phải xử lý. Lúc đào tạo 100% nhân sự phải bật và thử trên máy mình.
 - **Ai nhận**: có người được giao → chỉ người đó. Chưa giao → bộ phận ở nơi giữ hàng: cửa hàng tự đóng = cửa hàng của đơn, "Kho đóng" = kho Shidai, có người phụ trách kho = đơn vị của người đó. Giao vận chỉ nhận việc bàn giao / đi giao. Kinh doanh = người bán trên Kiot, không khớp tài khoản thì bộ phận bán của cơ sở.
-  Người tự bấm không nhận. `admin` và `jaycie` không thuộc cơ sở nào → chỉ nhận khi được giao đích danh.
+  Người tự bấm không nhận. `admin` không thuộc cơ sở nào → chỉ nhận khi được giao đích danh.
 - **4 loại**: Bạn được giao · Việc mới · Sắp đến hạn (trước 30 phút; việc ngắn 7–10 phút) · Quá hạn / Cần xử lý (người phụ trách; việc kho thêm quản lý cơ sở; ngoài giờ làm thì đợi tới giờ làm). Trùng: `unique (nick, khoa)` + thẻ trên máy.
 - Nội dung chỉ có mã đơn, cơ sở, việc, hạn; KHÔNG tên khách / SĐT / địa chỉ / tiền. Lỗi thông báo không chặn việc ghi đơn. Giữ 60 ngày.
 - Bảng `vh_day` (máy đã bật), `vh_tb` (thông báo), `vh_tb_moc` (đơn đã báo tới đâu); trigger `vh_tb_don`, `vh_tb_canh` chạy cuối giao dịch; lịch `vh-tb-quet` 5 phút. Khoá VAPID ở `vh-keys.local.txt` + secret `VH_VAPID`: KHÔNG tạo lại, đổi khoá là mọi máy phải bật lại.
@@ -337,12 +337,12 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Anh: gộp tài khoản + danh sách nhân sự + thiết bị thông báo vào 1 chỗ, **chỉ admin (Quản trị) có**. Menu trái / menu tên mình → "Quản lý nhân sự". Thay cho 2 mục "Tài khoản & mã chung", "Danh sách nhân sự" và nút "Ai đã bật" ở chuông (Quản lý không còn xem được ai đã bật).
 - Mỗi người 1 dòng, ghép nhân sự với tài khoản theo TÊN. 3 thẻ: Đang làm · Chưa bật báo · Đã nghỉ. Sửa = 1 form, lưu 1 lần bằng `vh_nguoi_luu` (lỗi 1 phần thì không ghi phần nào; chặn trùng tên, trùng tên đăng nhập). Bỏ tích Đang làm = khoá tài khoản, hỏi chuyển việc đang mở trước.
 - **Ghi nhận thiết bị**: bấm Bật là ghi ngay; danh sách đang mở tự tải lại 10 giây / lượt. Người dùng tắt quyền trong Cài đặt máy → ghi nhận sửa lại khi họ mở app; gỡ app → sửa khi gửi lần kế mà hãng báo hỏng (404 / 410). Đổi mật khẩu hoặc khoá tài khoản → trigger `vh_day_go` gỡ mọi máy, máy còn đăng nhập mở app là tự nối lại. "Gửi được" = Apple / Google đã nhận, không chắc người đó đã xem.
+- **Phân biệt máy**: form Sửa ghi đời máy + phiên bản, lần mở app gần nhất, nhãn "Máy này" (`vh_day.mota`, `mo_luc`). iPhone không cho web biết tên máy nên chỉ đoán nhóm đời theo cỡ màn hình; Android đọc được mã máy.
 - Đổi tên người thì đơn cũ vẫn giữ tên cũ (việc giao theo tên). Mã chung đang tắt nên bỏ khỏi màn hình; nếu lỡ bật lại thì hiện nút Tắt.
 
 ## 4. ĐANG CHỜ ANH
 - **Máy chủ Supabase dùng chung quá tải (28/12)**: đang ở gói Micro (1 GB) cho mọi app; 10:16 sập 1 lần. Chờ anh: (a) nhờ phiên Kế toán giảm số báo cáo gọi cùng lúc; (b) có nâng gói máy chủ không (tốn thêm tiền hằng tháng, mọi app gián đoạn ngắn lúc nâng).
 - **Góp ý Thinh Ho 25/12**: ảnh thứ 2 bị cắt cuối, dưới "Tiếp đến là mục Giao Trực tiếp cho khách" còn 1 tin chưa đọc được. BP Sales có bỏ khỏi ô chọn người đóng / đi giao không (mới bỏ Kế toán)?
-- **Nâng quyền Quản trị cho Thịnh (25/12)**: app KHÔNG có tài khoản / nhân sự nào tên Thịnh (chỉ thấy tên Zalo "Thinh Ho" trong các ảnh góp ý). Chờ anh cho tên đầy đủ + tên đăng nhập để tạo mới, hoặc chỉ ra đang dùng nick nào.
 - **Luồng cửa hàng tự vận chuyển (mục 3s, 24/12)**: đang TẮT, chờ BGĐ xem thử bằng tài khoản Quản trị và duyệt → bật ở Mốc cảnh báo. Chánh Tâm chưa có ai chức danh Nhân viên giao vận: ai đi giao?
 - **Tem kiện (24/12)**: cuộn tem kho dùng khổ nào? Đang để 100×150 mm; mẫu Thinh Ho gửi gần vuông, không ghi khổ.
 - **PA3: giờ làm việc** để tính hạn nội bộ đang đặt T2–T7 8:00–17:30, nghỉ trưa 12:00–13:30. Đúng giờ kho chưa?
@@ -393,6 +393,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **28/12 — `admin` dùng chung 3 người**: anh Hải, Jaycie, Thịnh. Đã xoá tài khoản riêng `jaycie` theo lời anh. Nhiều máy cùng nhận thông báo `admin` là bình thường; nhật ký chỉ ghi "Admin", không tách được ai bấm.
 - **28/12 — Menu trái mở ra thì nội dung lùi vào cho cân, không che** (trang Đơn hàng).
 - **28/12 — Nhân sự, tài khoản, thiết bị thông báo gộp vào "Quản lý nhân sự", chỉ Quản trị có** (mục 3v).
 - **28/12 — Hướng dẫn có trong app**, chia theo chức năng cho dễ đọc, không kèm danh sách tài khoản (mục 3u).
@@ -466,6 +467,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026** — Xoá tài khoản `jaycie` (chưa đăng nhập lần nào, không giữ đơn); còn 17 tài khoản. Quản lý nhân sự thêm đời máy, lần mở app, nhãn "Máy này" để phân biệt 2 iPhone (mục 3v).
 - **28/12/2026** — Anh (ảnh 12:49): mở menu trái ở trang Đơn hàng thì trang phải lùi sang phải cho cân → đẩy nội dung, không che; ☰ để mở / đóng, nhớ trên máy. Thử 1024 / 1366 / 1915. Anh hỏi ghi nhận thiết bị có chuẩn không → sửa các chỗ ghi nhận sai (mục 3v).
 - **28/12/2026** — Gộp thành Quản lý nhân sự (mục 3v). Bỏ bài "Xem ai chưa bật thông báo" khỏi hướng dẫn, bộ in chi tiết còn 20 trang. Kiểm: 9 ca lưu trên máy chủ trong giao dịch rồi huỷ; giao diện 360 / 390 / 1366 không tràn; vai Quản lý không thấy mục này.
 - **28/12/2026** — Anh (ảnh 11:59): menu trái ở trang Đơn hàng mở ra không tự thu → em hiểu nhầm thành tự thu menu khi rê chuột ra; đã bỏ, xem dòng 12:49 phía trên.

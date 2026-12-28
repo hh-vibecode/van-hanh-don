@@ -194,7 +194,10 @@ begin
   update vh_tb set doc_luc = now() where nick = u and doc_luc is null and gui_tu <= now() and (p_het or id = p_id or ma_dh = p_ma_dh); get diagnostics n = row_count;
   return jsonb_build_object('ok', true, 'so', n);
 end $$;
-create or replace function vh_day_luu(p_ma text, p_e text, p_p text, p_a text, p_may text) returns jsonb language plpgsql security definer set search_path to 'public' as $$
+-- mota: đời máy / phiên bản để phân biệt 2 máy cùng loại; mo_luc: lần mở app gần nhất (anh 28/12)
+alter table vh_day add column if not exists mota text, add column if not exists mo_luc timestamptz;
+drop function if exists vh_day_luu(text, text, text, text, text);
+create or replace function vh_day_luu(p_ma text, p_e text, p_p text, p_a text, p_may text, p_mota text default null) returns jsonb language plpgsql security definer set search_path to 'public' as $$
 declare v text := vh__vai(p_ma); u text;
 begin
   if v is null or v = 'khoa' then return vh__loi_vai(v, p_ma); end if; u := vh__tb_toi();
@@ -203,8 +206,8 @@ begin
   -- chỉ nhận địa chỉ của Google, Apple, Mozilla, Microsoft (máy chủ sẽ gọi tới địa chỉ này)
   if p_e !~ '^https://(fcm\.googleapis\.com|web\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)/' or length(p_e) > 1000 or p_p !~ '^[A-Za-z0-9_-]{80,100}$' or p_a !~ '^[A-Za-z0-9_-]{16,40}$' then
     return jsonb_build_object('loi', 'Trình duyệt này chưa hỗ trợ thông báo'); end if;
-  insert into vh_day (nick, endpoint, p256dh, auth, may) values (u, p_e, p_p, p_a, left(p_may, 60))
-    on conflict (endpoint) do update set nick = excluded.nick, p256dh = excluded.p256dh, auth = excluded.auth, may = excluded.may, loi = 0, loi_nd = null;   -- máy đổi người dùng → thông báo theo người mới
+  insert into vh_day (nick, endpoint, p256dh, auth, may, mota, mo_luc) values (u, p_e, p_p, p_a, left(p_may, 60), left(p_mota, 80), now())
+    on conflict (endpoint) do update set nick = excluded.nick, p256dh = excluded.p256dh, auth = excluded.auth, may = excluded.may, mota = coalesce(excluded.mota, vh_day.mota), mo_luc = now(), loi = 0, loi_nd = null;   -- máy đổi người dùng → thông báo theo người mới
   delete from vh_day where nick = u and id not in (select id from vh_day where nick = u order by coalesce(ok_luc, tao_luc) desc limit 6);
   return jsonb_build_object('ok', true);
 end $$;
@@ -223,8 +226,8 @@ begin
   perform vh__tb_them(array[u], null, 'thu', 'Thử thông báo', 'Máy này nhận được thông báo của app Vận hành đơn', 't' || extract(epoch from clock_timestamp())::bigint, null, null, null);
   perform vh__tb_goi(); return jsonb_build_object('ok', true, 'may', n);
 end $$;
-revoke all on function vh_tb(text), vh_tb_doc(text, bigint, text, boolean), vh_day_luu(text, text, text, text, text), vh_day_xoa(text, text), vh_tb_thu(text) from public;
-grant execute on function vh_tb(text), vh_tb_doc(text, bigint, text, boolean), vh_day_luu(text, text, text, text, text), vh_day_xoa(text, text), vh_tb_thu(text) to anon, authenticated;
+revoke all on function vh_tb(text), vh_tb_doc(text, bigint, text, boolean), vh_day_luu(text, text, text, text, text, text), vh_day_xoa(text, text), vh_tb_thu(text) from public;
+grant execute on function vh_tb(text), vh_tb_doc(text, bigint, text, boolean), vh_day_luu(text, text, text, text, text, text), vh_day_xoa(text, text), vh_tb_thu(text) to anon, authenticated;
 
 -- Đơn đang có: ghi mốc, không báo dồn. Chỉ làm cho đơn chưa có mốc nên chạy lại file không mất thông báo.
 do $$ declare x text; begin for x in select ma_dh from vh_don d where not mau and not exists (select 1 from vh_tb_moc m where m.ma_dh = d.ma_dh) loop perform vh__tb_don(x, true); end loop; end $$;

@@ -133,7 +133,7 @@ details.nk>summary{cursor:pointer;font-weight:800}
 .bang-tk{width:100%;border-collapse:collapse;font-size:14px}.bang-tk td{padding:6px 4px;border-bottom:1px solid var(--vien);vertical-align:middle}
 .bang-tk td.phai{text-align:right;white-space:nowrap}
 .hop label.ql-tich{display:flex;align-items:center;gap:8px;font-weight:600}.ql-tich input{width:20px;height:20px;flex:none}
-.ql-nhom .mo{margin-left:8px;font-weight:400}.ql-nhom{margin-top:16px;padding-top:12px;border-top:1px solid var(--vien);font-size:15px;font-weight:800}.ql-may{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ql-nhom .mo{margin-left:8px;font-weight:400}.ql-nhom{margin-top:16px;padding-top:12px;border-top:1px solid var(--vien);font-size:15px;font-weight:800}.ql-may{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;margin-top:10px;font-size:13px}.ql-may:has(b) .mo{flex:1 1 100%}
 /* ── Khung app kiểu trang quản lý đơn (anh 14/12 gửi mẫu GHN): menu dọc trái + thanh tìm trên + bảng đơn; điện thoại: thanh dưới đáy ── */
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 body{--sbw:232px}
@@ -1485,7 +1485,7 @@ function moSuaNguoi(x, ds, loc) {
     <div class="mo" id="tkGiu"></div>
     <label>${t ? 'Đặt lại mật khẩu' : 'Mật khẩu'}</label><input type="text" id="tkMk" autocomplete="off" placeholder="${t ? 'Để trống là giữ nguyên' : 'Từ 6 ký tự'}">
     ${t && !toi ? `<label class="ql-tich"><input type="checkbox" id="tkKhoa" ${t.khoa ? 'checked' : ''}> Khoá, không cho đăng nhập</label>` : ''}
-    ${t ? `<div class="ql-nhom">Thông báo trên điện thoại</div>${(t.ds_may || []).length ? t.ds_may.map(m => `<div class="ql-may"><span class="badge ${m.loi ? 't-do' : 't-la'}">${esc(m.may)}</span><span class="mo">Bật ${gio(m.bat)} · ${m.loi ? 'lần gửi cuối bị lỗi' : m.nhan ? 'gửi được ' + gio(m.nhan) : 'chưa gửi lần nào'}</span></div>`).join('') : `<div class="ql-may">${nsMay(t)}<span class="mo">${esc([t.tt_luc && 'Mở app ' + gio(t.tt_luc), t.tt === 'loi' && t.tt_nd].filter(Boolean).join(' · '))}</span></div>`}` : ''}
+    ${t ? `<div class="ql-nhom">Thông báo trên điện thoại</div>${(t.ds_may || []).length ? t.ds_may.map(m => `<div class="ql-may"><span class="badge ${m.loi ? 't-do' : 't-la'}">${esc(m.may)}</span>${m.duoi && (localStorage.getItem('vh_day') || '').endsWith(m.duoi) ? '<span class="badge t-duong">Máy này</span>' : ''}<b>${esc(m.mota || '')}</b><span class="mo">Bật ${gio(m.bat)}${m.mo ? ' · mở app ' + gio(m.mo) : ''} · ${m.loi ? 'lần gửi cuối bị lỗi' : m.nhan ? 'gửi được ' + gio(m.nhan) : 'chưa gửi lần nào'}</span></div>`).join('') : `<div class="ql-may">${nsMay(t)}<span class="mo">${esc([t.tt_luc && 'Mở app ' + gio(t.tt_luc), t.tt === 'loi' && t.tt_nd].filter(Boolean).join(' · '))}</span></div>`}` : ''}
     <div class="hang-nut" style="margin-top:16px">${t && !toi ? '<button class="nut" id="tkXoa" style="color:#b91c1c">Xoá tài khoản</button>' : ''}<span style="flex:1"></span>
       <button class="nut" id="nsHuy">Huỷ</button><button class="nut dam" id="nsLuu">Lưu</button></div>`);
   const lam = $('nsLam'), kh = $('tkKhoa'), veVai = () => { $('tkGiu').textContent = VAI_GIU[$('tkVai').value] || ''; };
@@ -3741,6 +3741,12 @@ function dayTT() {
 }
 // Báo máy chủ vì sao máy này chưa nhận được (Quản trị xem ở Quản lý nhân sự; dò lỗi khi có người kêu không bật được)
 const baoDay = (tt, nd) => { if (laTK() && laDT) rpc('vh_day_bao', { p_ma: maTC, p_tt: tt, p_may: laIOS ? 'iPhone' : 'Android', p_nd: [navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'app' : trongApp ? 'zalo' : 'web', nd].filter(Boolean).join(' · ') }).catch(() => {}); };
+// Đời máy để phân biệt 2 máy cùng loại. iPhone không cho web biết tên máy → đoán nhóm đời theo cỡ màn hình; Android đọc được mã máy.
+const DOI_IP = { '375x667': '8, SE', '414x736': '8 Plus', '375x812': 'X, 11 Pro, 12 mini, 13 mini', '414x896': 'XR, 11', '390x844': '12, 13, 14', '428x926': '12, 13 Pro Max, 14 Plus', '393x852': '14 Pro, 15, 16', '430x932': '14, 15 Pro Max, 16 Plus', '402x874': '16 Pro, 17', '440x956': '16, 17 Pro Max', '420x912': 'Air' };
+async function moTaMay() {
+  if (laIOS) { const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), v = (navigator.userAgent.match(/Version\/([\d.]+)/) || [])[1], d = DOI_IP[a + 'x' + b]; return [d && 'Cỡ iPhone ' + d, v && 'iOS ' + v].filter(Boolean).join(' · '); }
+  try { const h = await navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']); return [h.model, h.platformVersion && 'Android ' + h.platformVersion.split('.')[0]].filter(Boolean).join(' · '); } catch (_) { return (navigator.userAgent.match(/Android [\d.]+/) || [''])[0]; }
+}
 async function dangKyDay(bam) {
   if (!laTK() || !dayCo() || trongApp) return false;
   if (bam && Notification.permission !== 'granted') await Notification.requestPermission();
@@ -3748,7 +3754,7 @@ async function dangKyDay(bam) {
   const g = await Promise.race([navigator.serviceWorker.ready, new Promise((_, x) => setTimeout(x, 10e3, new Error('App chưa sẵn sàng, tải lại trang rồi bấm lại')))]);
   const s = await g.pushManager.getSubscription() || await g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(VAPID.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) });
   // mỗi lần mở app đều ghi lại: máy chủ có thể đã gỡ máy này (đổi mật khẩu, hãng báo hỏng)
-  const cu = localStorage.getItem('vh_day') || '', j = s.toJSON(), r = await rpc('vh_day_luu', { p_ma: maTC, p_e: s.endpoint, p_p: j.keys.p256dh, p_a: j.keys.auth, p_may: laIOS ? 'iPhone' : 'Android' });
+  const cu = localStorage.getItem('vh_day') || '', j = s.toJSON(), r = await rpc('vh_day_luu', { p_ma: maTC, p_e: s.endpoint, p_p: j.keys.p256dh, p_a: j.keys.auth, p_may: laIOS ? 'iPhone' : 'Android', p_mota: await moTaMay() });
   if (r.loi) throw new Error(r.loi);
   localStorage.setItem('vh_day', tk.nick + '|' + s.endpoint);
   if (cu.startsWith(tk.nick + '|') && !cu.endsWith('|' + s.endpoint)) rpc('vh_day_xoa', { p_ma: maTC, p_e: cu.slice(tk.nick.length + 1) }).catch(() => {});
