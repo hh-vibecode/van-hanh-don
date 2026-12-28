@@ -42,6 +42,8 @@ Mỗi đơn gắn với **mã đơn đặt hàng Kiot** (DHxxxxx). Thủ kho đ�
 ## Giao diện
 - Màu dễ nhìn, KHÔNG theo logo nữa (anh 21/12): màu chính xanh dương #1d5fd6, menu trái / thanh đầu điện thoại xanh than #111c33, nền #f3f5f9, chữ #111827. Màu trạng thái (.t-*) giữ nguyên; vàng chỉ dùng cho "bước đang làm". Không icon emoji trang trí (chỉ SVG + ✏ ✓ ✕ ▶ ☰).
 - Không dòng chú thích dài dưới tiêu đề — dùng badge gọn. Bảng: số căn phải thẳng cột.
+- **PC + điện thoại:** Đổi nội dung / chức năng thì làm CẢ PC lẫn điện thoại, không hỏi lại; chỉ cách bày là khác, tự cân đối cho hợp từng bên (anh 28/12). Việc chỉ chỉnh cách bày trên điện thoại thì không được làm đổi giao diện PC.
+- Điện thoại: không chỗ nào phải kéo ngang (chuẩn web app iPhone 14, 390px); cỡ chữ chỉ 17/16/15/13/12/11; ô cùng hàng bằng nhau, nhãn 1 dòng.
 - Thủ kho dùng điện thoại là chính: nút to, chụp ảnh / quay video ngay trên trang.
 
 ## Chạy công cụ trên máy anh

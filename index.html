@@ -842,6 +842,8 @@ em:is(.rong,.hep){font-style:normal}
 .lo3 .co-loc{border-color:var(--tht);color:var(--tht);background:#eef4ff}
 .lo3 .nut.vang{min-height:38px;white-space:nowrap;border-radius:8px}
 .lo3 .bl-them{display:none}
+@media (min-width:1000px){.lo3 #blMau:not(.an){display:block;order:1;min-height:38px;padding:6px 12px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:var(--chu);font-weight:600;font-size:13.5px;white-space:nowrap;cursor:pointer}.lo3 #blMau:hover{border-color:var(--tht);color:var(--tht)}.lo3 #oDeXuat{order:2}}
+@media (min-width:1000px) and (max-width:1290px){.lo3{flex-wrap:wrap}.lo3 .o-tim{flex:1 1 100%}.lo3 #blMau{margin-left:auto}}
 .ky-pan{position:fixed;z-index:45;background:#fff;border:1px solid var(--vien);border-radius:12px;box-shadow:0 16px 40px -12px rgba(0,0,0,.4);padding:12px;width:300px}
 .ky-pan .ky-nh{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .pham-vi{margin:0 16px 10px;padding:7px 12px;border-radius:8px;background:#fdeceb;color:#8f1a11;font-size:13.5px;font-weight:600;display:flex;gap:10px;align-items:center;flex:none}
@@ -1033,7 +1035,7 @@ em:is(.rong,.hep){font-style:normal}
   body :is(.day-duoi>*,.day-duoi span,.chuong b,.tag-ch,.tag-nb,.tag-mau,.pc-moc .bs){font-size:11px!important}
   .phieu-dau .pd-so .badge .mo,.vp-1 .vp-h .mo{font-size:inherit!important}
   .li-c .ngan{font-size:12px!important}
-  .b13 tr.mau{display:none!important}.lo3 .bl-them.an{display:none}.lo3 :is(.nut-ky,.bl-them){padding-left:10px;padding-right:10px}
+  .lo3 .bl-them.an{display:none}.lo3 :is(.nut-ky,.bl-them){padding-left:10px;padding-right:10px}
   #ben :is(.vdk,.the,.pc-kh,.o,.kv) :is(div,span,b,td):not([class]),#ben :is(.kv,.noi,.o>div,.o>div>.so,td.dam,tr.moi-nhat td){font-size:15px!important}#ben :is(.so-sua,.vdk) :is(td,th,td *),#ben .h-kh *,#ben .mo *,#ben .phu *{font-size:13px!important}#ben .badge *{font-size:12px!important}
   .pc-buoc.thu .pc-moc .bs:before{display:none}.pc-buoc.thu .pc-moc .bs{letter-spacing:-.1px}
   /* thẻ bước: số bước + số đơn cùng hàng, tên bước trọn 1 dòng bên dưới */
@@ -1616,7 +1618,7 @@ window.addEventListener('hashchange', () => { if ($('kyPan')) $('kyPan').remove(
 async function veDanhSach() {
   $('trang').innerHTML = `<div id="b9" class="b9"></div>
     <div class="lo3${boLocMo ? ' mo-loc' : ''}" id="lo3"><label class="o-tim"><svg class="ic"><use href="#icTim"/></svg><input type="search" id="oTimDon" enterkeyhint="search" autocomplete="off" placeholder="Tìm mã đơn, vận đơn, khách hàng…" value="${esc(loc.tim)}"></label>
-      <button type="button" class="nut-ky" id="oKyNut"></button><button type="button" class="bl-them v-hep an" id="blMau">Xem mẫu</button><button type="button" class="bl-them" id="blThem"></button>
+      <button type="button" class="nut-ky" id="oKyNut"></button><button type="button" class="bl-them an" id="blMau" title="Xem đơn mẫu đủ 8 bước">Xem mẫu</button><button type="button" class="bl-them" id="blThem"></button>
       <select id="oCs" aria-label="Cơ sở"></select><select id="oNv" aria-label="Nhân viên kinh doanh"></select><select id="oHg" aria-label="Đơn vị vận chuyển"></select><select id="oTt" aria-label="Trạng thái"></select>
       <span id="oDeXuat"></span></div>
     <div id="phamVi"></div><div class="b13-o" id="ds"><div class="trong">Đang tải…</div></div><div class="ch3" id="ch3"></div>`;
@@ -1671,10 +1673,10 @@ async function taiDanhSach() {
   // bảng
   dsHienTai = r.dong || [];
   const cuon = $('ds').scrollLeft, mau = dsHienTai.filter(d => d.mau), that = dsHienTai.filter(d => !d.mau), so0 = Object.fromEntries((r.ngay || []).map(x => [x.ngay, x]));
-  // đơn mẫu: máy tính ghim đầu bảng; điện thoại ẩn, mở bằng nút "Xem mẫu" (anh 28/12: "đỡ tốn diện tích")
+  // đơn mẫu: không nằm trong bảng nữa, mở bằng nút "Xem mẫu" (anh 28/12: "đỡ tốn diện tích", cả máy tính lẫn điện thoại)
   if (mau[0]) maMau = mau[0].ma_dh;
   $('blMau').classList.toggle('an', !maMau); $('blMau').onclick = () => { location.hash = '#/don/' + encodeURIComponent(maMau); };
-  let truoc = '', than = mau.map(d => dong13(d, '')).join('');
+  let truoc = '', than = '';
   that.forEach((d, i) => { if (d.ngay !== truoc) { truoc = d.ngay; than += thanhNgay(so0[d.ngay] || { ngay: d.ngay, tong: 0 }); } than += dong13(d, loc.bo + i + 1); });
   $('ds').innerHTML = `<table class="b13"><colgroup>${COT13.map(c => `<col style="width:${c[2] ? `calc(${c[1]}px + var(--du))` : c[1] + 'px'}">`).join('')}</colgroup><thead><tr>${COT13.map((c, i) => `<th class="x${i + 1}${[10, 11].includes(i) ? ' p' : ''}" title="${c[0]}">${c[0]}</th>`).join('')}</tr></thead><tbody>${than}</tbody></table>`
     + (that.length ? '' : `<div class="trong">Không có đơn nào${loc.tim ? ` khớp "${esc(loc.tim)}"` : loc.buoc || loc.cs || loc.nv || loc.hang ? ' khớp bộ lọc' : ' tạo trong khoảng ngày này'}.</div>`);
