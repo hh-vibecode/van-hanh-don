@@ -1033,13 +1033,14 @@ em:is(.rong,.hep){font-style:normal}
   body :is(.day-duoi>*,.day-duoi span,.chuong b,.tag-ch,.tag-nb,.tag-mau,.pc-moc .bs){font-size:11px!important}
   .phieu-dau .pd-so .badge .mo,.vp-1 .vp-h .mo{font-size:inherit!important}
   .li-c .ngan{font-size:12px!important}
+  .b13 tr.mau{display:none!important}.lo3 .bl-them.an{display:none}.lo3 :is(.nut-ky,.bl-them){padding-left:10px;padding-right:10px}
   #ben :is(.vdk,.the,.pc-kh,.o,.kv) :is(div,span,b,td):not([class]),#ben :is(.kv,.noi,.o>div,.o>div>.so,td.dam,tr.moi-nhat td){font-size:15px!important}#ben :is(.so-sua,.vdk) :is(td,th,td *),#ben .h-kh *,#ben .mo *,#ben .phu *{font-size:13px!important}#ben .badge *{font-size:12px!important}
   .pc-buoc.thu .pc-moc .bs:before{display:none}.pc-buoc.thu .pc-moc .bs{letter-spacing:-.1px}
   /* thẻ bước: số bước + số đơn cùng hàng, tên bước trọn 1 dòng bên dưới */
   .b9 button{position:relative;padding:6px 6px 6px 8px}.b9 span{letter-spacing:-.1px}.b9 span i{display:block;font-size:13px;line-height:22px;margin:0}.b9 b,.b9 .cy b{position:absolute;right:9px;top:6px;line-height:22px}
   .b9 .cy span{padding-top:22px}.b9 .cy b{right:auto;left:8px}
 }
-@media (max-width:380px){.so-lieu>.sl-o span,.thu-muc:has(>:nth-child(5)) .tm-o span{font-size:11px!important;letter-spacing:-.2px}.phieu-dau .pd-so>b.ma-lon:first-child{font-size:15px!important}}
+@media (max-width:380px){.lo3{column-gap:6px}.lo3 :is(.nut-ky,.bl-them){padding-left:7px;padding-right:7px}.so-lieu>.sl-o span,.thu-muc:has(>:nth-child(5)) .tm-o span{font-size:11px!important;letter-spacing:-.2px}.phieu-dau .pd-so>b.ma-lon:first-child{font-size:15px!important}}
 </style>
 </head>
 <body>
@@ -1615,7 +1616,7 @@ window.addEventListener('hashchange', () => { if ($('kyPan')) $('kyPan').remove(
 async function veDanhSach() {
   $('trang').innerHTML = `<div id="b9" class="b9"></div>
     <div class="lo3${boLocMo ? ' mo-loc' : ''}" id="lo3"><label class="o-tim"><svg class="ic"><use href="#icTim"/></svg><input type="search" id="oTimDon" enterkeyhint="search" autocomplete="off" placeholder="Tìm mã đơn, vận đơn, khách hàng…" value="${esc(loc.tim)}"></label>
-      <button type="button" class="nut-ky" id="oKyNut"></button><button type="button" class="bl-them" id="blThem"></button>
+      <button type="button" class="nut-ky" id="oKyNut"></button><button type="button" class="bl-them v-hep an" id="blMau">Xem mẫu</button><button type="button" class="bl-them" id="blThem"></button>
       <select id="oCs" aria-label="Cơ sở"></select><select id="oNv" aria-label="Nhân viên kinh doanh"></select><select id="oHg" aria-label="Đơn vị vận chuyển"></select><select id="oTt" aria-label="Trạng thái"></select>
       <span id="oDeXuat"></span></div>
     <div id="phamVi"></div><div class="b13-o" id="ds"><div class="trong">Đang tải…</div></div><div class="ch3" id="ch3"></div>`;
@@ -1632,7 +1633,7 @@ async function veDanhSach() {
   $('blThem').onclick = () => { boLocMo = !boLocMo; $('lo3').classList.toggle('mo-loc', boLocMo); nutBoLoc(); };
   await taiDanhSach();
 }
-let boLocMo = false, dsLuot = 0;
+let boLocMo = false, dsLuot = 0, maMau = '';
 function nutBoLoc() {   // điện thoại: 4 ô lọc thu vào nút này
   const n = [loc.cs, loc.nv, loc.hang, loc.loai || loc.chiGiao || (loc.buoc && loc.buoc !== 'chu_y')].filter(Boolean).length, b = $('blThem'); if (!b) return;
   b.innerHTML = `${boLocMo ? 'Thu lọc ▲' : 'Bộ lọc ▼'}${n ? ` <b>${n}</b>` : ''}`; b.classList.toggle('co', !!n);
@@ -1651,7 +1652,7 @@ async function taiDanhSach() {
     + `<button type="button" class="t-do cy${loc.buoc === 'chu_y' ? ' chon' : ''}" data-k="chu_y"><span>Cần chú ý</span><b>${so(r.chu_y) || 0} đơn</b></button>`;
   $('b9').querySelectorAll('[data-k]').forEach(x => x.onclick = () => locLai({ buoc: loc.buoc === x.dataset.k ? '' : x.dataset.k, loai: '', chiGiao: false, ngay: '', chi: '' }));
   // hàng lọc
-  $('oKyNut').textContent = `Ngày tạo ${chuKy()} ▾`;
+  $('oKyNut').innerHTML = dtNgan(`Ngày tạo ${chuKy()} ▾`, chuKy().replace('/' + homNay.slice(0, 4), '') + ' ▾');
   const chon = (id, dau, ds, gt) => { const cs = ds.some(x => x[0] === gt) || !gt ? ds : ds.concat([[gt, gt]]); $(id).innerHTML = `<option value="">${dau}</option>` + cs.map(([k, t]) => k === '-' ? '<option disabled>──────────</option>' : `<option value="${esc(k)}" ${k === gt ? 'selected' : ''}>${esc(t)}</option>`).join(''); $(id).classList.toggle('co-loc', !!gt); };
   chon('oCs', 'Tất cả cơ sở', CO_SO.map(c => [c[0], csNgan(c[0])]).concat((r.ds_cs || []).filter(x => !CO_SO.some(c => c[0] === x)).map(x => [x, x])), loc.cs);
   chon('oNv', 'Nhân viên KD', (r.ds_nv || []).map(x => [x, x]), loc.nv);
@@ -1670,6 +1671,9 @@ async function taiDanhSach() {
   // bảng
   dsHienTai = r.dong || [];
   const cuon = $('ds').scrollLeft, mau = dsHienTai.filter(d => d.mau), that = dsHienTai.filter(d => !d.mau), so0 = Object.fromEntries((r.ngay || []).map(x => [x.ngay, x]));
+  // đơn mẫu: máy tính ghim đầu bảng; điện thoại ẩn, mở bằng nút "Xem mẫu" (anh 28/12: "đỡ tốn diện tích")
+  if (mau[0]) maMau = mau[0].ma_dh;
+  $('blMau').classList.toggle('an', !maMau); $('blMau').onclick = () => { location.hash = '#/don/' + encodeURIComponent(maMau); };
   let truoc = '', than = mau.map(d => dong13(d, '')).join('');
   that.forEach((d, i) => { if (d.ngay !== truoc) { truoc = d.ngay; than += thanhNgay(so0[d.ngay] || { ngay: d.ngay, tong: 0 }); } than += dong13(d, loc.bo + i + 1); });
   $('ds').innerHTML = `<table class="b13"><colgroup>${COT13.map(c => `<col style="width:${c[2] ? `calc(${c[1]}px + var(--du))` : c[1] + 'px'}">`).join('')}</colgroup><thead><tr>${COT13.map((c, i) => `<th class="x${i + 1}${[10, 11].includes(i) ? ' p' : ''}" title="${c[0]}">${c[0]}</th>`).join('')}</tr></thead><tbody>${than}</tbody></table>`
