@@ -344,7 +344,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(29,95,214,.35);ou
 .kien-dai{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .kien-dai span{font-size:12px;font-weight:700;padding:2px 7px;border:1px solid var(--vien);border-left:3px solid var(--cam);border-radius:6px;background:#fff;font-variant-numeric:tabular-nums}
 .vd-pan{background:#fff;border:2px solid #d92d20;border-radius:12px;padding:12px;box-shadow:0 0 0 3px #fde3e0}
-.vd-dau{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.vd-dau .ba{font-size:12px;color:var(--nhat)}
+#khung-vd{scroll-margin-top:96px}.vd-dau{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.vd-dau .ba{font-size:12px;color:var(--nhat)}
 .moc .m.vd b{color:#a8231a}
 .o-tep .vt{position:absolute;top:4px;left:4px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;text-decoration:none}
 .vt-xem{color:#fff}
@@ -567,7 +567,6 @@ body{text-wrap-style:pretty}
 .khoa-chu{display:flex;align-items:center;gap:7px;margin-bottom:8px;padding:8px 10px;border-radius:8px;background:#f1f3f7;color:var(--nhat);font-size:13px;font-weight:600}
 .khoa-chu .ic,.o-khoa-gt .ic{width:16px;height:16px;flex:none}
 .o-khoa-gt{display:flex;align-items:center;gap:7px;min-height:42px;padding:6px 10px;border:1px solid var(--vien);border-radius:8px;background:#f1f3f7;color:var(--chu);font-weight:600;overflow-wrap:anywhere}.o-khoa-gt .ic{color:var(--nhat)}
-.vd-bao{display:flex;justify-content:flex-end;margin-top:10px}.vd-bao .nut{color:#a8231a}
 .pc-kh>.vd-pan{margin-top:12px}
 .da-tich{font-weight:700;color:#1e6b2c;margin:8px 0}
 .dd-tron{flex:none;width:48px;height:48px;border-radius:50%;background:var(--tht);color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:17px;overflow:hidden}
@@ -1632,7 +1631,7 @@ const ngayHai = s => { if (!s) return ''; const d = new Date(new Date(s).getTime
   return `<div class="dam nw">${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}</div><div class="phu nw">${p(d.getUTCHours())}:${p(d.getUTCMinutes())}</div>`; };
 const ngayNgan = s => /^\d{4}-\d{2}-\d{2}/.test(s || '') ? s.slice(8, 10) + '/' + s.slice(5, 7) : '';
 const soNgay = (a, b) => Math.max(0, Math.round((Date.parse(ngayVN(new Date(b)) + 'T00:00:00Z') - Date.parse(ngayVN(new Date(a)) + 'T00:00:00Z')) / 864e5));
-let choLoi = '', vdBuoc = null;
+let choLoi = '';
 // Nút "Tra cứu" trên dòng: mở trang hãng, không mở phiếu.
 function ganTra(khung) {
   khung.querySelectorAll('[data-tra]').forEach(b => b.onclick = e => { e.stopPropagation(); const [h, m] = b.dataset.tra.split('|'); moTraCuu(h, m); });
@@ -2574,14 +2573,14 @@ let nhapO = null;
 const boNhap = () => { nhapO = null; document.querySelectorAll('#ben [data-go]').forEach(x => delete x.dataset.go); };
 const oNhap = khu => [...khu.querySelectorAll('[data-f],[data-gc]')].filter(x => !x.closest('[data-tvc]'));
 const khoaO = x => (x.closest('.vd-pan') ? 'vd:' : '') + (x.dataset.f || 'gc');
-for (const k of ['input', 'change']) document.addEventListener(k, e => { const x = e.target.closest && e.target.closest('#ben .pc-kh'); if (x) x.dataset.go = '1'; });
+for (const k of ['input', 'change']) document.addEventListener(k, e => { const x = e.target.closest && e.target.closest('#ben .pc-kh, #ben .vd-moi'); if (x) x.dataset.go = '1'; });
 function nhoO(ma) {
-  document.querySelectorAll('#ben .pc-kh[data-go]').forEach(k => { if (!nhapO || nhapO.ma !== ma) nhapO = { ma, b: {} };
+  document.querySelectorAll('#ben :is(.pc-kh, .vd-moi)[data-go]').forEach(k => { if (!nhapO || nhapO.ma !== ma) nhapO = { ma, b: {} };
     const kt = k.querySelector('.kt-ds'); nhapO.b[k.parentElement.id] = { o: Object.fromEntries(oNhap(k).map(x => [khoaO(x), x.type === 'checkbox' ? x.checked : x.value])), kt: kt && [...kt.children].map(z => Object.fromEntries([...z.querySelectorAll('[data-kt]')].map(q => [q.dataset.kt, q.value]))) }; });
 }
 function traO(ma) {
   if (!nhapO || nhapO.ma !== ma) { nhapO = null; return; }
-  Object.entries(nhapO.b).forEach(([id, c]) => { const k = document.querySelector('#ben #' + id + ' > .pc-kh'); if (!k) return; let co = false;
+  Object.entries(nhapO.b).forEach(([id, c]) => { const k = document.querySelector('#ben #' + id + ' > :is(.pc-kh, .vd-moi)'); if (!k) return; let co = false;
     oNhap(k).forEach(x => { const v = c.o[khoaO(x)]; if (v === undefined || x.type === 'hidden' && !x.closest('.ns-nhieu')) return; co = true;
       if (x.type === 'checkbox') x.checked = v; else x.value = v;
       if (x.closest('.ns-nhieu')) x.closest('.ns-nhieu').querySelector('.ns-the').innerHTML = nsThe(v);
@@ -2672,11 +2671,11 @@ const PHI_PHU = ['remote_fee', 'insurance_fee', 'counting_fee', 'lifting_fee', '
 const soNT = x => Number(x) || 0;
 const tongCuoc = nt => nt.total_fee == null ? null : soNT(nt.total_fee) - soNT(nt.cod_fee);
 const phiVC = nt => soNT(nt.main_fee) || Math.max(0, soNT(nt.total_fee) - soNT(nt.cod_fee) - PHI_PHU.reduce((a, k) => a + soNT(nt[k]), 0));
-function veBuoc(i, s, noi, thu, khoa, duoi) {
+function veBuoc(i, s, noi, thu, khoa) {
   return `<div class="pc-buoc ${s.tt}${thu ? ' thu' : ''}${khoa ? ' khoa-b' : ''}" id="buoc-${i}">
     <div class="pc-moc"><i>${s.tt === 'xong' ? '✓' : s.tt === 'loi' ? '✕' : i + 1}</i><b class="bs t-${s.tone || TONE_BUOC[i]}">${[s.so || p2(i + 1), esc((s.bp || bpB[i]).toUpperCase())].filter(Boolean).join(' · ')}</b><span class="bt">${s.ten || tenB[i]}</span>${khoa ? `<svg class="ic o-khoa" role="img" aria-label="${esc(khoa)}"><title>${esc(khoa)}</title><use href="#icO"/></svg>` : ''}
       <span class="pc-mui" aria-hidden="true"></span><div class="bx">${pill(s.tt, s.nhan)}${s.luc || s.ai ? `<span class="ba">${[s.ai, s.luc ? gio(s.luc) : ''].filter(Boolean).map(esc).join(' · ')}</span>` : ''}</div></div>
-    <div class="pc-kh">${khoa && s.tt === 'dang' ? `<div class="khoa-chu"><svg class="ic"><use href="#icO"/></svg>${esc(khoa)}</div>` : ''}${noi}${duoi || ''}</div></div>`;
+    <div class="pc-kh">${khoa && s.tt === 'dang' ? `<div class="khoa-chu"><svg class="ic"><use href="#icO"/></svg>${esc(khoa)}</div>` : ''}${noi}</div></div>`;
 }
 // 19/12 (anh: "xin phép dùng cam máy để quay luôn lúc đóng hàng hoặc lấy từ kho ảnh"): Chụp / Quay mở camera NGAY TRONG TRANG (chụp liên tiếp, tải 1 lượt);
 // Thư viện = chọn ảnh / video có sẵn trong máy.
@@ -2839,18 +2838,16 @@ function vePhieu(r, moc) {
   // Phát sinh vấn đề: khung đỏ trên cùng tới khi bấm "Đã xử lý xong" (ảnh chỉ tính từ lần xử lý xong trước)
   const vd = d.van_de, mocVd = (lan('xong_van_de') || {}).luc || '';
   const tepVd = r.tep.filter(t => t.giai_doan === 'van_de' && (!mocVd || t.luc > mocVd));
+  const tenBuocVd = i => (s[i].so || p2(i + 1)) + ' ' + (s[i].ten || tenB[i]);   // 28/12: 1 nút ở cuối đơn như cũ, chọn bước đang gặp vấn đề (các bước của chính đơn này, chọn sẵn bước đang làm)
   const vdPan = vd ? `<div class="vd-pan"><div class="vd-dau">${pill('loi', 'Phát sinh vấn đề – chờ xử lý')}<span class="ba">${esc(vd.nguoi || '')} · ${gio(vd.luc)}</span></div>
-        <div class="luoi-tt">${tt('Ở bước', vd.buoc ? p2(vd.buoc) + ' ' + esc(tenB[vd.buoc - 1] || '') : '')}${tt('Nội dung', esc(vd.nd))}${tt('Số liệu', esc(vd.so_lieu || ''))}${tt('Đề xuất', esc(vd.de_xuat || ''))}${tt('Người xử lý', esc(vd.nguoi_xl || 'Chưa phân công'))}${tt('Hẹn cập nhật', vd.hen ? gio(vd.hen) + ' · ' + dongTre(vd.hen) : '')}</div>
+        <div class="luoi-tt">${tt('Bước gặp vấn đề', vd.buoc && s[vd.buoc - 1] ? esc(tenBuocVd(vd.buoc - 1)) : '')}${tt('Nội dung', esc(vd.nd))}${tt('Số liệu', esc(vd.so_lieu || ''))}${tt('Đề xuất', esc(vd.de_xuat || ''))}${tt('Người xử lý', esc(vd.nguoi_xl || 'Chưa phân công'))}${tt('Hẹn cập nhật', vd.hen ? gio(vd.hen) + ' · ' + dongTre(vd.hen) : '')}</div>
         <div class="h-kh">Hình ảnh</div>${luoiTep(tepVd, 'van_de')}
         ${ghi ? `${nutTai('van_de')}${(r.them || {}).duoc_vd === false ? `<div class="mo">${esc(vd.nguoi_xl || 'Bộ phận phụ trách')} hoặc Quản lý xác nhận khi xử lý xong.</div>` : oGc('Đã xử lý thế nào (tuỳ chọn)') + '<div class="hang-nut"><button class="nut dam to" data-xong-vd>✓ Đã xử lý xong</button></div>'}` : ''}</div>`
-    : '';
-  // 28/12: báo vấn đề ngay trong thẻ của từng bước chưa qua (trước là 1 nút ở cuối phiếu). Đơn đã xong: báo ở bước 08.
-  const bVd = i => ghi && !vd && b !== 'huy' && (['dang', 'chua', 'loi'].includes(s[i].tt) || (i === 7 && b === 'khach_nhan'));
-  if (moSua.has('vd') && !(vdBuoc != null && bVd(vdBuoc))) vdBuoc = [0, 1, 2, 3, 4, 5, 6, 7].find(i => s[i].tt === 'dang' && bVd(i)) ?? [0, 1, 2, 3, 4, 5, 6, 7].find(bVd);
-  const vdO = i => !bVd(i) ? '' : !(moSua.has('vd') && vdBuoc === i) ? `<div class="vd-bao"><button type="button" class="nut nho" data-bao-vd="${i}">Báo vấn đề</button></div>` : `<div class="vd-pan"><div class="vd-dau">${pill('loi', 'Báo vấn đề ở bước ' + (s[i].so || p2(i + 1)))}</div>
+    : moSua.has('vd') && ghi && b !== 'huy' ? `<div id="khung-vd"><div class="vd-pan vd-moi"><div class="vd-dau">${pill('loi', 'Báo phát sinh vấn đề')}</div>
+        ${oChon('Bước gặp vấn đề *', 'buoc', String(Math.max(0, s.findIndex(x => x.tt === 'dang' || x.tt === 'loi') + 1) || (b === 'khach_nhan' ? 8 : 1)), s.map((x, i) => x.tt === 'bo' ? null : [String(i + 1), tenBuocVd(i)]).filter(Boolean))}
         ${oChu('Nội dung *', 'nd', '', 'vd: Thiếu 1 kiện, khách đổi địa chỉ…')}<div class="luoi-2">${oChu('Số liệu', 'so_lieu', '', 'vd: Đã đóng 07/08 kiện')}${oChu('Đề xuất', 'de_xuat', '')}${oNguoi('Người xử lý *', 'nguoi_xl', '', '', 'Vận hành')}${oGio('Hẹn cập nhật *', 'hen', '')}</div>
         <div class="h-kh">Hình ảnh</div>${luoiTep(tepVd, 'van_de')}${nutTai('van_de')}
-        <div class="hang-nut"><button class="nut" data-dong-vd>Thôi</button><button class="nut dam to" data-mo-vd="${i + 1}">Báo vấn đề</button></div></div>`;
+        <div class="hang-nut"><button class="nut" data-dong-vd>Thôi</button><button class="nut dam to" data-mo-vd>Báo vấn đề</button></div></div></div>` : '';
   // Nhật ký: lưu lại 1 bước đã qua ghi "Cập nhật: <bước>"; mở / đóng vấn đề có nhãn riêng.
   const nhanLog = x => { const k = x.ct && Object.keys(x.ct)[0], i = k && k in CT_BUOC ? CT_BUOC[k] : -1;
     return x.buoc !== 'van_de' && i >= 0 && MOC_BUOC[i] !== x.buoc ? 'Cập nhật: ' + TEN_BUOC[i] : BUOC[x.buoc] || x.buoc; };
@@ -2869,8 +2866,8 @@ function vePhieu(r, moc) {
       ${nv && d.tong != null ? `<div class="pd-tien"><span>Tổng tiền</span><b class="so">${tien(d.tong)}</b></div>` : ''}
     </div>
     <div class="phieu-cot">
-      <div class="pc-bs">${veViec(r)}${vdPan}${(oTv ? [b1, b2, s[2].tuy ? theDcTuy(lam(4)) : b3, b4, ...oTv] : [nb ? b1nb : b1, b2, b3, b4, b5, b6, b7, b8]).map((n, i) => (s[i].tt === 'bo' && !moSua.has(i) ? '' : veBuoc(i, s[i], n, thuGon(i) && !(moSua.has('vd') && vdBuoc === i), ghiKhoa(i), vdO(i)))).join('')}
-        ${ghi && b !== 'huy' ? `<div class="hang-nut">${xoaPhieuDuoc(d) ? '<button class="nut nho nut-xoa v-hep" data-xoa-phieu>Xoá phiếu</button>' : ''}
+      <div class="pc-bs">${veViec(r)}${vdPan}${(oTv ? [b1, b2, s[2].tuy ? theDcTuy(lam(4)) : b3, b4, ...oTv] : [nb ? b1nb : b1, b2, b3, b4, b5, b6, b7, b8]).map((n, i) => (s[i].tt === 'bo' && !moSua.has(i) ? '' : veBuoc(i, s[i], n, thuGon(i), ghiKhoa(i)))).join('')}
+        ${ghi && b !== 'huy' ? `<div class="hang-nut">${!vd && !moSua.has('vd') ? '<button class="nut nho" data-bao-vd style="color:#a8231a">Báo phát sinh vấn đề</button>' : ''}${xoaPhieuDuoc(d) ? '<button class="nut nho nut-xoa v-hep" data-xoa-phieu>Xoá phiếu</button>' : ''}
           ${b !== 'cho_dong' && laQL() ? '<button class="nut nho nhe" data-buoc="cho_dong">Đưa đơn về 01 Yêu cầu xuất hàng</button>' : ''}</div>` : ''}${veVanDonDon(r)}${veSoSua(r)}</div>
       <div class="pc-hd"><div class="the"><h2>Hoạt động</h2><div class="moc">${nhatKy.map((m, i) => `<div class="m ${i === 0 ? 'cuoi' : ''}${m.buoc === 'van_de' ? ' vd' : ''}"><b>${esc(m.nhan)}</b>
         ${m.hang_vc || m.ma_van_don ? ` · ${esc(tenHang(m.hang_vc))} ${esc(m.ma_van_don || '')}` : ''}
@@ -3121,7 +3118,7 @@ async function veChiTiet(ma, im) {
   if (ctMa !== ma) { nhapO = null; boNhap(); moSua = new Set(); moBuoc = new Set(); clearInterval(henVC); henVC = null; }
   ctMa = ma; ctVd = '';
   const moLoi = choLoi === ma; choLoi = '';
-  if (moLoi) { moSua.add('vd'); vdBuoc = null; }
+  if (moLoi) moSua.add('vd');
   if (!im) choBen();
   let r;
   try { const [a, z] = await Promise.all([rpc('vh_don_ct', { p_ma: maTC, p_ma_dh: ma }), rpc('vh_don_them', { p_ma: maTC, p_ma_dh: ma }).catch(() => null)]); r = a; if (r && z && z.t) r.them = z; if (z && z.bp) bpHT = z.bp; } catch (e) { if (!im && ctMa === ma) datBen(loiTai(e)); return; }
@@ -3247,12 +3244,12 @@ function ganKhuKho(r) {
     traiVe = ''; location.hash = HASH[trai] || '#/';
   }));
   // Phát sinh vấn đề: mở form · báo · đã xử lý xong (giữ nguyên bước của đơn)
-  tr.querySelectorAll('[data-bao-vd]').forEach(n => n.onclick = () => { moSua.add('vd'); vdBuoc = +n.dataset.baoVd; vePhieu(r); const p = tr.querySelector('.vd-pan'); if (p) p.scrollIntoView({ block: 'nearest' }); });
+  tr.querySelectorAll('[data-bao-vd]').forEach(n => n.onclick = () => { moSua.add('vd'); vePhieu(r); const p = $('khung-vd'); if (p) p.scrollIntoView({ block: 'start' }); });
   tr.querySelectorAll('[data-dong-vd]').forEach(n => n.onclick = () => { moSua.delete('vd'); boNhap(); vePhieu(r); });
   tr.querySelectorAll('[data-mo-vd]').forEach(n => n.onclick = () => khoa(n, async () => {
     const { ct } = layO(n.closest('.vd-pan'));
     if (!ct.nd) throw new Error('Nhập nội dung vấn đề'); if (!ct.nguoi_xl) throw new Error('Chọn người xử lý'); if (!ct.hen) throw new Error('Chọn giờ hẹn cập nhật');
-    const ma = ctMa, kq = await capNhat([{ ma, buoc: d.buoc, van_de: { ...ct, buoc: +n.dataset.moVd } }]);
+    const ma = ctMa, kq = await capNhat([{ ma, buoc: d.buoc, van_de: { ...ct, buoc: +ct.buoc } }]);
     if (!kq.da_ghi) throw new Error('Không ghi được (không thấy đơn trên Kiot)');
     moSua.delete('vd'); boNhap(); bao('Đã báo phát sinh vấn đề'); if (ctMa === ma) veChiTiet(ma, true);
   }));

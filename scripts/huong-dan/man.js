@@ -20,7 +20,7 @@ nhankh:{"vai":"kd","h":"#/don/DH009907","cao":880,"js":"cuon('#buoc-7');","d":[[
 nhanthieu:{"vai":"kd","h":"#/don/DH009907","cao":960,"js":"q('#buoc-7 .kien-chon input',2).checked=false;q('#buoc-7 [data-f=\"tinh_trang\"]').value='thieu';cuon('#buoc-7');","d":[[1,"#buoc-7 .kien-chon label",2],[2,"#buoc-7 [data-f=\"tinh_trang\"]"],[3,"#buoc-7 [data-buoc=\"giu\"]"]]},
 nhantu:{"vai":"kd","h":"#/don/DH009913","cao":960,"js":"cuon('#buoc-7');","d":[[1,"#buoc-7 .o-khoa-gt"],[2,"#buoc-7 [data-buoc=\"giu\"]"],[3,"#buoc-7 [data-buoc=\"da_giao\"]"]]},
 hoso:{"vai":"kho","js":"moHoSo();await ngu(500);","d":[[1,"#hsChon"],[2,"#hsTen"],[3,"#hsMk"],[4,"#hsLuu"]]},
-vd1:{"vai":"kho","h":"#/don/DH009902","cao":820,"js":"q('[data-bao-vd]').click();await ngu(300);cuon('.vd-pan');","d":[[1,".vd-pan [data-f=\"nd\"]"],[2,".vd-pan [data-f=\"nguoi_xl\"]"],[3,".vd-pan [data-f=\"hen\"]"],[4,"[data-mo-vd]"]]},
+vd1:{"vai":"kho","h":"#/don/DH009902","cao":820,"js":"q('[data-bao-vd]').click();await ngu(300);cuon('.vd-pan');","d":[[1,".vd-pan [data-f=\"buoc\"]"],[2,".vd-pan [data-f=\"nd\"]"],[3,".vd-pan [data-f=\"nguoi_xl\"]"],[4,".vd-pan [data-f=\"hen\"]"],[5,"[data-mo-vd]"]]},
 vd2:{"vai":"ql","h":"#/don/DH009909","js":"cuon('.vd-pan');","d":[[1,".vd-pan .luoi-tt"],[2,".vd-pan .nut-tai"],[3,"[data-xong-vd]"]]},
 cuoc:{"vai":"kt","h":"#/don/DH009910","cao":820,"js":"cuon('.vdk');","d":[[1,"[data-vd^=\"sua\"]"],[2,"[data-vd^=\"cuoc\"]"],[3,"[data-vd^=\"ds\"]"]],"cat":[100,745]},
 xl:{"vai":"ql","h":"#/don/DH009908","js":"q('[data-xl]').click();await ngu(300);","d":[[1,".hop [data-f=\"nguyen_nhan\"]"],[2,".hop [data-f=\"nguoi\"]"],[3,".hop [data-f=\"ket_qua\"]"],[4,"#hnOk"]]},

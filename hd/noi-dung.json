@@ -100,9 +100,9 @@
     {"ten": "Đối soát COD", "anh": "ds", "y": ["Số tiền hãng đã thu", "Phần hãng trừ lại", "Số tiền thực nhận", "Mã giao dịch ngân hàng", "Bấm <b>Lưu đối soát</b>"]}],
    "luu": "Đã thu trừ khấu trừ phải bằng thực nhận. Lệch thì chọn người xử lý và thời hạn."},
   "vande": {"ten": "Báo đơn có vấn đề", "tom": "Thiếu kiện, móp hỏng, khách đổi địa chỉ", "vai": ["all"], "phan": [
-    {"ten": "Bấm Báo vấn đề ở bước đang bị", "anh": "vd1", "y": ["Ghi chuyện gì xảy ra", "Chọn người xử lý", "Hẹn giờ cập nhật", "Bấm <b>Báo vấn đề</b>"]},
+    {"ten": "Bấm Báo phát sinh vấn đề", "anh": "vd1", "y": ["Chọn bước đang gặp vấn đề", "Ghi chuyện gì xảy ra", "Chọn người xử lý", "Hẹn giờ cập nhật", "Bấm <b>Báo vấn đề</b>"]},
     {"ten": "Xử lý xong", "anh": "vd2", "y": ["Xem lại nội dung", "Thêm ảnh nếu có", "Bấm <b>Đã xử lý xong</b>"]}],
-   "luu": "Bước nào chưa qua cũng có nút Báo vấn đề, ai cũng báo được. Người được chọn xử lý hoặc Quản lý mới bấm xong."},
+   "luu": "Nút Báo phát sinh vấn đề nằm cuối đơn, ai cũng báo được. Người được chọn xử lý hoặc Quản lý mới bấm xong."},
   "tre": {"ten": "Xử lý đơn trễ", "tom": "Phân công lại, ghi nguyên nhân", "vai": ["ql"], "phan": [
     {"ten": "Mở đơn đang trễ", "anh": "tre", "y": ["Trễ bao lâu", "Bấm <b>Phân công</b>, chọn người làm", "Bấm <b>Ghi xử lý</b>"]},
     {"ten": "Ghi xử lý", "anh": "xl", "y": ["Vì sao trễ", "Ai lo việc này", "Đã làm gì", "Bấm <b>Lưu</b>"]}],

@@ -357,7 +357,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **04** phải tích `dc_xong.da_nhan`. **05** đơn cửa hàng tự đóng: đủ ảnh / video, số kiện, người đóng, kích thước + cân nặng mới qua bước. Bỏ ô Người kiểm.
 - **06** bỏ "Bên chịu phí cuối cùng"; hãng có API + có mã vận đơn thì khoá hãng, mã, thanh toán, cước thực tế, giờ khách nhận (COD, cước đặt, dự kiến lấy vẫn sửa được). **07** tách tên tài xế, bưu cục, SĐT.
 - **08** hãng báo đã giao → đơn TỰ sang Khách nhận đủ (`nhan_hang.tu_dong`), vẫn để việc "Xác nhận" cho người đề xuất; thiếu / hỏng thì bấm "Khách nhận thiếu / hỏng", đơn mở lại và hãng báo lại cũng không tự chốt nữa.
-- **Báo vấn đề** ngay tại từng bước chưa qua (`van_de.buoc`). Phiếu tự vẽ lại thì giữ nguyên ô đang gõ.
+- **Báo vấn đề**: 1 nút "Báo phát sinh vấn đề" ở cuối đơn như cũ, có ô chọn "Bước gặp vấn đề" (các bước của đơn đó, chọn sẵn bước đang làm; `van_de.buoc`). Thử đặt nút ở từng bước rồi anh cho bỏ. Phiếu tự vẽ lại thì giữ nguyên ô đang gõ.
 - **Đơn Kiot mới**: Edge `kiot_moi` CHỈ ĐỌC Kiot (gõ đủ mã = hỏi đúng đơn đó; mở hộp đề xuất = đơn đổi 40 phút gần đây, cách ≥ 15 giây), giữ tạm ở `vh_kiot_don` (không có SĐT); đọc đơn qua `vh__ko()` = `kiot_orders` + đơn tạm.
 - **Thông báo**: nút "Đã xử lý" ẩn thông báo / cảnh báo với riêng người bấm (`vh_tb.an_luc`, `vh_tb_an`), không đóng việc của đơn. Nút phụ này không thay cho làm việc.
 - **Hồ sơ của tôi**: ảnh đại diện (`vh_tk_anh`), đổi tên (tên cũ giữ ở `ten_cu`, đơn đang có đổi theo). App Kế toán đọc `vh_dong_hang_kt` theo TÊN người đóng → đổi tên thì hoa hồng kỳ chưa chốt theo tên mới.
@@ -427,6 +427,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **28/12 anh: "báo cáo vấn đề cho về chỗ cũ đi, thêm bước gặp vấn đề, để chọn các bước trong cái đơn đấy"** → thay ý 14 trong 25 góp ý (nút ở từng bước).
 - **28/12 anh: thẻ chuông "Việc của tôi" và "Cảnh báo" ok, bên trong "dễ nhìn dễ nắm thông tin, k cho các thông tin k cần thiết vào"** → chỉ hiện việc còn phải làm, mỗi đơn 1 dòng.
 - **28/12 anh: "trừ quản lý, ai việc nào làm đúng phần đấy, không bị overload thông tin… thông báo cover được phần họ cần làm kịp lúc"** → mục 3y.
 - **28/12 chiều – trả lời 4 câu (mục 3x), thay các chốt cũ:** (1) bước 03 chỉ "người xử lý và bên nhận điều chuyển"; (2) bước 08 "vừa tự hoàn thành đơn, vừa để lại 1 phần cho sale xử lý như cũ" (thay: phải có người bấm mới xong); (3) mọi đơn cửa hàng tự đóng phải điền đủ mới qua bước 05; (4) Kinh doanh xem hết 8 bước, làm 01 + 08 đơn mình đề xuất, thêm bước kho của đơn cửa hàng tự đóng và việc được phân công (thay: Kinh doanh không thấy 03–04, chỉ Kinh doanh làm 01 + 08). Bỏ Người kiểm hàng, bỏ Bên chịu phí cuối cùng.
@@ -508,6 +509,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026 16:40** — Báo vấn đề về lại 1 nút cuối đơn, thêm ô "Bước gặp vấn đề" (mục 3x). Thử 360 / 390 / 1440 dữ liệu giả; chụp lại ảnh Hướng dẫn.
 - **28/12/2026 16:35** — Khung chuông: giữ 2 thẻ "Việc của tôi" / "Cảnh báo" (anh: ok), sắp lại bên trong cho dễ nắm: mỗi đơn 1 dòng (gộp việc mới + sắp hạn + quá hạn), 3 nhóm Quá hạn / Sắp đến hạn / Cần làm, bên phải là hạn hoặc trễ bao lâu. Không hiện nữa: việc đã xong, thử thông báo, "Theo dõi vận đơn", dòng "Máy này đang nhận thông báo", "N cảnh báo đang mở"; Gửi thử / Đọc hết / Tắt tiếng dời xuống cuối. Số đỏ đếm theo đơn. Thử 360 / 390 / 1440 dữ liệu giả.
 - **28/12/2026 16:20** — Mục 3x lên thật: SQL, Edge, web. Soát lại thông báo theo lời anh, thấy sai: bước 07 và bước 05 chưa phân công chỉ báo Quản lý; bên nhận điều chuyển không được báo; Kế toán bị báo thừa "Theo dõi vận đơn"; người đóng bị báo khi hàng chưa về; việc đã giao người này vẫn nằm trong "Việc của tôi" của người khác. Đã viết bản sửa (mục 3y).
 - **28/12/2026 chiều** — 25 góp ý (mục 3x). Kiểm: máy chủ chạy thử từng vai trong giao dịch huỷ; giao diện 360 / 390 / 1440px dữ liệu giả, không tràn ngang, không lỗi; nén video thử 7,2 → 3,5 MB; dán ảnh; chụp lại ảnh Hướng dẫn. Lúc đầu em tự đoán ý ở bước 03 và 08, anh nhắc hỏi lại nên đã hỏi rồi sửa. Công cụ chụp ảnh hướng dẫn trước không giả làm điện thoại → lộ nút chỉ có trên máy tính, đã sửa.
