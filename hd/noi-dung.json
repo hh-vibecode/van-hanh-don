@@ -1,7 +1,7 @@
 {
  "ghi_chu": "Nội dung hướng dẫn, dùng chung cho trang Hướng dẫn trong app (index.html) và bản in A5 (scripts/huong-dan/in-a5.js). Sửa chữ ở đây là cả hai cùng đổi. Ảnh: hd/anh/<tên>.webp. KHÔNG ghi tên, tài khoản nhân sự (repo công khai).",
  "nhom": [
-  {"ten": "Bắt đầu", "bai": ["cai", "vao", "don", "may"]},
+  {"ten": "Bắt đầu", "bai": ["cai", "vao", "quyen", "don", "may"]},
   {"ten": "Thông báo", "bai": ["tb-bat", "tb-nhan", "tb-loi"]},
   {"ten": "8 bước của một đơn", "bai": ["b01", "b02", "b03", "b04", "b05", "b06", "b07", "b08"]},
   {"ten": "Theo dõi", "bai": ["vandon", "giaovan", "lich", "cuoc"]},
@@ -17,6 +17,20 @@
     {"ten": "Đăng nhập", "anh": "dn", "y": ["Gõ tên đăng nhập", "Gõ mật khẩu", "Bấm <b>Đăng nhập</b>"]},
     {"ten": "Màn hình chính", "anh": "chinh", "y": ["Đơn trễ, đơn có vấn đề", "Bấm ô nào xem đơn bước đó", "Tìm theo mã đơn, tên khách", "Lọc theo cơ sở, hãng, người", "Bấm vào đơn để mở", "Đưa đơn mới vào app"]}],
    "luu": "Mở app: <b>hh-vibecode.github.io/van-hanh-don</b>"},
+  "quyen": {"ten": "Ai thấy gì, làm gì", "tom": "Phân quyền Quản lý và nhân viên", "vai": ["all"],
+   "mo": "Mỗi nhân viên chỉ được báo và chỉ bấm được việc của mình, không bị việc của bộ phận khác làm phân tâm. Quản lý theo dõi được toàn bộ.",
+   "doi": {"cot": ["", "Nhân viên", "Quản lý"], "dong": [
+    ["Xác nhận đơn", "Chỉ bước của mình", "Mọi bước"],
+    ["Số đỏ ở chuông", "Chỉ việc của mình", "Việc của mình và mọi đơn trễ"],
+    ["Phân công", "Trong bộ phận mình", "Mọi bộ phận"],
+    ["Đưa đơn về bước 01", "Không", "Có"],
+    ["Báo cáo cuối ngày", "Không thấy", "Xem và chốt ca"],
+    ["Nhân sự, tài khoản", "Không thấy", "Chỉ Quản trị"]]},
+   "hoi": [
+    ["Kinh doanh", "Bước 01, 08. Không thấy phần điều chuyển của kho."],
+    ["Nhân viên kho, cửa hàng", "Bước 02, 03, 04, 05, 07. Nhân viên bán hàng làm thêm 01, 08."],
+    ["Kế toán", "Bước 04, 06, cước và tiền thu hộ."]],
+   "luu": "Nhân viên chỉ cần xem 2 chỗ: <b>Việc của tôi</b> ở chuông và <b>Việc tiếp theo</b> trong đơn."},
   "don": {"ten": "Đọc một đơn", "tom": "Việc tiếp theo là gì, ai làm, hạn mấy giờ", "vai": ["all"], "phan": [
     {"ten": "Mở một đơn", "anh": "phieu", "y": ["Quay lại danh sách", "<b>Việc tiếp theo</b>, ai làm, hạn", "Màu xanh: xong, bấm để xem", "Màu vàng: đang phải làm"]}]},
   "may": {"ten": "Dùng trên máy tính", "tom": "Bảng đơn rộng, làm việc giống điện thoại", "vai": ["all"], "phan": [

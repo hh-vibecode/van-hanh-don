@@ -329,7 +329,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **Máy nào chưa bật được thì tự báo lý do** (28/12): RPC `vh_day_bao` → bảng `vh_day_tt`, mỗi tài khoản 1 dòng: `cai` (chưa cài app / mở bằng Safari, Zalo), `chan` (đã bấm chặn), `chua`, `loi` (kèm lỗi). Hiện ở Quản lý nhân sự. iPhone mở bằng Safari: hộp hỏi có nút "Cách làm".
 
 ## 3u. Hướng dẫn sử dụng (28/12/2026)
-- **Trong app**: trang `#/hd` (điện thoại: bấm tên mình → Hướng dẫn; máy tính: menu trái, nhóm Tài khoản, anh chốt 28/12). 25 bài chia 6 nhóm, tự lọc theo bộ phận đang đăng nhập, có ô tìm. KHÔNG có danh sách tài khoản (anh chốt 28/12).
+- **Trong app**: trang `#/hd` (điện thoại: bấm tên mình → Hướng dẫn; máy tính: menu trái, nhóm Tài khoản, anh chốt 28/12). 26 bài chia 6 nhóm, tự lọc theo bộ phận đang đăng nhập, có ô tìm. KHÔNG có danh sách tài khoản (anh chốt 28/12).
 - **Một nguồn chữ duy nhất**: `hd/noi-dung.json` + ảnh `hd/anh/*.webp`, dùng cho cả trang trong app lẫn bộ in A5. Đổi chức năng → sửa chữ ở đây, chụp lại ảnh, in lại.
 - Chụp lại: `scripts/huong-dan/chup.js [tên ảnh…]` (danh sách ở `man.js`, dữ liệu giả ở `gia.js`, KHÔNG dùng đơn thật). Hình vẽ: `in-a5.js --anh`. In: `in-a5.js <thư mục>` ra 2 PDF + 3 PNG → chép vào `Desktop\Huong dan app Van hanh don`.
 
@@ -468,6 +468,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026** — Hướng dẫn thêm bài "Ai thấy gì, làm gì" (phân quyền Quản lý / nhân viên), bản in chi tiết 21 trang. Đang đúng theo máy chủ: nhân viên chỉ bấm + chỉ được báo việc của mình; nhưng VẪN XEM ĐƯỢC mọi đơn, mọi cơ sở, tiền, COD (anh chốt 15/12 "mở hết ra").
 - **28/12/2026** — Đổi tên vai Thủ kho → Nhân viên. Tờ danh sách tài khoản dựng lại bằng `scripts/huong-dan/danh-sach-tk.js` (lấy từ CSDL, đổi người thì chạy lại).
 - **28/12/2026** — Xoá tài khoản `jaycie` (chưa đăng nhập lần nào, không giữ đơn); còn 17 tài khoản. Quản lý nhân sự thêm đời máy, lần mở app, nhãn "Máy này" để phân biệt 2 iPhone (mục 3v).
 - **28/12/2026** — Anh (ảnh 12:49): mở menu trái ở trang Đơn hàng thì trang phải lùi sang phải cho cân → đẩy nội dung, không che; ☰ để mở / đóng, nhớ trên máy. Thử 1024 / 1366 / 1915. Anh hỏi ghi nhận thiết bị có chuẩn không → sửa các chỗ ghi nhận sai (mục 3v).

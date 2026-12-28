@@ -9,6 +9,7 @@ const hai=(...p)=>`<div class="hai">${p.map(cot).join('')}</div>`,P=(k,i)=>B[k].
 // [tiêu đề, bộ phận, bài có trong trang, nội dung]
 const TR=[
  ['Đăng nhập, màn hình chính',['all'],['vao'],hai(P('vao'),P('vao',1))+luu(B.vao.luu)],
+ ['Ai thấy gì, làm gì',['all'],['quyen'],`<p class="mo">${B.quyen.mo}</p><table class="doi">${[B.quyen.doi.cot,...B.quyen.doi.dong].map((r,i)=>`<tr>${r.map(x=>i?`<td>${x}</td>`:`<th>${x}</th>`).join('')}</tr>`).join('')}</table><h2 class="to">Nhân viên làm bước nào</h2>`+hoi(B.quyen.hoi)+luu(B.quyen.luu)],
  ['Đọc một đơn, xem thông báo',['all'],['don','tb-nhan'],hai(P('don'),P('tb-nhan',1))+luu(B['tb-nhan'].luu)],
  ['Bật thông báo trên điện thoại',['all'],['tb-bat'],hai(P('tb-bat'),P('tb-bat',1))+luu(B['tb-bat'].luu)+`<div class="bang">${B['tb-nhan'].bang.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`],
  ['Không nhận được thông báo',['all'],['tb-loi'],hoi(B['tb-loi'].hoi)],
