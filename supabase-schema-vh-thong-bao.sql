@@ -184,7 +184,6 @@ begin
   if v is null or v = 'khoa' then return vh__loi_vai(v, p_ma); end if;
   u := vh__tb_toi(); if u is null then return jsonb_build_object('dong', '[]'::jsonb, 'chua', 0, 'may', 0); end if;
   return jsonb_build_object('chua', (select count(*) from vh_tb where nick = u and doc_luc is null and xong_luc is null and gui_tu <= now()), 'may', (select count(*) from vh_day where nick = u),
-    'chung', not exists (select 1 from vh_tk k join vh_nhan_su n on n.ten = k.ten and n.dang_lam where k.nick = u),   -- tài khoản không thuộc cơ sở nào (admin…): không nhận việc của bộ phận, trang tự báo cảnh báo chung khi đang mở
     'dong', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'ma', ma_dh, 'loai', loai, 'td', tieu_de, 'nd', nd, 'luc', gui_tu, 'doc', doc_luc is not null, 'xong', xong_luc is not null) order by gui_tu desc, id desc)
       from (select * from vh_tb where nick = u and gui_tu <= now() and luc > now() - interval '14 days' order by gui_tu desc, id desc limit 60) z), '[]'));
 end $$;
@@ -200,6 +199,7 @@ declare v text := vh__vai(p_ma); u text;
 begin
   if v is null or v = 'khoa' then return vh__loi_vai(v, p_ma); end if; u := vh__tb_toi();
   if u is null then return jsonb_build_object('loi', 'Đăng nhập tài khoản riêng mới nhận được thông báo'); end if;
+  if coalesce(p_may, '') not in ('iPhone', 'Android') then return jsonb_build_object('loi', 'Thông báo chỉ dùng trên điện thoại'); end if;   -- anh Hải 28/12
   -- chỉ nhận địa chỉ của Google, Apple, Mozilla, Microsoft (máy chủ sẽ gọi tới địa chỉ này)
   if p_e !~ '^https://(fcm\.googleapis\.com|web\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)/' or length(p_e) > 1000 or p_p !~ '^[A-Za-z0-9_-]{80,100}$' or p_a !~ '^[A-Za-z0-9_-]{16,40}$' then
     return jsonb_build_object('loi', 'Trình duyệt này chưa hỗ trợ thông báo'); end if;

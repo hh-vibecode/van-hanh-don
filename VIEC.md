@@ -322,6 +322,8 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **4 loại**: Bạn được giao · Việc mới · Sắp đến hạn (trước 30 phút; việc ngắn 7–10 phút) · Quá hạn / Cần xử lý (người phụ trách; việc kho thêm quản lý cơ sở; ngoài giờ làm thì đợi tới giờ làm). Trùng: `unique (nick, khoa)` + thẻ trên máy.
 - Nội dung chỉ có mã đơn, cơ sở, việc, hạn; KHÔNG tên khách / SĐT / địa chỉ / tiền. Lỗi thông báo không chặn việc ghi đơn. Giữ 60 ngày.
 - Bảng `vh_day` (máy đã bật), `vh_tb` (thông báo), `vh_tb_moc` (đơn đã báo tới đâu); trigger `vh_tb_don`, `vh_tb_canh` chạy cuối giao dịch; lịch `vh-tb-quet` 5 phút. Khoá VAPID ở `vh-keys.local.txt` + secret `VH_VAPID`: KHÔNG tạo lại, đổi khoá là mọi máy phải bật lại.
+- **CHỈ điện thoại** (anh 28/12: "thông báo chỉ áp cho đt, k áp vào chrome"): trình duyệt máy tính không hỏi quyền, không đăng ký, bỏ luôn kiểu báo góc màn hình có từ 15/12; máy tính chỉ còn chuông trong trang. Máy chủ chặn máy tính đăng ký.
+- Vào app trên điện thoại là hỏi bật thông báo luôn (anh 28/12: "giống các app mới down về"): hộp của app → bấm Bật → hộp xin quyền của máy. Để sau = mai hỏi lại.
 - Chuông 2 thẻ: "Việc của tôi" (đọc / chưa đọc theo tài khoản, mở đơn = đã đọc) và "Cảnh báo" (chung). Quản lý có nút "Ai đã bật". iPhone: phải cài app ra màn hình chính (iOS 16.4 trở lên) mới bật được. Đăng xuất thì máy thôi nhận.
 
 ## 4. ĐANG CHỜ ANH
@@ -378,6 +380,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **28/12 — Thông báo đẩy chỉ áp cho điện thoại**, không áp vào Chrome máy tính (mục 3t).
 - **28/12 — PC + điện thoại:** Đổi nội dung / chức năng thì làm CẢ PC lẫn điện thoại, không hỏi lại; chỉ cách bày là khác, tự cân đối cho hợp từng bên (anh 28/12). Việc chỉ chỉnh cách bày trên điện thoại thì không được làm đổi giao diện PC.
 - **28/12 — Giao diện điện thoại:** không có chỗ nào phải kéo ngang; thử theo khung web app iPhone 14 (390px); sửa điện thoại không được đổi giao diện web PC. Cỡ chữ chỉ dùng 17/16/15/13/12/11; ô cùng hàng bằng nhau, nhãn 1 dòng.
 - **25/12/2026 Thinh Ho (anh gửi 4 ảnh)**: gửi chành xe thêm bước điều chuyển, người đóng hàng chia theo cơ sở + bỏ Kế toán, thêm người gửi hàng, mục 6 "Kế toán đặt vận chuyển" → "Đặt vận chuyển"; giao trực tiếp: người giao chia 3 cơ sở + bỏ Kế toán, ảnh ở mục 7 và 8, khách trả tiền mặt / chuyển khoản / chưa thanh toán có giờ phút → mục 3s.

@@ -3661,11 +3661,12 @@ const chTieng = () => localStorage.getItem('vh_ch_tieng') !== '0';
 document.addEventListener('pointerdown', () => { if (!amThanh) try { amThanh = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { amThanh = null; } }, true);
 // ── Thông báo đẩy ra điện thoại ──
 const VAPID = 'BOd9TfLnTbmzyO8c8S2H0g_C4OReObRE33dP-ZCwVPOU_jrUv9iyTTzWU5e6SOoNoXmqw4tjFAnsqksQxh1rhmg';   // khoá công khai (scripts/dat-khoa-day.js); đổi khoá = mọi máy phải bật lại
-let tbDs = [], tbChua = 0, tbMay = 0, tbChung = false, tbTruoc = null, tbNick = '', chTab = '';
-function dayCo() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol !== 'file:'; }
-// Trạng thái máy này: bat · chua · chan (đã từ chối) · cai (iPhone phải mở từ app ngoài màn hình chính / đang mở trong Zalo) · khong · '' (chưa đăng nhập tài khoản)
+let tbDs = [], tbChua = 0, tbMay = 0, tbTruoc = null, tbNick = '', chTab = '';
+// CHỈ điện thoại (anh 28/12: "thông báo chỉ áp cho đt, k áp vào chrome"): trình duyệt máy tính không hỏi quyền, không đăng ký, không tự báo; chỉ có chuông trong trang.
+function dayCo() { return laDT && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol !== 'file:'; }
+// Trạng thái máy này: bat · chua · chan (đã từ chối) · cai (iPhone phải mở từ app ngoài màn hình chính / đang mở trong Zalo) · khong · '' (máy tính / chưa đăng nhập tài khoản)
 function dayTT() {
-  if (!vaiHT || !laTK()) return '';
+  if (!laDT || !vaiHT || !laTK()) return '';
   if (trongApp || (laIOS && !dayCo() && !navigator.standalone)) return 'cai';
   if (!dayCo()) return 'khong';
   return Notification.permission === 'denied' ? 'chan' : Notification.permission === 'granted' && (localStorage.getItem('vh_day') || '').startsWith(tk.nick + '|') ? 'bat' : 'chua';
@@ -3678,7 +3679,7 @@ async function dangKyDay(bam) {
   const s = await g.pushManager.getSubscription() || await g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(VAPID.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) });
   const dau = tk.nick + '|' + s.endpoint;
   if (bam || !tbMay || localStorage.getItem('vh_day') !== dau) {
-    const j = s.toJSON(), r = await rpc('vh_day_luu', { p_ma: maTC, p_e: s.endpoint, p_p: j.keys.p256dh, p_a: j.keys.auth, p_may: (laIOS ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Máy tính') });
+    const j = s.toJSON(), r = await rpc('vh_day_luu', { p_ma: maTC, p_e: s.endpoint, p_p: j.keys.p256dh, p_a: j.keys.auth, p_may: laIOS ? 'iPhone' : 'Android' });
     if (r.loi) throw new Error(r.loi);
     localStorage.setItem('vh_day', dau); tbMay = tbMay || 1;
   }
@@ -3693,6 +3694,17 @@ async function batDay(e) {
   if (n) n.disabled = false;
   veCai(); veChuongPan();
 }
+// Vào app trên điện thoại là hỏi luôn (anh 28/12: "giống các app mới down về"). iPhone chỉ cho hiện hộp xin quyền sau 1 cú bấm → hỏi bằng hộp của mình trước, bấm Bật mới ra hộp của máy.
+// Chỉ hỏi khi máy chưa trả lời quyền; "Để sau" thì mai hỏi lại. Đang mở hộp khác thì đợi lượt sau.
+let daHoiDay = '';
+function hoiBatDay() {
+  if (dayTT() !== 'chua' || Notification.permission !== 'default' || daHoiDay === tk.nick || localStorage.getItem('vh_an_tb') === homNayVN() || $('lopHop') || $('chPan') || document.querySelector('.cam') || document.hidden) return;
+  daHoiDay = tk.nick;
+  hop(`<h2>Bật thông báo?</h2><p style="margin:0;font-size:16px;line-height:1.5">Báo ngay khi có việc giao cho mình, sắp đến hạn hoặc quá hạn, cả khi khoá màn hình.</p>
+    <div class="hang-nut"><button class="nut to" id="tbSau">Để sau</button><button class="nut dam to" id="tbBat">Bật</button></div>`);
+  $('tbSau').onclick = () => { localStorage.setItem('vh_an_tb', homNayVN()); dongHop(); veCai(); };
+  $('tbBat').onclick = async e => { e.currentTarget.textContent = 'Đang bật…'; await batDay(e); if ($('tbBat')) dongHop(); };
+}
 async function goDay() {
   try { const g = dayCo() && await navigator.serviceWorker.getRegistration(), s = g && await g.pushManager.getSubscription(); if (s && laTK()) await rpc('vh_day_xoa', { p_ma: maTC, p_e: s.endpoint }); } catch (_) { /* mất mạng: người sau đăng nhập trên máy này thì máy chủ tự chuyển */ }
   localStorage.removeItem('vh_day'); if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
@@ -3700,7 +3712,7 @@ async function goDay() {
 function cachMoTB() {
   dongChuong();
   const b = laIOS ? ['Mở Cài đặt của iPhone', 'Chọn Thông báo, tìm app Vận hành đơn', 'Bật Cho phép thông báo, rồi mở lại app']
-    : laDT ? ['Giữ ngón tay vào biểu tượng app, chọn Thông tin ứng dụng', 'Chọn Thông báo, bật lên', 'Mở bằng Chrome thì bấm ⋮, Cài đặt, Cài đặt trang web, Thông báo, cho phép trang này'] : ['Bấm biểu tượng cạnh địa chỉ trang', 'Thông báo: chọn Cho phép', 'Tải lại trang'];
+    : ['Giữ ngón tay vào biểu tượng app, chọn Thông tin ứng dụng', 'Chọn Thông báo, bật lên', 'Mở bằng Chrome thì bấm ⋮, Cài đặt, Cài đặt trang web, Thông báo, cho phép trang này'];
   hop(`<h2>Mở lại thông báo</h2><ol style="margin:0;padding-left:22px;font-size:16px;line-height:1.7">${b.map(x => `<li>${x}</li>`).join('')}</ol>
     <div class="hang-nut"><button class="nut dam to" onclick="dongHop()">Đã hiểu</button></div>`);
 }
@@ -3742,16 +3754,17 @@ async function taiChuong() {
   if (ma !== maTC || !vaiHT) return;
   let keu = false;
   if (b && Array.isArray(b.dong)) {
-    tbDs = b.dong; tbChua = b.chua; tbMay = b.may; tbChung = !!b.chung;
+    tbDs = b.dong; tbChua = b.chua; tbMay = b.may;
     if (tbTruoc && tbDs.some(x => !x.doc && !x.xong && !tbTruoc.has(x.id))) keu = true;
     tbTruoc = new Set(tbDs.map(x => x.id));
-    if (tbNick !== tk.nick) { tbNick = tk.nick; dangKyDay(false).then(veCai).catch(() => {}); }   // mở app = tự nối lại nếu máy đã cho phép
+    if (tbNick !== tk.nick) { tbNick = tk.nick; dangKyDay(false).then(veCai).catch(() => {}); }
+    hoiBatDay();   // mở app = tự nối lại nếu máy đã cho phép
     docTheoDon();
   }
   if (r && Array.isArray(r.dong)) {
     chDs = r.dong;
     const vuaCo = chTruoc ? chMoi().filter(d => !chTruoc.has(chKhoa(d))) : [];
-    if (vuaCo.length && xemBC()) { keu = true; if (tbChung) baoChung(vuaCo); }
+    if (vuaCo.length && xemBC()) { keu = true; }
     chTruoc = new Set(chDs.map(chKhoa));
   }
   if (keu) baoChuong();
@@ -3764,7 +3777,7 @@ function veSoChuong() {
   b.classList.toggle('an', !n);
   b.classList.toggle('cam', !tbChua && !moi.some(d => (CANH[d.canh] || [])[1] === 'do'));
   $('nutChuong').title = [tbChua && tbChua + ' việc chưa đọc', moi.length && moi.length + ' cảnh báo chưa xem'].filter(Boolean).join(' · ') || 'Thông báo';
-  if (navigator.setAppBadge) (tbChua ? navigator.setAppBadge(tbChua) : navigator.clearAppBadge()).catch(() => {});
+  if (laDT && navigator.setAppBadge) (tbChua ? navigator.setAppBadge(tbChua) : navigator.clearAppBadge()).catch(() => {});
 }
 const chTen = d => (CANH[d.canh] || [d.canh])[0];
 function baoChuong() {
@@ -3775,14 +3788,6 @@ function baoChuong() {
       o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.25, t + d + .02);
       g.gain.exponentialRampToValueAtTime(.0001, t + d + .45); o.connect(g).connect(amThanh.destination); o.start(t + d); o.stop(t + d + .5); });
   } catch (_) { /* máy không phát được tiếng */ }
-}
-// Tài khoản không thuộc cơ sở nào (admin…) không nhận việc của bộ phận → khi đang mở app thì trình duyệt tự báo cảnh báo chung như trước.
-function baoChung(ds) {
-  if ('Notification' in window && Notification.permission === 'granted') try {
-    const tb = new Notification(ds.length === 1 ? 'Cảnh báo: ' + chTen(ds[0]) : ds.length + ' cảnh báo mới', {
-      body: ds.slice(0, 4).map(d => d.ma + ' · ' + chTen(d)).join('\n'), tag: 'vh-chuong', icon: 'favicon.svg' });
-    tb.onclick = () => { window.focus(); tb.close(); if (!$('chPan')) { chTab = 'canh'; moChuong(); } };
-  } catch (_) { /* điện thoại không cho trang tự báo */ }
 }
 function moChuong(e) {
   if (e) e.stopPropagation();
@@ -3813,7 +3818,7 @@ function veToi() {
   const D = { chua: ['Bật để máy báo việc mới, cả khi khoá màn hình', 'Bật', batDay], chan: ['Thông báo đang bị chặn', 'Cách mở', cachMoTB], cai: [trongApp ? 'Mở app bằng trình duyệt để bật thông báo' : 'Cài app ra màn hình chính, mở từ đó để bật', 'Cách làm', () => { dongChuong(); caiApp(); }],
     bat: ['Máy này đang nhận thông báo', 'Gửi thử', e => khoa(e.currentTarget, thuDay)], khong: ['Trình duyệt này không nhận được thông báo'] }[tt];
   const dong = x => `<button class="ch-o${x.doc || x.xong ? '' : ' moi'}${x.xong ? ' xong' : ''}" data-tb="${x.id}"><i></i><span class="m">${esc(x.td)}</span><span class="t">${esc(truocDo(x.luc))}</span><span class="p">${esc([x.nd, x.xong && x.loai !== 'thu' ? 'Đã xong' : ''].filter(Boolean).join(' · '))}</span></button>`;
-  const h = (D ? `<div class="ch-bat${['bat', 'khong'].includes(tt) ? ' nhe' : ''}"><span>${D[0]}</span>${D[1] ? `<button class="nut nho${tt === 'bat' ? '' : ' dam'}" id="chDay">${D[1]}</button>` : ''}${xemBC() ? '<button class="nut nho" id="chAi">Ai đã bật</button>' : ''}</div>` : '')
+  const h = (D ? `<div class="ch-bat${['bat', 'khong'].includes(tt) ? ' nhe' : ''}"><span>${D[0]}</span>${D[1] ? `<button class="nut nho${tt === 'bat' ? '' : ' dam'}" id="chDay">${D[1]}</button>` : ''}${xemBC() ? '<button class="nut nho" id="chAi">Ai đã bật</button>' : ''}</div>` : !laDT && xemBC() ? '<div class="ch-bat nhe"><span>Thông báo gửi về điện thoại</span><button class="nut nho" id="chAi">Ai đã bật</button></div>' : '')
     + (tbDs.length ? '' : '<div class="ch-trong">Chưa có thông báo nào.</div>')
     + (chua.length ? `<div class="ch-nhom"><b>Chưa đọc</b><button class="nut nho" id="chHet">Đọc hết</button></div>` + chua.map(dong).join('') : '')
     + (roi.length ? `<div class="ch-nhom"><b>Đã đọc</b><span class="so">${roi.length}</span></div>` + roi.map(dong).join('') : '');
