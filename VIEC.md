@@ -511,6 +511,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026 16:55** — Menu trái ở Vận đơn, Giao vận, Lịch, Báo cáo, Hướng dẫn: rê chuột mở ra thì trang lùi sang phải, không che (lần trước em mới sửa trang Đơn hàng). Đo 1024 / 1366 / 1900.
 - **28/12/2026 ~16:50** — Xoá dữ liệu mọi người nhập (`supabase-schema-vh-chay-that-2812.sql`): 20 đơn / phiếu + nhật ký, kiện, bàn giao, ảnh, thông báo, cảnh báo, sổ sửa. Giữ đơn mẫu DH003212, 81 vận đơn hãng đẩy về, 17 tài khoản, nhân sự, máy đã bật thông báo. Sao lưu ở `vh_*_bk_2812`.
 - **28/12/2026 16:40** — Báo vấn đề về lại 1 nút cuối đơn, thêm ô "Bước gặp vấn đề" (mục 3x). Thử 360 / 390 / 1440 dữ liệu giả; chụp lại ảnh Hướng dẫn.
 - **28/12/2026 16:35** — Khung chuông: giữ 2 thẻ "Việc của tôi" / "Cảnh báo" (anh: ok), sắp lại bên trong cho dễ nắm: mỗi đơn 1 dòng (gộp việc mới + sắp hạn + quá hạn), 3 nhóm Quá hạn / Sắp đến hạn / Cần làm, bên phải là hạn hoặc trễ bao lâu. Không hiện nữa: việc đã xong, thử thông báo, "Theo dõi vận đơn", dòng "Máy này đang nhận thông báo", "N cảnh báo đang mở"; Gửi thử / Đọc hết / Tắt tiếng dời xuống cuối. Số đỏ đếm theo đơn. Thử 360 / 390 / 1440 dữ liệu giả.

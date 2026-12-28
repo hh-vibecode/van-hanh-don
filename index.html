@@ -181,11 +181,12 @@ body.chua-vao{padding-bottom:0}
 .sb-nhom{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8592ab;padding:16px 16px 4px}
 .sb-duoi{margin-top:auto;padding:10px;border-top:1px solid rgba(255,255,255,.1)}
 .sb-ky{font-size:11px;color:#8592ab;padding:6px 16px 2px}
-/* menu trái (anh 15/12: "auto ẩn đi, để phần lộ ra bé thôi"): mặc định chỉ cột biểu tượng 64px, rê chuột vào thì bung ra ĐÈ lên trang
-   (không đẩy nội dung); ☰ = ghim mở luôn (nhớ trên máy). */
+/* menu trái (anh 15/12: "auto ẩn đi, để phần lộ ra bé thôi"): mặc định chỉ cột biểu tượng 64px, rê chuột vào thì bung ra,
+   trang lùi sang phải theo, KHÔNG che nội dung (anh 28/12: "menu vẫn che nhé"); ☰ = ghim mở luôn (nhớ trên máy). */
 body:not(.sb-ghim){--sbw:64px}
+body:not(.sb-ghim):has(.sb:hover){--sbw:232px}
+body:not(.sb-ghim) .app{transition:grid-template-columns .18s ease .12s}
 body:not(.sb-ghim) .sb{position:relative;z-index:40;width:var(--sbw);transition:width .18s ease .12s,box-shadow .18s ease .12s}
-body:not(.sb-ghim) .sb:hover{width:232px;box-shadow:8px 0 24px -8px rgba(0,0,0,.4)}
 body:not(.sb-ghim) .sb:not(:hover) :is(.chu,.sb-nhom,.sb-ky){display:none}
 body:not(.sb-ghim) .sb:not(:hover) .sb-logo{padding:12px 14px}
 body:not(.sb-ghim) .sb:not(:hover) .sb-nguoi{padding:14px 14px 10px}
