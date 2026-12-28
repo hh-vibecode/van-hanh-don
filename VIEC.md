@@ -363,6 +363,12 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **Hồ sơ của tôi**: ảnh đại diện (`vh_tk_anh`), đổi tên (tên cũ giữ ở `ten_cu`, đơn đang có đổi theo). App Kế toán đọc `vh_dong_hang_kt` theo TÊN người đóng → đổi tên thì hoa hồng kỳ chưa chốt theo tên mới.
 - **Ảnh / video**: video từ thư viện > 6 MB tự nén (720p, lâu bằng độ dài video, tối đa 5 phút; không nén được thì gửi bản gốc). Máy tính: nút Dán ảnh + Ctrl+V. Bước 01 bỏ ảnh / video.
 
+## 3y. Báo đúng người, đúng lúc (28/12/2026 — `supabase-schema-vh-bao-dung-nguoi-2812.sql`, chạy SAU gop-y-2812)
+- **Câu chuẩn (anh):** "trừ quản lý, ai việc nào làm đúng phần đấy, không bị overload thông tin. Và thông báo cover được phần họ cần làm kịp lúc để chuyển tới luôn".
+- **1 luật cho cả thông báo lẫn "Việc của tôi"**: giao đích danh → chỉ người đó; chưa giao (hoặc mới ghi tên Quản lý) → cả bộ phận ở cơ sở của đơn. Quản lý cơ sở luôn được báo. Người vừa bấm không tự báo mình. QUYỀN bấm (`vh__chan`) có thể rộng hơn "Việc của tôi" (vd người đề xuất đơn cửa hàng tự đóng).
+- Ai được báo: 01→ kho của đơn (Tiếp nhận) · 02→ người đóng được phân công, chưa phân công thì cả kho; cần điều chuyển thì báo "Lập phiếu" cho kho, người đóng CHỜ hàng về mới được báo · 03→ người xử lý + cửa hàng ở ô Bên nhận ("Chuẩn bị hàng điều chuyển") · 04→ người đóng · 05→ Kế toán + Quản lý kho · 06→ kho / người được giao đi giao · 07→ không ai (hãng tự theo dõi, sự cố mới báo Kế toán) · hãng báo giao xong→ người đề xuất.
+- Nhắc trước hạn 30 phút; quá hạn báo 1 lần cho người đang giữ việc + Quản lý. Bài thử: đi hết 8 bước cho 6 loại đơn, so người được báo với "Việc của tôi" ở từng bước.
+
 ## 4. ĐANG CHỜ ANH
 - **Ẩn hẳn tiền / COD / đơn cơ sở khác với nhân viên** khi bấm "Tất cả đơn": chưa làm, chờ anh.
 - **Máy chủ Supabase dùng chung quá tải (28/12)**: đang ở gói Micro (1 GB) cho mọi app; 10:16 sập 1 lần. Chờ anh: (a) nhờ phiên Kế toán giảm số báo cáo gọi cùng lúc; (b) có nâng gói máy chủ không (tốn thêm tiền hằng tháng, mọi app gián đoạn ngắn lúc nâng).
@@ -388,7 +394,8 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- **25 góp ý 28/12 chiều (mục 3x)**: mã, SQL, Hướng dẫn đã xong và thử bằng dữ liệu giả + giao dịch huỷ. **CÒN: chạy thật `supabase-schema-vh-gop-y-2812.sql` → triển khai Edge `vh-api` → thử `kiot_moi` với đơn thật → đẩy web** (đúng thứ tự, làm liền nhau: web mới cần CSDL mới; CSDL mới bắt tích "Đã nhận hàng" mà web cũ không có ô).
+- **Thông báo + "Việc của tôi" đúng người (mục 3y)**: `supabase-schema-vh-bao-dung-nguoi-2812.sql` đã viết, thử đạt trong giao dịch huỷ, **CHƯA chạy lên CSDL thật**. Chạy xong thì thêm vào bài Hướng dẫn b03 câu "cửa hàng ở ô Bên nhận được báo ngay".
+- Lấy đơn mới thẳng từ Kiot (`kiot_moi`, mục 3x): đã lên máy chủ, CHƯA thử được với đơn thật (cần 1 tài khoản đang đăng nhập mở hộp Đề xuất). Kiểm: `vh_kiot_don` có dòng, so với `kiot_orders` khi app MKT đồng bộ về.
 - Chưa kiểm (mục 3x): nén video + chọn ảnh hồ sơ trên iPhone / Android thật; đơn thật được hãng báo giao xong rồi tự hoàn thành.
 - Đăng ký vào quy ước Supabase (28/12): bảng `vh_kiot_don`, `vh_tk_anh`, `vh_tb_an`; hàm `vh_ho_so`, `vh_tb_xong`, `vh__ko`, `vh__kiot_don_ghi_sv`.
 - **Thông báo đẩy (mục 3t)**: iPhone thật ĐÃ nhận được (28/12), CHƯA thử Android thật. Cần 1 Android bật rồi bấm "Gửi thử"; xem Quản lý nhân sự → "Chưa bật báo" tới khi về 0. iPhone anh Hải: đăng ký 11:56 28/12, gửi thử và anh xác nhận ĐÃ HIỆN trên máy. Còn thiếu Android thật.
@@ -420,6 +427,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **28/12 anh: "trừ quản lý, ai việc nào làm đúng phần đấy, không bị overload thông tin… thông báo cover được phần họ cần làm kịp lúc"** → mục 3y.
 - **28/12 chiều – trả lời 4 câu (mục 3x), thay các chốt cũ:** (1) bước 03 chỉ "người xử lý và bên nhận điều chuyển"; (2) bước 08 "vừa tự hoàn thành đơn, vừa để lại 1 phần cho sale xử lý như cũ" (thay: phải có người bấm mới xong); (3) mọi đơn cửa hàng tự đóng phải điền đủ mới qua bước 05; (4) Kinh doanh xem hết 8 bước, làm 01 + 08 đơn mình đề xuất, thêm bước kho của đơn cửa hàng tự đóng và việc được phân công (thay: Kinh doanh không thấy 03–04, chỉ Kinh doanh làm 01 + 08). Bỏ Người kiểm hàng, bỏ Bên chịu phí cuối cùng.
 - **28/12 anh: "phần nào k rõ hỏi lại chứ k hiểu k sửa bừa"** → góp ý mơ hồ thì hỏi trước khi làm.
 - **28/12 — Bước 06 Đặt vận chuyển: Quản lý kho hoặc Kế toán** (thay câu "là kinh doanh, loại hết kế toán" anh nhắn ngay trước đó).
@@ -499,6 +507,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026 16:20** — Mục 3x lên thật: SQL, Edge, web. Soát lại thông báo theo lời anh, thấy sai: bước 07 và bước 05 chưa phân công chỉ báo Quản lý; bên nhận điều chuyển không được báo; Kế toán bị báo thừa "Theo dõi vận đơn"; người đóng bị báo khi hàng chưa về; việc đã giao người này vẫn nằm trong "Việc của tôi" của người khác. Đã viết bản sửa (mục 3y).
 - **28/12/2026 chiều** — 25 góp ý (mục 3x). Kiểm: máy chủ chạy thử từng vai trong giao dịch huỷ; giao diện 360 / 390 / 1440px dữ liệu giả, không tràn ngang, không lỗi; nén video thử 7,2 → 3,5 MB; dán ảnh; chụp lại ảnh Hướng dẫn. Lúc đầu em tự đoán ý ở bước 03 và 08, anh nhắc hỏi lại nên đã hỏi rồi sửa. Công cụ chụp ảnh hướng dẫn trước không giả làm điện thoại → lộ nút chỉ có trên máy tính, đã sửa.
 - **28/12/2026** — Bài "Cài app": tách rõ Android cách 1 (nút Cài app trong app) và cách 2 (menu Chrome), trước gộp chung nên anh tưởng chỉ có 1 cách. Anh: tờ in A5 KHÔNG xài nữa → từ nay chỉ cập nhật Hướng dẫn trong app, không in lại; bản in trên Desktop là bản cũ.
 - **28/12/2026** — Anh hỏi ảnh hướng dẫn chuẩn hết chưa: soát cả 42 ảnh với lời ghi. Chụp lại toàn bộ theo giao diện mới; dời số khoanh che chữ (4 ảnh); sửa câu "Không thấy nút xác nhận"; in lại 2 PDF.
