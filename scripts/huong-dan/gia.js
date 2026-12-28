@@ -1,6 +1,6 @@
 // chạy TRƯỚC mã app: dữ liệu giả, không gọi máy chủ thật
 (() => {
-const V = window.__VAI || {}; localStorage.clear();
+const V = window.__VAI || {}; V.bp = V.bp || []; localStorage.clear();
 if (V.vai) { localStorage.setItem('vh_ma', 'tk.gia'); localStorage.setItem('vh_tk', JSON.stringify({ nick: V.nick, ten: V.ten, vai: V.vai })); localStorage.setItem('vh_an_cai', '1'); localStorage.setItem('vh_hang', 'nhattin'); }
 const H = 3600e3, N = Date.now(), t = h => new Date(N + h * H).toISOString(), ng = n => new Date(N + 7 * H + n * 24 * H).toISOString().slice(0, 10);
 const CS = ['Tổng kho sỉ Shidai', 'Đồ Thờ Chánh Tâm', 'Đồ thờ Hiền Thủy'];
@@ -72,10 +72,10 @@ const st = window.scrollTo.bind(window); window.scrollTo = (a, b) => typeof a ==
 document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}'; document.head.append(s); });
 // đánh số chỗ bấm
 window.__danh = ds => { document.querySelectorAll('.zz-d').forEach(x => x.remove()); const thieu = [];
-  for (const [n, s, i, k] of ds) { let e = typeof s === 'string' ? document.querySelectorAll(s)[i || 0] : null; if (e && k) e = e.closest(k) || e; if (!e) { thieu.push(n + ':' + s); continue; }
+  for (const [n, s, i, k, o] of ds) { let e = typeof s === 'string' ? document.querySelectorAll(s)[i || 0] : null; if (e && k) e = e.closest(k) || e; if (!e) { thieu.push(n + ':' + s); continue; }
     const nv = document.querySelector('.day-duoi'), nr = nv && nv.getBoundingClientRect(), day = nr && nr.height && !e.closest('.lop,.cam,.day-duoi,.ch-pan') ? nr.top : innerHeight, r = e.getBoundingClientRect(); if (r.width < 2 || r.bottom < 0 || r.top > day - 12) { thieu.push(n + ':' + s + ' ngoài khung ' + Math.round(r.top)); continue; }
     const v = document.createElement('div'); v.className = 'zz-d'; const l = Math.max(3, r.left - 3), p = Math.max(3, r.top - 3), rr = Math.min(innerWidth - 3, r.right + 3), bb = Math.min(day - 3, r.bottom + 3);
     v.style.cssText = `position:fixed;z-index:2147483000;pointer-events:none;left:${l}px;top:${p}px;width:${rr - l}px;height:${bb - p}px;border:3px solid #e11d48;border-radius:9px;box-sizing:border-box`;
-    const b = document.createElement('div'); b.className = 'zz-d'; b.textContent = n; b.style.cssText = `position:fixed;z-index:2147483001;pointer-events:none;left:${Math.min(innerWidth - 32, Math.max(1, rr - 17))}px;top:${Math.max(1, p - 13)}px;width:30px;height:30px;border-radius:50%;background:#e11d48;color:#fff;font:700 18px/26px Segoe UI;text-align:center;border:2px solid #fff;box-sizing:border-box`;
+    const b = document.createElement('div'); b.className = 'zz-d'; b.textContent = n; const c = o === 'nho' ? 22 : 30, x = o === 'trai' ? l - 13 : o === 'ngoai' ? l - 27 : o === 'nho' ? rr - 9 : rr - 17; /* chỗ đặt số để không che chữ: trai = góc trái, ngoai = hẳn bên trái, nho = số nhỏ */ b.style.cssText = `position:fixed;z-index:2147483001;pointer-events:none;left:${Math.min(innerWidth - c - 1, Math.max(1, x))}px;top:${o === 'ngoai' ? (p + bb) / 2 - 15 : Math.max(1, p - (o === 'nho' ? 11 : 13))}px;width:${c}px;height:${c}px;border-radius:50%;background:#e11d48;color:#fff;font:700 ${o === 'nho' ? 13 : 18}px/${c - 4}px Segoe UI;text-align:center;border:2px solid #fff;box-sizing:border-box`;
     document.body.append(v, b); } return thieu; };
 })();

@@ -1,8 +1,8 @@
 // Ảnh cần chụp. vai: ai đang dùng · h: trang · js: bấm gì trước khi chụp · d: [số đỏ, chỗ khoanh, thứ tự, thẻ cha] · cao: chiều cao màn · cat: cắt từ–đến · tb: trạng thái thông báo
 module.exports={
 dn:{"d":[[1,"#dnTk"],[2,"#dnMk"],[3,"#nutVao"]],"cat":[0,520]},
-chinh:{"vai":"ql","d":[[1,".b9 .cy"],[2,".b9 button",1],[3,".o-tim"],[4,"#blThem"],[5,"tr.d:not(.mau)"],[6,"#nutChinh .v-hep"]]},
-phieu:{"vai":"ql","h":"#/don/DH009902","js":"scrollTo(0,0)","d":[[1,".phieu-dau button"],[2,".viec-pan"],[3,"#buoc-0"],[4,"#buoc-4"]]},
+chinh:{"vai":"ql","d":[[1,".b9 .cy"],[2,".b9 button",1],[3,".o-tim"],[4,"#blThem"],[5,"tr.d:not(.mau)"],[6,"#nutChinh .v-hep",0,"","nho"]]},
+phieu:{"vai":"ql","h":"#/don/DH009902","js":"scrollTo(0,0)","d":[[1,".phieu-dau button",0,"","trai"],[2,".viec-pan"],[3,"#buoc-0"],[4,"#buoc-4"]]},
 chuong:{"vai":"kho","tb":"granted","js":"moChuong();","d":[[1,"#nutChuong"],[2,".ch-tab"],[3,".ch-o"]],"cat":[0,560]},
 dx1:{"vai":"kd","js":"moLenDon();await ngu(300);q('[data-ldcs]').click();q('#ldTim').value='DH0099';q('#ldTim').dispatchEvent(new Event('input',{bubbles:true}));await ngu(900);","d":[[1,".ld-cs"],[2,".ld-noi"],[3,"#ldCan"],[4,"#ldTim"],[5,".ld-dong"]]},
 dx2:{"vai":"kd","cao":900,"h":"#/don/DH009901","js":"const n=q('[data-mo-sua=\"0\"]');if(n)n.click();await ngu(300);cuon('#buoc-0 .o-yc'); ","d":[[1,"#buoc-0 [data-f=\"hang\"]"],[2,"#buoc-0 [data-f=\"tra_cuoc\"]"],[3,"#buoc-0 [data-f=\"cod\"]"],[4,"#buoc-0 [data-f=\"ghi_chu\"]"],[5,"#buoc-0 [data-ct=\"yc\"]"]],"cat":[104,835]},
@@ -26,12 +26,12 @@ ds:{"vai":"kt","h":"#/don/DH009907","js":"q('[data-vd^=\"ds\"]').click();await n
 vdon:{"vai":"ql","h":"#/nt","d":[[1,"#tmVd"],[2,"#ntSo"],[3,"#ntDs .dong[data-vd]"]]},
 gv:{"vai":"ql","h":"#/gv","d":[[1,"#gvKy"],[2,"#gvSo"],[3,"#gvDs .dong"]]},
 lich:{"vai":"ql","h":"#/lich","cao":940,"d":[[1,".li-dau"],[2,".li-o.nay"],[3,".li-d"]],"cat":[0,881]},
-tre:{"vai":"ql","h":"#/don/DH009908","js":"scrollTo(0,0)","d":[[1,".viec-pan .vp-h.tre"],[2,"[data-pc]"],[3,"[data-xl]"]]},
+tre:{"vai":"ql","h":"#/don/DH009908","js":"scrollTo(0,0)","d":[[1,".viec-pan .vp-h.tre",0,"","ngoai"],[2,"[data-pc]"],[3,"[data-xl]"]]},
 bc1:{"vai":"ql","h":"#/bc","cao":820,"d":[[1,".bc-dau"],[2,".bc-the"],[3,".bc-khoi"]],"cat":[0,740]},
 bc2:{"vai":"ql","h":"#/bc","cao":900,"js":"scrollTo(0,99999);await ngu(200);","d":[[1,"#bcNn"],[2,"#bcKh"],[3,"#bcChot"],[4,"#bcZalo"]],"cat":[152,850]},
 menu:{"vai":"ql","js":"moMenu();","d":[[1,"#mHd"],[2,"#mBc"],[3,"#mBk"],[4,"#mMk"],[5,"#mThoat"]]},
 toi:{"vai":"kho","d":[[1,"#toiTab button"],[2,"#toiTab button",1],[3,"tr.d:not(.mau)"]],"cat":[0,640]},
-may:{"vai":"ql","pc":1,"d":[[1,".b9"],[2,".lo3"],[3,"tr.d:not(.mau)"],[4,"#nutChuong"],[5,"#nutChinh .v-rong"]],"cat":[0,622]},
+may:{"vai":"ql","pc":1,"d":[[1,".b9"],[2,".lo3"],[3,"tr.d:not(.mau)"],[4,"#nutChuong"],[5,"#nutChinh .v-rong",0,"","nho"]],"cat":[0,622]},
 may2:{"vai":"ql","pc":1,"h":"#/don/DH009902","js":"q('.phieu-cot').parentElement.scrollTop=0;document.querySelectorAll('.o-ben,.o-ben *').forEach(x=>{if(x.scrollTop)x.scrollTop=0});","d":[[1,".viec-pan"],[2,"#buoc-0 .pc-moc"],[3,".pc-hd"]],"cat":[0,772]},
 tbhoi:{"vai":"kho","tb":"default","d":[[1,"#tbBat"]],"cat":[0,640]},
 tbthu:{"vai":"kho","tb":"granted","js":"moChuong();","d":[[1,"#nutChuong"],[2,"#chDay"]],"cat":[0,560]}

@@ -114,7 +114,7 @@
   "menu": {"ten": "Menu cá nhân", "tom": "Hướng dẫn, đổi mật khẩu, đăng xuất", "vai": ["all"], "phan": [
     {"ten": "Bấm tên mình ở góc phải dưới", "anh": "menu", "y": ["Hướng dẫn sử dụng", "Báo cáo cuối ngày", "In bảng kê bàn giao", "Đổi mật khẩu", "Đăng xuất"]}]},
   "hoi": {"ten": "Hỏi nhanh", "tom": "Câu hay gặp", "vai": ["all"], "hoi": [
-    ["Không thấy nút xác nhận?", "Bước đó của bộ phận khác. Mỗi người chỉ thấy nút của việc mình."],
+    ["Không thấy nút xác nhận?", "Việc đó của bộ phận khác, cơ sở khác hoặc đã giao cho người khác."],
     ["Tìm không ra đơn?", "Đơn mới trên Kiot chờ tối đa 15 phút. Quá 15 phút thì kiểm tra lại mã đơn."],
     ["Bấm xác nhận nhầm?", "Nhờ Quản lý đưa đơn về bước 01 rồi làm lại."],
     ["Điền sai số ở bước đã xong?", "Mở bước đó, bấm Sửa, sửa xong bấm Lưu."],

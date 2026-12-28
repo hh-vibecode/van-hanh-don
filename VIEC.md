@@ -482,6 +482,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026** — Anh hỏi ảnh hướng dẫn chuẩn hết chưa: soát cả 42 ảnh với lời ghi. Chụp lại toàn bộ theo giao diện mới; dời số khoanh che chữ (4 ảnh); sửa câu "Không thấy nút xác nhận"; in lại 2 PDF.
 - **28/12/2026** — Anh hỏi phân quyền đã đúng câu chuẩn chưa: CHƯA, mới chặn theo bộ phận (em lỡ nói đã chặn từng người). Sửa theo mục 3w. Kiểm: chạy thử từng vai trên đơn thật trong giao dịch huỷ (đổi bước, phân công, sự cố, lên đơn, ảnh, thông báo, bảng của 17 tài khoản); giao diện 390 + 1440px bằng dữ liệu giả. Chưa đăng nhập thật bằng tài khoản nhân viên.
 - **28/12/2026** — Hướng dẫn thêm bài "Ai thấy gì, làm gì" (phân quyền Quản lý / nhân viên), bản in chi tiết 21 trang. Đang đúng theo máy chủ: nhân viên chỉ bấm + chỉ được báo việc của mình; nhưng VẪN XEM ĐƯỢC mọi đơn, mọi cơ sở, tiền, COD (anh chốt 15/12 "mở hết ra").
 - **28/12/2026** — Đổi tên vai Thủ kho → Nhân viên. Tờ danh sách tài khoản dựng lại bằng `scripts/huong-dan/danh-sach-tk.js` (lấy từ CSDL, đổi người thì chạy lại).
