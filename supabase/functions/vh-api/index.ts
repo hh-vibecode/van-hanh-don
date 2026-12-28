@@ -320,6 +320,48 @@ async function dongBoChuyen() {
   await rpc('vh__kiot_chuyen_ghi_sv', { p_ds: [], p_moc: batDau });
   return n;
 }
+// ── Thông báo đẩy (28/12/2026): Web Push chuẩn RFC 8291 + VAPID, viết bằng WebCrypto có sẵn, không cài gói. Khoá: secret VH_VAPID (scripts/dat-khoa-day.js) ──
+/* DAY-DAU */
+const b64u = (b: any) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const tuB64u = (s: any) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c: any) => c.charCodeAt(0));
+const noiB = (...a: any[]) => { const r = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { r.set(x, i); i += x.length; } return r; };
+const chuB = (s: any) => new TextEncoder().encode(s);
+const hkdf = async (salt: any, ikm: any, info: any, n: any) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']), n * 8));
+async function goiDay(p256dh: any, auth: any, noiDung: any) {   // nội dung mã hoá riêng cho từng máy: Google / Apple chuyển hộ nhưng không đọc được
+  const ua = tuB64u(p256dh), cap: any = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const ta = new Uint8Array(await crypto.subtle.exportKey('raw', cap.publicKey)), salt = crypto.getRandomValues(new Uint8Array(16));
+  const chung = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', ua, { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, cap.privateKey, 256));
+  const ikm = await hkdf(tuB64u(auth), chung, noiB(chuB('WebPush: info\0'), ua, ta), 32);
+  const key = await hkdf(salt, ikm, chuB('Content-Encoding: aes128gcm\0'), 16), iv = await hkdf(salt, ikm, chuB('Content-Encoding: nonce\0'), 12);
+  const ma = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await crypto.subtle.importKey('raw', key, 'AES-GCM', false, ['encrypt']), noiB(chuB(noiDung), new Uint8Array([2]))));
+  return noiB(salt, new Uint8Array([0, 0, 16, 0, ta.length]), ta, ma);
+}
+async function theDay(endpoint: any, vapid: any) {
+  const [x, y, d] = vapid.split('.'), k = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x, y, d }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const dau = b64u(chuB(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + b64u(chuB(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://hh-vibecode.github.io/van-hanh-don/' })));
+  return `vapid t=${dau}.${b64u(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, chuB(dau)))}, k=${b64u(noiB(new Uint8Array([4]), tuB64u(x), tuB64u(y)))}`;
+}
+/* DAY-CUOI */
+async function guiDay() {
+  const vapid = Deno.env.get('VH_VAPID') || ''; if (!vapid) throw new Error('Chưa có khoá VH_VAPID');
+  const ds: any[] = await rpc('vh__tb_lay_sv', {}); const the: any = {}, kq: any = { tb: [], duoc: [], loi: [], chet: [] };
+  for (let i = 0; i < ds.length; i += 10) await Promise.all(ds.slice(i, i + 10).map(async t => {
+    if (t.loai === 'thu') await new Promise(x => setTimeout(x, 6000));   // gửi thử: chờ người bấm kịp khoá màn hình
+    let duoc = 0; const loi: string[] = [];
+    await Promise.all(t.may.map(async (m: any) => {
+      try {
+        const goc = new URL(m.e).origin; the[goc] ||= theDay(m.e, vapid);
+        const r = await fetch(m.e, { method: 'POST', signal: AbortSignal.timeout(10000), body: await goiDay(m.p, m.a, JSON.stringify({ td: t.td, nd: t.nd, ma: t.ma_dh, khoa: t.khoa, chua: t.chua })),
+          headers: { Authorization: await the[goc], 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Urgency: 'high', TTL: t.loai === 'thu' ? '600' : t.loai === 'sap' ? '3600' : '86400' } });
+        if (r.ok) { duoc++; kq.duoc.push(m.id); }
+        else { const nd = r.status + ' ' + (await r.text()).slice(0, 120); loi.push(nd); if (r.status === 404 || r.status === 410) kq.chet.push(m.id); else kq.loi.push({ id: m.id, nd }); }
+      } catch (e) { const nd = String((e as Error).message || e).slice(0, 120); loi.push(nd); kq.loi.push({ id: m.id, nd }); }
+    }));
+    kq.tb.push({ id: t.id, duoc, kq: !t.may.length ? 'chua_bat' : duoc ? 'da_gui' : loi.join('; ') });
+  }));
+  if (ds.length) await rpc('vh__tb_xong_sv', { p: kq });
+  return { tb: ds.length, may: kq.duoc.length, loi: kq.loi.length, go: kq.chet.length };
+}
 const gioVN = () => new Date(Date.now() + 7 * 3600e3).toISOString().replace(/[-:T]/g, '').slice(0, 14);
 
 Deno.serve(async (req) => {
@@ -376,6 +418,12 @@ Deno.serve(async (req) => {
       const kq: any[] = [];
       for (let i = 0; i < ds.length; i += 4) kq.push(...await Promise.all(ds.slice(i, i + 4).map(x => keo(x.ma_van_don, x.hang_vc))));
       return traJ({ da_keo: kq.length, loi: kq.filter(x => x.loi).length });
+    }
+    // Có thông báo mới (trigger vh_tb_don / lịch 'vh-tb-quet'): đẩy ra điện thoại.
+    if (b.viec === 'tb_gui') {
+      const khoa = await rpc('vh__khoa_cron', {});
+      if (!khoa || b.khoa !== khoa) return traJ({ loi: 'Sai khoá lịch chạy' }, 403);
+      return traJ(await guiDay());
     }
     // Lịch pg_cron 'vh-kiot-chuyen' (15 phút): đọc phiếu chuyển hàng Kiot.
     if (b.viec === 'kiot_cron') {

@@ -36,3 +36,20 @@ self.addEventListener('fetch', e => {
     try { const r = await fetch(q); if (r.ok) await c.put(u, r.clone()); return r; } catch (loi) { const l = await c.match(u); if (l) return l; throw loi; }
   })());
 });
+
+// ── Thông báo đẩy (28/12/2026) ── nội dung chỉ có mã đơn + việc + hạn, không có thông tin khách.
+self.addEventListener('push', e => e.waitUntil((async () => {
+  let d = {}; try { d = e.data.json(); } catch (_) { /* gói rỗng */ }
+  await self.registration.showNotification(d.td || 'Vận hành đơn', { body: d.nd || '', tag: d.khoa || 'vh', icon: GOC + 'icon-192.png', data: { ma: d.ma || '' } });
+  if (self.navigator.setAppBadge && d.chua) await self.navigator.setAppBadge(d.chua).catch(() => {});
+  for (const c of await self.clients.matchAll({ type: 'window' })) c.postMessage({ vh: 'tb' });
+})()));
+// Bấm thông báo: đưa app đang mở lên (hoặc mở mới) và vào thẳng đơn
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const ma = (e.notification.data || {}).ma, hash = ma ? '#/don/' + encodeURIComponent(ma) : '';
+  e.waitUntil((async () => {
+    const c = (await self.clients.matchAll({ type: 'window' })).find(x => x.url.startsWith(GOC));
+    if (c) { await c.focus().catch(() => {}); c.postMessage({ vh: 'mo', hash }); } else await self.clients.openWindow(GOC + hash);
+  })());
+});

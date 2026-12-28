@@ -547,6 +547,11 @@ body{text-wrap-style:pretty}
 .ch-o .t{font-size:12px;color:var(--nhat);white-space:nowrap}
 .ch-o .p{grid-column:2/-1;font-size:12.5px;color:var(--nhat);min-width:0}
 .ch-them{display:block;width:100%;padding:8px 12px;border:0;border-top:1px solid #eef1f6;background:#f6f7fa;color:var(--tht);font-weight:700;cursor:pointer;text-align:left;font:inherit}
+.ch-tab{display:flex;flex:1;min-width:0;gap:4px;background:#eef1f6;border-radius:9px;padding:3px}
+.ch-tab button{flex:1;min-width:0;min-height:34px;border:0;border-radius:7px;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--nhat);cursor:pointer;white-space:nowrap}
+.ch-tab button.chon{background:#fff;color:var(--chu);box-shadow:0 1px 3px rgba(17,28,51,.18)}.ch-tab b{color:#d92d20;margin-left:4px}
+.ch-bat.nhe{background:#f6f7fa;border-color:var(--vien)}.ch-bat span{flex:1;min-width:0}.ch-bat .nut{flex:none}
+.ch-o.xong .m{color:var(--nhat);font-weight:600}
 .ch-trong{padding:28px 12px;text-align:center;color:var(--nhat)}
 /* ── 19/12: nút ảnh to, ô chọn hàng từ đơn, ô ảnh đang tải, camera trong trang (dùng cả máy tính lẫn điện thoại) ── */
 .nut-tai{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
@@ -1098,7 +1103,7 @@ em:is(.rong,.hep){font-style:normal}
     <button class="nut-icon chuong can-vai" id="nutChuong" onclick="moChuong(event)" title="Cảnh báo" aria-label="Cảnh báo"><svg class="ic"><use href="#icChuong"/></svg><b id="soChuong" class="an"></b></button>
     <span id="nutChinh"></span>
   </div>
-  <div class="cai-bar an" id="caiBar"><span>Đưa app ra màn hình chính</span><button type="button" class="nut dam" onclick="caiApp()">Cài app</button><button type="button" class="nut-icon" onclick="anCai()" aria-label="Ẩn">✕</button></div>
+  <div class="cai-bar an" id="caiBar"><span id="caiChu">Đưa app ra màn hình chính</span><button type="button" class="nut dam" id="caiNut" onclick="caiApp()">Cài app</button><button type="button" class="nut-icon" onclick="anCai()" aria-label="Ẩn">✕</button></div>
   <div class="hai"><div class="o-trai"><div class="khung" id="trang"></div></div><div class="o-ben"><div class="khung" id="ben"></div></div></div>
 </div>
 </div>
@@ -1209,7 +1214,7 @@ async function khoa(nut, viec) {
 localStorage.removeItem('vh_phien');   // phiên tài khoản MKT cũ trên máy → bỏ
 // Máy chủ dùng chung với các app khác, có lúc quá tải / khởi động lại (28/12) → tự thử lại 2 lần rồi mới báo, báo bằng tiếng Việt.
 // Bị ngắt vì quá giờ (57014) hay đang khởi động (57P03) thì máy chủ đã huỷ hết, thử lại hàm nào cũng an toàn. Mất mạng / 502–504 thì chỉ thử lại hàm ĐỌC (hàm ghi có thể đã ghi xong).
-const RPC_DOC = new Set(['vh_bang', 'vh_bang_ke', 'vh_bc', 'vh_chuong', 'vh_don_ct', 'vh_don_them', 'vh_giao_lich', 'vh_in_phieu', 'vh_lich', 'vh_ns_ds', 'vh_tim_chuyen', 'vh_tim_kiot', 'vh_tk_ds', 'vh_tvc_lich', 'vh_vd_ct', 'vh_vd_ds']);
+const RPC_DOC = new Set(['vh_bang', 'vh_bang_ke', 'vh_bc', 'vh_chuong', 'vh_don_ct', 'vh_don_them', 'vh_giao_lich', 'vh_in_phieu', 'vh_lich', 'vh_ns_ds', 'vh_tb', 'vh_tb_ai', 'vh_tim_chuyen', 'vh_tim_kiot', 'vh_tk_ds', 'vh_tvc_lich', 'vh_vd_ct', 'vh_vd_ds']);
 async function rpc(fn, args) {
   for (let lan = 0; ; lan++) {
     let loi, thu;
@@ -1286,6 +1291,7 @@ function veNhapMa(loi, cheDo) {
   setTimeout(() => { const i = $('oMa') || $('dnTk'); if (i) i.focus(); }, 50);
 }
 async function thoat() {
+  await goDay();   // máy này thôi nhận thông báo của người vừa thoát
   if (laTK()) { try { await rpc('vh_dang_xuat', { p_ma: maTC }); } catch (_) { /* mất mạng thì thẻ tự hết hạn sau 30 ngày */ } }
   maTC = ''; tk = null; dcMC = null; localStorage.removeItem('vh_ma'); localStorage.removeItem('vh_tk');
   traiVe = ''; $('trang').innerHTML = ''; datBen('');
@@ -1332,8 +1338,21 @@ function veDau() {
 let hopCai = null;
 const laDT = /Android.*Mobile|iPhone|iPod/.test(navigator.userAgent), laIOS = /iPhone|iPod/.test(navigator.userAgent), trongApp = /Zalo|FBAN|FBAV/.test(navigator.userAgent);
 const caiDuoc = () => laDT && !!vaiHT && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
-function veCai() { $('caiBar').classList.toggle('an', !(caiDuoc() && (hopCai || laIOS || trongApp) && !localStorage.getItem('vh_an_cai'))); }
-function anCai() { localStorage.setItem('vh_an_cai', '1'); veCai(); bao('Cần cài lại: bấm tên mình ở góc phải dưới'); }
+// Thanh này dùng chung: nhắc cài app trước, cài (hoặc ẩn) rồi thì nhắc bật thông báo (Thinh Ho 28/12: 100% nhân sự phải bật). Ẩn nhắc thông báo chỉ ẩn trong ngày.
+let caiKieu = '';
+const homNayVN = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+function veCai() {
+  const tt = dayTT();
+  caiKieu = caiDuoc() && (hopCai || laIOS || trongApp) && !localStorage.getItem('vh_an_cai') ? 'cai' : laDT && ['chua', 'chan'].includes(tt) && localStorage.getItem('vh_an_tb') !== homNayVN() ? tt : '';
+  $('caiBar').classList.toggle('an', !caiKieu); if (!caiKieu) return;
+  $('caiChu').textContent = { cai: 'Đưa app ra màn hình chính', chua: 'Nhận thông báo việc của mình', chan: 'Thông báo đang bị chặn' }[caiKieu];
+  $('caiNut').textContent = { cai: 'Cài app', chua: 'Bật', chan: 'Cách mở' }[caiKieu];
+  $('caiNut').onclick = caiKieu === 'cai' ? caiApp : caiKieu === 'chua' ? batDay : cachMoTB;
+}
+function anCai() {
+  if (caiKieu === 'cai') { localStorage.setItem('vh_an_cai', '1'); bao('Cần cài lại: bấm tên mình ở góc phải dưới'); } else { localStorage.setItem('vh_an_tb', homNayVN()); bao('Bật sau: bấm chuông ở góc trên'); }
+  veCai();
+}
 async function caiApp() {
   if (hopCai) { const h = hopCai; hopCai = null; h.prompt(); await h.userChoice.catch(() => null); veCai(); return; }
   const b = trongApp ? ['Bấm nút ⋯ hoặc ⋮ ở góc trên', laIOS ? 'Chọn mở bằng Safari' : 'Chọn mở bằng Chrome', 'Đăng nhập rồi bấm lại Cài app']
@@ -1342,7 +1361,7 @@ async function caiApp() {
     <div class="hang-nut"><button class="nut dam to" onclick="dongHop()">Đã hiểu</button></div>`);
 }
 if (laDT) window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); hopCai = e; veCai(); });
-window.addEventListener('appinstalled', () => { hopCai = null; $('caiBar').classList.add('an'); if (laDT) bao('Đã cài app ra màn hình chính'); });
+window.addEventListener('appinstalled', () => { hopCai = null; veCai(); if (laDT) bao('Đã cài app ra màn hình chính'); });
 // ☰ trên máy tính: thu menu trái về cột biểu tượng (nhớ trên máy).
 function thuSb(e) { if (trai === 'don' && rong()) { if (e) e.stopPropagation(); document.body.classList.toggle('sb-mo'); return; } localStorage.setItem('vh_sb_ghim', document.body.classList.toggle('sb-ghim') ? '1' : ''); }   // ☰ = ghim menu mở / thả về cột biểu tượng
 localStorage.removeItem('vh_sb');   // cờ "thu menu" cũ — từ 15/12 mặc định đã thu
@@ -3603,7 +3622,8 @@ window.addEventListener('hashchange', chay);
 // ── Chuông cảnh báo (anh 15/12: "cảnh báo phải có chuông, để cảnh báo tới quản lý khi có vấn đề") ──
 // vh_chuong trả mọi cảnh báo đang mở (đơn 30 ngày + vận đơn chưa gắn đơn). Hỏi 2 phút / lần khi đã vào app.
 // Số đỏ = cảnh báo máy này chưa xem (nhớ trên máy). Cảnh báo MỚI xuất hiện trong lúc mở trang: chuông rung + kêu + thông báo trình duyệt (nếu đã cho phép).
-// Trang đóng hẳn thì không báo được (cần Web Push / Zalo OA — chưa làm).
+// 28/12 (Thinh Ho): thêm thông báo đẩy ra điện thoại, chỉ gửi đúng người phải làm (supabase-schema-vh-thong-bao.sql). Chuông có 2 thẻ: "Việc của tôi" (đọc / chưa đọc nhớ theo TÀI KHOẢN, giống nhau mọi máy)
+// và "Cảnh báo" (chung mọi đơn). Số đỏ = việc của tôi chưa đọc; Quản lý / Quản trị cộng thêm cảnh báo chung chưa xem.
 const CANH_THU = ['van_de', 'su_co', 'thieu_kien', 'chua_dong', 'xe_chua_lay', 'chua_lay', 'qua_hen', 'lech_cuoc', 'lech_cod', 'chua_tiep_nhan', 'chua_dat_xe', 'dung_im', 'chua_xac_nhan', 'tre_hen', 'chua_gui'];
 // Báo bản mới (anh 21/12: "cho nút hiện có bản mới đề xuất F5"): hỏi GitHub Pages dấu phiên bản (ETag / Last-Modified, chỉ HEAD — không tải cả trang),
 // 3 phút / lần + khi quay lại tab; khác lúc mở trang thì hiện thanh nổi "Đã có bản cập nhật mới · Tải lại". Mở bằng file:// (thử trên máy) thì bỏ qua.
@@ -3639,31 +3659,115 @@ const chKhoa = d => d.loai + ':' + d.ma + ':' + d.canh;
 const chDaXem = () => { try { return new Set(JSON.parse(localStorage.getItem('vh_ch_xem') || '[]')); } catch (_) { return new Set(); } };
 const chTieng = () => localStorage.getItem('vh_ch_tieng') !== '0';
 document.addEventListener('pointerdown', () => { if (!amThanh) try { amThanh = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { amThanh = null; } }, true);
+// ── Thông báo đẩy ra điện thoại ──
+const VAPID = 'BOd9TfLnTbmzyO8c8S2H0g_C4OReObRE33dP-ZCwVPOU_jrUv9iyTTzWU5e6SOoNoXmqw4tjFAnsqksQxh1rhmg';   // khoá công khai (scripts/dat-khoa-day.js); đổi khoá = mọi máy phải bật lại
+let tbDs = [], tbChua = 0, tbMay = 0, tbChung = false, tbTruoc = null, tbNick = '', chTab = '';
+function dayCo() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol !== 'file:'; }
+// Trạng thái máy này: bat · chua · chan (đã từ chối) · cai (iPhone phải mở từ app ngoài màn hình chính / đang mở trong Zalo) · khong · '' (chưa đăng nhập tài khoản)
+function dayTT() {
+  if (!vaiHT || !laTK()) return '';
+  if (trongApp || (laIOS && !dayCo() && !navigator.standalone)) return 'cai';
+  if (!dayCo()) return 'khong';
+  return Notification.permission === 'denied' ? 'chan' : Notification.permission === 'granted' && (localStorage.getItem('vh_day') || '').startsWith(tk.nick + '|') ? 'bat' : 'chua';
+}
+async function dangKyDay(bam) {
+  if (!laTK() || !dayCo() || trongApp) return false;
+  if (bam && Notification.permission !== 'granted') await Notification.requestPermission();
+  if (Notification.permission !== 'granted') return false;
+  const g = await Promise.race([navigator.serviceWorker.ready, new Promise((_, x) => setTimeout(x, 10e3, new Error('App chưa sẵn sàng, tải lại trang rồi bấm lại')))]);
+  const s = await g.pushManager.getSubscription() || await g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(VAPID.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) });
+  const dau = tk.nick + '|' + s.endpoint;
+  if (bam || !tbMay || localStorage.getItem('vh_day') !== dau) {
+    const j = s.toJSON(), r = await rpc('vh_day_luu', { p_ma: maTC, p_e: s.endpoint, p_p: j.keys.p256dh, p_a: j.keys.auth, p_may: (laIOS ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Máy tính') });
+    if (r.loi) throw new Error(r.loi);
+    localStorage.setItem('vh_day', dau); tbMay = tbMay || 1;
+  }
+  return true;
+}
+async function batDay(e) {
+  const n = e && e.currentTarget;
+  try {
+    if (n) n.disabled = true;
+    if (await dangKyDay(true)) bao('Đã bật thông báo trên máy này'); else if (Notification.permission === 'denied') cachMoTB();
+  } catch (x) { bao(x.name === 'AbortError' ? 'Máy chưa kết nối được dịch vụ thông báo, thử lại sau' : x.message, true); }
+  if (n) n.disabled = false;
+  veCai(); veChuongPan();
+}
+async function goDay() {
+  try { const g = dayCo() && await navigator.serviceWorker.getRegistration(), s = g && await g.pushManager.getSubscription(); if (s && laTK()) await rpc('vh_day_xoa', { p_ma: maTC, p_e: s.endpoint }); } catch (_) { /* mất mạng: người sau đăng nhập trên máy này thì máy chủ tự chuyển */ }
+  localStorage.removeItem('vh_day'); if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+}
+function cachMoTB() {
+  dongChuong();
+  const b = laIOS ? ['Mở Cài đặt của iPhone', 'Chọn Thông báo, tìm app Vận hành đơn', 'Bật Cho phép thông báo, rồi mở lại app']
+    : laDT ? ['Giữ ngón tay vào biểu tượng app, chọn Thông tin ứng dụng', 'Chọn Thông báo, bật lên', 'Mở bằng Chrome thì bấm ⋮, Cài đặt, Cài đặt trang web, Thông báo, cho phép trang này'] : ['Bấm biểu tượng cạnh địa chỉ trang', 'Thông báo: chọn Cho phép', 'Tải lại trang'];
+  hop(`<h2>Mở lại thông báo</h2><ol style="margin:0;padding-left:22px;font-size:16px;line-height:1.7">${b.map(x => `<li>${x}</li>`).join('')}</ol>
+    <div class="hang-nut"><button class="nut dam to" onclick="dongHop()">Đã hiểu</button></div>`);
+}
+async function thuDay() { const r = await rpc('vh_tb_thu', { p_ma: maTC }); if (r.loi) throw new Error(r.loi); bao('Khoá màn hình ngay, thông báo đến sau vài giây'); }
+async function aiBat() {
+  const r = await rpc('vh_tb_ai', { p_ma: maTC }); if (r.loi) throw new Error(r.loi);
+  dongChuong(); const ds = r.dong || [], n = ds.filter(x => x.may).length;
+  hop(`<h2>Đã bật thông báo: ${n}/${ds.length}</h2><table class="bang-tk">${ds.slice().sort((x, y) => !!x.may - !!y.may).map(x => `<tr><td><b>${esc(x.ten)}</b><div class="mo">${esc(x.dv || VAI_TK[x.vai] || '')}${x.ok ? ' · nhận gần nhất ' + gio(x.ok) : ''}</div></td>
+    <td class="phai">${x.may ? `<span class="badge t-la">${esc(x.may)}</span>` : '<span class="badge t-do">Chưa bật</span>'}</td></tr>`).join('')}</table>
+    <div class="hang-nut"><button class="nut to" onclick="dongHop()">Đóng</button></div>`);
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.vh === 'mo') { if (!d.hash) { taiChuong(); if (!$('chPan')) { chTab = 'toi'; moChuong(); } } else { if (location.hash === d.hash) chay(); else location.hash = d.hash; taiChuong(); } }
+  else if (d.vh === 'tb') taiChuong();
+});
+// Mở đơn = đã đọc thông báo của đơn đó
+function docTheoDon() {
+  const m = location.hash.match(/^#\/don\/(.+)$/); if (!m || document.hidden || !vaiHT) return;
+  let ma = m[1]; try { ma = decodeURIComponent(ma); } catch (_) { /* giữ nguyên */ }
+  if (tbDs.some(x => x.ma === ma && !x.doc)) docTb({ p_ma_dh: ma }, x => x.ma === ma);
+}
+window.addEventListener('hashchange', docTheoDon);
+function docTb(ts, loc) {
+  tbDs.forEach(x => { if (loc(x) && !x.doc) { x.doc = true; if (!x.xong) tbChua = Math.max(0, tbChua - 1); } });
+  veSoChuong(); veChuongPan();
+  rpc('vh_tb_doc', Object.assign({ p_ma: maTC }, ts)).catch(() => { /* lần tải sau hiện lại chưa đọc */ });
+}
 function batChuong() {
   if (vaiHT && !chHen) { taiChuong(); chHen = setInterval(taiChuong, 120e3); }
-  if (!vaiHT && chHen) { clearInterval(chHen); chHen = null; chTruoc = null; chDs = []; dongChuong(); $('soChuong').classList.add('an'); }
+  if (!vaiHT && chHen) { clearInterval(chHen); chHen = null; chTruoc = null; tbTruoc = null; chDs = []; tbDs = []; tbChua = 0; tbMay = 0; tbNick = ''; chTab = ''; dongChuong(); $('soChuong').classList.add('an'); }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && vaiHT && Date.now() - chLuc > 30e3) taiChuong(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && vaiHT && Date.now() - chLuc > 15e3) taiChuong(); });
+const canCanh = () => !laTK() || xemBC() || (chTab === 'canh' && !!$('chPan'));   // cảnh báo chung: Quản lý theo dõi liên tục, người khác mở thẻ mới tải (đỡ tải máy chủ)
 async function taiChuong() {
   if (!vaiHT || !maTC) return;
-  chLuc = Date.now();
-  let r; try { r = await rpc('vh_chuong', { p_ma: maTC }); } catch (_) { return; }
-  if (!r || !Array.isArray(r.dong)) return;
-  chDs = r.dong;
-  const xem = chDaXem(), moi = chDs.filter(d => !xem.has(chKhoa(d)));
-  if (chTruoc) { const vuaCo = moi.filter(d => !chTruoc.has(chKhoa(d))); if (vuaCo.length) baoChuong(vuaCo); }
-  chTruoc = new Set(chDs.map(chKhoa));
-  veSoChuong(moi);
-  if ($('chPan')) veChuongPan();
+  chLuc = Date.now(); const ma = maTC;
+  const [r, b] = await Promise.all([canCanh() ? rpc('vh_chuong', { p_ma: ma }).catch(() => null) : null, laTK() ? rpc('vh_tb', { p_ma: ma }).catch(() => null) : null]);
+  if (ma !== maTC || !vaiHT) return;
+  let keu = false;
+  if (b && Array.isArray(b.dong)) {
+    tbDs = b.dong; tbChua = b.chua; tbMay = b.may; tbChung = !!b.chung;
+    if (tbTruoc && tbDs.some(x => !x.doc && !x.xong && !tbTruoc.has(x.id))) keu = true;
+    tbTruoc = new Set(tbDs.map(x => x.id));
+    if (tbNick !== tk.nick) { tbNick = tk.nick; dangKyDay(false).then(veCai).catch(() => {}); }   // mở app = tự nối lại nếu máy đã cho phép
+    docTheoDon();
+  }
+  if (r && Array.isArray(r.dong)) {
+    chDs = r.dong;
+    const vuaCo = chTruoc ? chMoi().filter(d => !chTruoc.has(chKhoa(d))) : [];
+    if (vuaCo.length && xemBC()) { keu = true; if (tbChung) baoChung(vuaCo); }
+    chTruoc = new Set(chDs.map(chKhoa));
+  }
+  if (keu) baoChuong();
+  veSoChuong(); veChuongPan();
 }
-function veSoChuong(moi) {
-  const b = $('soChuong'); b.textContent = moi.length > 99 ? '99+' : moi.length;
-  b.classList.toggle('an', !moi.length);
-  b.classList.toggle('cam', !moi.some(d => (CANH[d.canh] || [])[1] === 'do'));
-  $('nutChuong').title = moi.length ? moi.length + ' cảnh báo chưa xem' : 'Cảnh báo';
+const chMoi = () => { const xem = chDaXem(); return chDs.filter(d => !xem.has(chKhoa(d))); };
+function veSoChuong() {
+  const moi = xemBC() || !laTK() ? chMoi() : [], n = tbChua + moi.length, b = $('soChuong');
+  b.textContent = n > 99 ? '99+' : n;
+  b.classList.toggle('an', !n);
+  b.classList.toggle('cam', !tbChua && !moi.some(d => (CANH[d.canh] || [])[1] === 'do'));
+  $('nutChuong').title = [tbChua && tbChua + ' việc chưa đọc', moi.length && moi.length + ' cảnh báo chưa xem'].filter(Boolean).join(' · ') || 'Thông báo';
+  if (navigator.setAppBadge) (tbChua ? navigator.setAppBadge(tbChua) : navigator.clearAppBadge()).catch(() => {});
 }
 const chTen = d => (CANH[d.canh] || [d.canh])[0];
-function baoChuong(ds) {
+function baoChuong() {
   const n = $('nutChuong'); n.classList.remove('rung'); void n.offsetWidth; n.classList.add('rung');
   if (chTieng() && amThanh) try {   // 2 tiếng "ting" ngắn
     const t = amThanh.currentTime;
@@ -3671,25 +3775,32 @@ function baoChuong(ds) {
       o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.25, t + d + .02);
       g.gain.exponentialRampToValueAtTime(.0001, t + d + .45); o.connect(g).connect(amThanh.destination); o.start(t + d); o.stop(t + d + .5); });
   } catch (_) { /* máy không phát được tiếng */ }
+}
+// Tài khoản không thuộc cơ sở nào (admin…) không nhận việc của bộ phận → khi đang mở app thì trình duyệt tự báo cảnh báo chung như trước.
+function baoChung(ds) {
   if ('Notification' in window && Notification.permission === 'granted') try {
     const tb = new Notification(ds.length === 1 ? 'Cảnh báo: ' + chTen(ds[0]) : ds.length + ' cảnh báo mới', {
       body: ds.slice(0, 4).map(d => d.ma + ' · ' + chTen(d)).join('\n'), tag: 'vh-chuong', icon: 'favicon.svg' });
-    tb.onclick = () => { window.focus(); tb.close(); moChuong(); };
-  } catch (_) { /* điện thoại cần cài app vào màn hình chính mới có thông báo */ }
+    tb.onclick = () => { window.focus(); tb.close(); if (!$('chPan')) { chTab = 'canh'; moChuong(); } };
+  } catch (_) { /* điện thoại không cho trang tự báo */ }
 }
 function moChuong(e) {
   if (e) e.stopPropagation();
   if ($('chPan')) { dongChuong(); return; }
-  const xem = chDaXem();
-  chMoiKhiMo = new Set(chDs.filter(d => !xem.has(chKhoa(d))).map(chKhoa));
+  if (!e && chTab) { /* mở đúng thẻ đã chọn */ } else chTab = !laTK() || (xemBC() && !tbChua && chMoi().length) ? 'canh' : 'toi';
   const p = document.createElement('div'); p.className = 'ch-pan'; p.id = 'chPan';
   p.style.top = Math.round($('nutChuong').getBoundingClientRect().bottom + 6) + 'px';
   p.addEventListener('click', ev => ev.stopPropagation());
-  document.body.appendChild(p); veChuongPan();
-  // mở chuông = đã xem hết cảnh báo đang có (chỉ giữ khoá còn hiệu lực)
-  localStorage.setItem('vh_ch_xem', JSON.stringify(chDs.map(chKhoa)));
-  veSoChuong([]);
-  if (vaiHT && Date.now() - chLuc > 30e3) taiChuong();
+  document.body.appendChild(p); moThe(chTab);
+}
+function moThe(k) {
+  chTab = k;
+  if (k === 'canh') {   // mở thẻ Cảnh báo = đã xem hết cảnh báo đang có (chỉ giữ khoá còn hiệu lực)
+    chMoiKhiMo = new Set(chMoi().map(chKhoa));
+    if (chDs.length) localStorage.setItem('vh_ch_xem', JSON.stringify(chDs.map(chKhoa)));
+  }
+  veSoChuong(); veChuongPan();
+  if (vaiHT && (Date.now() - chLuc > 15e3 || (k === 'canh' && !chTruoc))) taiChuong();
 }
 function dongChuong() { const p = $('chPan'); if (p) p.remove(); }
 document.addEventListener('click', () => dongChuong());
@@ -3697,14 +3808,25 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') dongChuong()
 window.addEventListener('hashchange', dongChuong);
 const truocDo = s => { const m = Math.round((Date.now() - Date.parse(s)) / 60e3);
   return isNaN(m) ? '' : m < 1 ? 'vừa xong' : m < 60 ? m + ' phút' : m < 24 * 60 ? Math.round(m / 60) + ' giờ' : gio(s); };
+function veToi() {
+  const tt = dayTT(), chua = tbDs.filter(x => !x.doc && !x.xong), roi = tbDs.filter(x => x.doc || x.xong);
+  const D = { chua: ['Bật để máy báo việc mới, cả khi khoá màn hình', 'Bật', batDay], chan: ['Thông báo đang bị chặn', 'Cách mở', cachMoTB], cai: [trongApp ? 'Mở app bằng trình duyệt để bật thông báo' : 'Cài app ra màn hình chính, mở từ đó để bật', 'Cách làm', () => { dongChuong(); caiApp(); }],
+    bat: ['Máy này đang nhận thông báo', 'Gửi thử', e => khoa(e.currentTarget, thuDay)], khong: ['Trình duyệt này không nhận được thông báo'] }[tt];
+  const dong = x => `<button class="ch-o${x.doc || x.xong ? '' : ' moi'}${x.xong ? ' xong' : ''}" data-tb="${x.id}"><i></i><span class="m">${esc(x.td)}</span><span class="t">${esc(truocDo(x.luc))}</span><span class="p">${esc([x.nd, x.xong && x.loai !== 'thu' ? 'Đã xong' : ''].filter(Boolean).join(' · '))}</span></button>`;
+  const h = (D ? `<div class="ch-bat${['bat', 'khong'].includes(tt) ? ' nhe' : ''}"><span>${D[0]}</span>${D[1] ? `<button class="nut nho${tt === 'bat' ? '' : ' dam'}" id="chDay">${D[1]}</button>` : ''}${xemBC() ? '<button class="nut nho" id="chAi">Ai đã bật</button>' : ''}</div>` : '')
+    + (tbDs.length ? '' : '<div class="ch-trong">Chưa có thông báo nào.</div>')
+    + (chua.length ? `<div class="ch-nhom"><b>Chưa đọc</b><button class="nut nho" id="chHet">Đọc hết</button></div>` + chua.map(dong).join('') : '')
+    + (roi.length ? `<div class="ch-nhom"><b>Đã đọc</b><span class="so">${roi.length}</span></div>` + roi.map(dong).join('') : '');
+  return { h, D };
+}
 function veChuongPan() {
   const p = $('chPan'); if (!p) return;
-  const coTB = 'Notification' in window, quyen = coTB ? Notification.permission : '';
-  let h = `<div class="ch-dau"><h3>Cảnh báo <span class="so">(${chDs.length})</span></h3>
-    <button class="nut nho" id="chTieng" title="Tiếng kêu khi có cảnh báo mới">${chTieng() ? 'Tắt tiếng' : 'Bật tiếng'}</button>
+  const toi = chTab === 'toi', cm = xemBC() ? chMoi().length : 0, cu = p.scrollTop, T = toi ? veToi() : null;
+  let h = `<div class="ch-dau">${laTK() ? `<div class="ch-tab"><button data-the="toi" class="${toi ? 'chon' : ''}">Việc của tôi${tbChua ? `<b>${tbChua}</b>` : ''}</button><button data-the="canh" class="${toi ? '' : 'chon'}">Cảnh báo${cm ? `<b>${cm}</b>` : ''}</button></div>` : '<h3>Cảnh báo</h3>'}
     <button class="nut-icon" onclick="dongChuong()" title="Đóng" style="width:32px;height:32px">✕</button></div>`;
-  if (coTB && quyen === 'default') h += `<div class="ch-bat"><span>Bật thông báo để máy hiện cảnh báo cả khi đang ở tab khác.</span><button class="nut nho dam" id="chBat">Bật</button></div>`;
-  else if (coTB && quyen === 'denied') h += `<div class="ch-bat"><span>Trình duyệt đang chặn thông báo của trang này — mở biểu tượng ổ khoá cạnh địa chỉ trang để cho phép.</span></div>`;
+  if (toi) h += T.h;
+  else {
+  h += `<div class="ch-bat nhe"><span>${chDs.length} cảnh báo đang mở</span><button class="nut nho" id="chTieng">${chTieng() ? 'Tắt tiếng' : 'Bật tiếng'}</button></div>`;
   if (!chDs.length) h += '<div class="ch-trong">Không có cảnh báo nào.</div>';
   CANH_THU.concat([...new Set(chDs.map(d => d.canh))].filter(c => !CANH_THU.includes(c))).forEach(c => {
     const ds = chDs.filter(d => d.canh === c); if (!ds.length) return;
@@ -3715,11 +3837,16 @@ function veChuongPan() {
         <span class="p">${esc([d.loai === 'vd' ? 'Vận đơn chưa gắn đơn' : (BUOC[d.buoc] || ''), d.chi, d.chi_nhanh].filter(Boolean).join(' · '))}</span>
       </button>`).join('') + (het ? '' : `<button class="ch-them" data-mo="${esc(c)}">Xem cả ${ds.length} ▶</button>`);
   });
-  p.innerHTML = h;
+  }
+  p.innerHTML = h; p.scrollTop = cu;
+  p.querySelectorAll('[data-the]').forEach(b => b.onclick = () => moThe(b.dataset.the));
+  p.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => { const x = tbDs.find(y => y.id === +b.dataset.tb); if (!x) return; if (!x.doc) docTb({ p_id: x.id }, y => y.id === x.id); if (x.ma) { dongChuong(); location.hash = '#/don/' + encodeURIComponent(x.ma); } });
+  if ($('chHet')) $('chHet').onclick = () => docTb({ p_het: true }, () => true);
+  if ($('chDay')) $('chDay').onclick = T.D[2];
+  if ($('chAi')) $('chAi').onclick = e => khoa(e.currentTarget, aiBat);
   p.querySelectorAll('[data-di]').forEach(b => b.onclick = () => { dongChuong(); location.hash = b.dataset.di; });
   p.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { chMo.add(b.dataset.mo); veChuongPan(); });
-  $('chTieng').onclick = () => { localStorage.setItem('vh_ch_tieng', chTieng() ? '0' : '1'); veChuongPan(); };
-  if ($('chBat')) $('chBat').onclick = () => Notification.requestPermission().then(veChuongPan);
+  if ($('chTieng')) $('chTieng').onclick = () => { localStorage.setItem('vh_ch_tieng', chTieng() ? '0' : '1'); veChuongPan(); };
 }
 veDau(); chay();
 </script>
