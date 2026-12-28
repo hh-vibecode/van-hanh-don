@@ -945,6 +945,61 @@ body:has(.ban-moi:not(.an)) .bao{transform:translate(-50%,-58px)}
 .ch-canh{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:6px 10px;align-items:center;font-size:14px}.ch-canh input[type=checkbox]{width:20px;height:20px;justify-self:center}
 .hop.rong{max-width:640px}
 @media (max-width:640px){.bc-kh{grid-template-columns:1fr 1fr}.bc-kh input:first-child{grid-column:1/-1}}
+/* ── 28/12 ĐIỆN THOẠI thoáng hơn (anh: "tối ưu lại giao diện app đt, đang hơi chật"). Chỉ ≤ 999px, máy tính giữ nguyên ── */
+.cai-bar{display:none}
+@media (max-width:999px){
+  .cai-bar:not(.an){display:flex;align-items:center;gap:10px;padding:8px 6px 8px 14px;background:#e8f0ff;color:#174db0;font-size:14px;font-weight:600;border-bottom:1px solid #c9dafa}
+  .cai-bar span{flex:1;min-width:0}.cai-bar .nut{min-height:38px;padding:6px 16px}.cai-bar .nut-icon{font-size:16px}
+  body:is(.co-ct,.chua-vao) .cai-bar{display:none}
+  body.tr-don .dau h1 b,#oDeXuat{display:none}
+  /* thẻ số các bước: thấp + hẹp hơn, thấy được 3 thẻ */
+  .b9{grid-auto-columns:max-content;padding:12px 12px 4px}
+  .b9 button{min-width:104px;border-top-width:5px;padding:7px 11px 6px;border-radius:10px}.b9 span{font-size:13px}.b9 span i{margin-right:5px}.b9 b,.b9 .cy b{font-size:20px;line-height:1.3}
+  .lo3{padding:10px 12px 12px}.pham-vi{margin:0 12px 12px}
+  /* nhãn trạng thái: 1 hàng vuốt ngang */
+  .so-lieu{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:12px 12px 8px!important;gap:8px}.so-lieu::-webkit-scrollbar{display:none}
+  .so-lieu>.sl-o{min-height:40px}.so-lieu>.sl-o.t-do{order:-1}
+  .bo-loc{padding:6px 12px 12px!important}
+  .bo-loc:has(#gvKy):not(:has(#gvKy option[value="tuy"]:checked)) .bl-ngay{display:none!important}
+  .bo-loc:not(:has(.bl-them)):not(:has(#gvKy)) .bl-gd{grid-column:1/-1}
+  /* thanh đầu phiếu (dính trên cùng): 2 hàng — mã + nhãn vuốt ngang · khách + tổng tiền */
+  .phieu-dau{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 10px}.phieu-dau>.nut{grid-row:1/3}.phieu-dau .pd-1{display:contents}
+  .phieu-dau .pd-so{grid-column:2/-1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.phieu-dau .pd-so::-webkit-scrollbar{display:none}.phieu-dau .pd-so>*{flex:none}
+  .phieu-dau .pd-1>.mo{grid-column:2;grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .phieu-dau .pd-tien{grid-column:3;grid-row:2}.phieu-dau .pd-tien span{display:none}.phieu-dau .pd-tien b{font-size:15.5px}
+  /* phiếu: bước đã thu gọn còn 2 dòng, số bước nằm cùng hàng tên */
+  .pc-buoc.thu .pc-moc{grid-template-columns:30px auto minmax(0,1fr) 18px;border-width:1px;padding:9px 12px;gap:3px 10px}
+  .pc-buoc.thu .pc-moc .bs{grid-row:1;grid-column:3;text-align:right;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pc-buoc.thu .pc-mui{grid-column:4}
+  .pc-buoc.thu .pc-moc .bt{grid-row:1;grid-column:2;font-size:15px}
+  .pc-buoc.thu .pc-moc .bx{grid-row:2;grid-column:2/4;margin-top:0}
+  .pc-moc .bt{font-size:15.5px}.pc-kh{padding:14px 12px}
+  .hang-nut:has(.nut.to.dam) .nut.to.dam{flex:1 1 100%;order:-1}
+}
+@media (max-width:640px){
+  /* thẻ đơn: mã + trạng thái · khách · cơ sở, rồi 4 ô chính. Ngày tạo (đã có thanh ngày), bàn giao, cước xem trong phiếu */
+  .b13-o{padding:0 12px}
+  .b13 tr.d{gap:9px 14px;padding:13px 14px;margin-bottom:12px;border-radius:14px}
+  .b13 :is(.x2,.x9,.x11){display:none!important}
+  .b13 tr.d :is(td.x4,td.x5){grid-column:1/-1;display:flex!important;align-items:baseline;gap:8px}.b13 tr.d td.x5{margin-top:-6px}
+  .b13 :is(.x4,.x5) .nh13{display:none}.b13 :is(.x4,.x5) .c1{flex:0 1 auto;min-width:0}.b13 .x4 .c1{font-size:15.5px;font-weight:700}.b13 .x5 .c1{font-size:13.5px;font-weight:600;color:#475266;flex:none}
+  .b13 :is(.x4,.x5) .c2{flex:0 1 auto;min-width:0;font-size:13.5px}.b13 .x4 .c2{flex-shrink:0;max-width:45%}
+  .b13 .c2:empty{display:none}.b13 .x3:has(.ma-dai){padding:0!important}.b13 .x3 .ma-dai{font-size:15px}
+  .b13 .x13:has(.nut-v.xem){grid-template-columns:1fr}.b13 .x13:has(.nut-v.xem):has(.c2:empty){display:none!important}.b13 .x13 .nut-v.xem{display:none}
+  .b13 .x13:has(.c2:empty){grid-template-columns:1fr}
+  .b13 tr.ng{margin:0 -12px 12px}
+  .ng-o{padding:7px 12px;gap:2px 6px}.ng-o .ng-tl{order:1;padding:0;gap:8px;font-size:12.5px}.ng-tl u{width:44px}.ng-tl b{min-width:0}
+  .ng-o button{order:2;padding:6px 9px}.ng-o .ng-ngay{order:0;padding-left:2px}.ng-o button.k-xam:not(.chon){display:none}
+  /* vận đơn: mã đơn + cơ sở xếp dọc bên phải */
+  .ds.bang.vd .dong{padding:14px!important;gap:6px 12px!important;align-items:start}
+  .ds.bang.vd .c-dh{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  /* giao vận */
+  .gv-tab{padding:12px 12px 0}.gv-tab button{min-height:46px;line-height:1.25}.gv-ds{padding:0 12px 12px}
+  .gv-dong{padding:13px 14px;margin-bottom:10px;border-radius:12px;gap:8px 10px}
+  .gv-dong:has(.gv-gio>.phu:only-child){grid-template-columns:minmax(0,1fr) auto}
+  .gv-dong:has(.gv-gio>.phu:only-child) .gv-gio{display:none}
+  .gv-dong:has(.gv-gio>.phu:only-child) .gv-nd{grid-column:1/-1}.gv-dong:has(.gv-gio>.phu:only-child) .gv-ng{grid-column:1}.gv-dong:has(.gv-gio>.phu:only-child) .gv-so:last-child{grid-column:2}
+}
 </style>
 </head>
 <body>
@@ -997,6 +1052,7 @@ body:has(.ban-moi:not(.an)) .bao{transform:translate(-50%,-58px)}
     <button class="nut-icon chuong can-vai" id="nutChuong" onclick="moChuong(event)" title="Cảnh báo" aria-label="Cảnh báo"><svg class="ic"><use href="#icChuong"/></svg><b id="soChuong" class="an"></b></button>
     <span id="nutChinh"></span>
   </div>
+  <div class="cai-bar an" id="caiBar"><span>Đưa app ra màn hình chính</span><button type="button" class="nut dam" onclick="caiApp()">Cài app</button><button type="button" class="nut-icon" onclick="anCai()" aria-label="Ẩn">✕</button></div>
   <div class="hai"><div class="o-trai"><div class="khung" id="trang"></div></div><div class="o-ben"><div class="khung" id="ben"></div></div></div>
 </div>
 </div>
@@ -1087,6 +1143,8 @@ function chiaDeu(el) {
   el.style.paddingRight = (goc + lo) + 'px';
 }
 const theSo = (ds, chon) => `<div class="so-lieu">${ds.map(([k, t, n, m]) => `<button class="sl-o t-${m} ${chon === k ? 'chon' : ''}" data-k="${k}"><span>${esc(t)}</span><b>${so(n || 0)}</b></button>`).join('')}</div>`;
+// Điện thoại: hàng nhãn vuốt ngang → đưa nhãn đang chọn vào tầm nhìn sau mỗi lần vẽ lại.
+function cuonChon(id) { const h = $(id).querySelector('.so-lieu'), c = h && h.querySelector('.chon'); if (c && h.scrollWidth > h.clientWidth) h.scrollLeft = c.offsetLeft - h.offsetLeft - (h.clientWidth - c.offsetWidth) / 2; }
 function bao(msg, loi) {
   const e = document.createElement('div'); e.className = 'bao' + (loi ? ' loi' : ''); e.textContent = msg;
   document.body.appendChild(e); setTimeout(() => e.remove(), loi ? 6000 : 3000);
@@ -1208,8 +1266,24 @@ function veDau() {
   for (const i of ['sbMk', 'sbNhomTk']) $(i).classList.toggle('an', !laTK());
   $('sbRa').textContent = laTK() ? 'Đăng xuất' : 'Thoát mã chung';
   $('ddTen').textContent = ten ? ten.trim().split(/\s+/).pop() : 'Tài khoản';
-  batChuong();
+  batChuong(); veCai();
 }
+// Cài app ra màn hình chính (anh 28/12: "thêm nút cài đặt, chỉ hiện khi đăng nhập qua web đt, đỡ nhiều nút với web pc").
+// Chỉ trình duyệt điện thoại + đã đăng nhập + chưa mở từ app đã cài. Android: hộp cài của Chrome. iPhone / trình duyệt trong Zalo, Facebook: không có hộp cài → hiện cách làm.
+let hopCai = null;
+const laDT = /Android.*Mobile|iPhone|iPod/.test(navigator.userAgent), laIOS = /iPhone|iPod/.test(navigator.userAgent), trongApp = /Zalo|FBAN|FBAV/.test(navigator.userAgent);
+const caiDuoc = () => laDT && !!vaiHT && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
+function veCai() { $('caiBar').classList.toggle('an', !(caiDuoc() && (hopCai || laIOS || trongApp) && !localStorage.getItem('vh_an_cai'))); }
+function anCai() { localStorage.setItem('vh_an_cai', '1'); veCai(); bao('Cần cài lại thì vào mục Tài khoản'); }
+async function caiApp() {
+  if (hopCai) { const h = hopCai; hopCai = null; h.prompt(); await h.userChoice.catch(() => null); veCai(); return; }
+  const b = trongApp ? ['Bấm nút ⋯ hoặc ⋮ ở góc trên', laIOS ? 'Chọn mở bằng Safari' : 'Chọn mở bằng Chrome', 'Đăng nhập rồi bấm lại Cài app']
+    : laIOS ? ['Bấm nút Chia sẻ của trình duyệt (ô vuông có mũi tên lên)', 'Chọn Thêm vào MH chính, rồi bấm Thêm'] : ['Bấm nút ⋮ của Chrome', 'Chọn Thêm vào màn hình chính hoặc Cài đặt ứng dụng'];
+  hop(`<h2>Cài app</h2><ol style="margin:0;padding-left:22px;font-size:16px;line-height:1.7">${b.map(x => `<li>${x}</li>`).join('')}</ol>
+    <div class="hang-nut"><button class="nut dam to" onclick="dongHop()">Đã hiểu</button></div>`);
+}
+if (laDT) window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); hopCai = e; veCai(); });
+window.addEventListener('appinstalled', () => { hopCai = null; $('caiBar').classList.add('an'); if (laDT) bao('Đã cài app ra màn hình chính'); });
 // ☰ trên máy tính: thu menu trái về cột biểu tượng (nhớ trên máy).
 function thuSb(e) { if (trai === 'don' && rong()) { if (e) e.stopPropagation(); document.body.classList.toggle('sb-mo'); return; } localStorage.setItem('vh_sb_ghim', document.body.classList.toggle('sb-ghim') ? '1' : ''); }   // ☰ = ghim menu mở / thả về cột biểu tượng
 localStorage.removeItem('vh_sb');   // cờ "thu menu" cũ — từ 15/12 mặc định đã thu
@@ -1219,12 +1293,14 @@ function moMenu() {
   hop(`<h2>${esc(laTK() ? tk.ten : 'Vào bằng mã chung')}</h2>
     <div class="mo">${laTK() ? esc(tk.nick) + ' · ' + esc(VAI_TK[tk.vai] || '') : (tenKho ? 'Tên trên máy này: ' + esc(tenKho) : '')}</div>
     <div class="menu">
+      ${caiDuoc() ? '<button class="nut" id="mCai">Cài app ra màn hình chính</button>' : ''}
       ${xemBC() ? '<button class="nut" id="mBc">Báo cáo cuối ngày</button>' : ''}
       ${ghiDuoc() ? '<button class="nut" id="mBk">In bảng kê bàn giao</button>' : ''}
       ${laQT() ? '<button class="nut" id="mCh">Mốc cảnh báo</button><button class="nut" id="mTk">Tài khoản & mã chung</button><button class="nut" id="mNs">Danh sách nhân sự</button>' : ''}
       ${laTK() ? '<button class="nut" id="mMk">Đổi mật khẩu</button>' : ''}
       <button class="nut" id="mThoat">${laTK() ? 'Đăng xuất' : 'Thoát mã chung'}</button>
     </div>`);
+  if ($('mCai')) $('mCai').onclick = () => { dongHop(); caiApp(); };
   if ($('mBc')) $('mBc').onclick = () => { dongHop(); location.hash = '#/bc'; };
   if ($('mBk')) $('mBk').onclick = () => { dongHop(); moBangKe(); };
   if ($('mCh')) $('mCh').onclick = moCauHinh;
@@ -1544,7 +1620,9 @@ async function taiDanhSach() {
   chon('oTt', 'Trạng thái', the.map(([k, s, t]) => [k, `${s} ${t} (${n(k)})`]).concat([['dang_giao', '07 hãng đang chở'], ['da_giao', '07 hãng báo đã giao'], ['mot_phan', 'Giao một phần'], ['-', ''], ['chu_y', `Cần chú ý (${r.chu_y || 0})`], ['van_de', 'Phát sinh sự cố'], ['hoan', `Hoàn hàng (${n('hoan')})`], ['huy', `Đã huỷ (${n('huy')})`], ['-', ''],
     ['cod:chua_thu', 'COD chưa thu'], ['cod:con_no', 'COD khách còn nợ'], ['cod:cho_ds', 'COD chờ đối soát'], ['cod:da_ds', 'COD đã đối soát'], ['cod:lech', 'COD chênh lệch'], ['-', ''], ['l:nb', 'Điều chuyển nội bộ'], ['l:giao', 'Chỉ đơn giao đi']]), loc.loai === 'nb' ? 'l:nb' : loc.chiGiao ? 'l:giao' : loc.buoc);
   $('oDeXuat').innerHTML = ghiDuoc() && coBp('kd', 'kho') ? '<button type="button" class="nut vang" onclick="moLenDon()">+ Đề xuất đơn mới</button>' : '';
-  $('nutChinh').innerHTML = laQL() ? '<button type="button" class="nut vang" onclick="location.hash=\'#/bc\'">Báo cáo cuối ngày</button>' : '';
+  // điện thoại: nút đề xuất lên thanh đầu; Báo cáo cuối ngày nằm trong mục Tài khoản
+  $('nutChinh').innerHTML = (laQL() ? '<button type="button" class="nut vang v-rong" onclick="location.hash=\'#/bc\'">Báo cáo cuối ngày</button>' : '')
+    + (ghiDuoc() && coBp('kd', 'kho') ? '<button type="button" class="nut vang v-hep" onclick="moLenDon()">+ Đề xuất</button>' : '');
   // phạm vi: Cần chú ý gồm cả đơn cũ ngoài kỳ; bấm chỉ tiêu trên thanh ngày; tìm kiếm ở mọi ngày
   const CHI = { tat: 'tất cả đơn', cho_dong: 'chờ đóng', cho_giao: 'chờ giao xe', chua_du: 'chưa xuất đủ', qua_han: 'quá hạn' };
   const pv = loc.ngay ? ['th', `Ngày ${ngayVi(loc.ngay)}: ${CHI[loc.chi] || ''} (${r.tong || 0} đơn)`] : loc.buoc === 'chu_y' ? ['', `Cần chú ý ở mọi ngày tạo: ${r.chu_y || 0} đơn, gồm ${r.chu_y_ngoai || 0} đơn tạo ngoài kỳ ${chuKy()}`] : loc.tim ? ['th', `Tìm "${loc.tim}" ở mọi ngày tạo: ${r.tong || 0} đơn`] : null;
@@ -1617,6 +1695,7 @@ async function taiGiaoVan() {
   if (moi) { $('gvTab').innerHTML = TAB_GV.map(([k, t]) => `<button type="button" data-lv="${k}" class="${locGV.lv === k ? 'chon' : ''}">${t}<b class="so">${(r.loai || {})[k] || 0}</b></button>`).join(''); $('gvTab').querySelectorAll('button').forEach(x => x.onclick = () => { locGV.lv = x.dataset.lv; locGV.tt = ''; taiGiaoVan(); }); }
   $('gvSo').innerHTML = moi ? theSo([['', 'Tất cả', r.tong, 'tat']].concat(Object.entries(TT_GV2).map(([k, [t, m]]) => [k, t, dm[k], m])), locGV.tt) : theSo([['', 'Tất cả', r.tong, 'tat'], ['chua_hen', 'Chưa hẹn giờ', dm.chua_hen, dm.chua_hen ? 'cam' : 'xam'], ['qua_hen', 'Quá giờ hẹn', dm.qua_hen, dm.qua_hen ? 'do' : 'xam'],
     ['cho', 'Chờ xuất đi', dm.cho, 'vang'], ['dang', 'Đang đi giao', dm.dang, 'duong'], ['xong', 'Đã giao', dm.xong, 'la']], locGV.tt);
+  cuonChon('gvSo');
   $('gvSo').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { locGV.tt = x.dataset.k; taiGiaoVan(); });
   const ng = r.nguoi || [];
   if (locGV.nguoi && !ng.some(x => x.ten === locGV.nguoi)) ng.push({ ten: locGV.nguoi, so: 0 });
@@ -3003,6 +3082,7 @@ async function taiNhatTin() {
   $('ntSo').innerHTML = theSo([['', 'Tổng vận đơn', tat, 'tat'], ['chu_y', 'Cần chú ý', r.chu_y, r.chu_y ? 'do' : 'xam'],
     ['chua_gan', 'Chưa gắn đơn', r.chua_gan, r.chua_gan ? 'cam' : 'xam'], ['cho_lay', 'Chờ lấy hàng', dem.cho_lay, 'vang'],
     ['dang_xl', 'Đang xử lý', xl, 'duong'], ['da_giao', 'Giao thành công', dem.da_giao, 'la']], locNT.nhom);
+  cuonChon('ntSo');
   const TT_HANG = [['cho_lay', 'Chờ lấy hàng'], ['dang_di', 'Đang vận chuyển'], ['dang_giao', 'Đang giao hàng'], ['su_co', 'Sự cố / không phát được'],
     ['chua_thay', 'Hãng chưa thấy mã'], ['da_giao', 'Đã giao hàng'], ['hoan', 'Hoàn'], ['huy', 'Huỷ']];
   $('ntTt').innerHTML = '<option value="">Tất cả trạng thái</option>' + TT_HANG.map(([k, t]) => `<option value="${k}" ${locNT.nhom === k ? 'selected' : ''}>${esc(t)} (${dem[k] || 0})</option>`).join('');

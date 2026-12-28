@@ -267,7 +267,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   App Kế toán vẫn đang tính theo ghi chú Kiot — **phiên Kế toán phải tự đổi sang đọc view này** (repo khác, em không sửa).
 
 ## 3p. Cài lên màn hình chính — PWA (22/12/2026 — `manifest.json`, `sw.js`, `icon-*.png`, `index.html`)
-- Lưu vào màn hình chính thì mở toàn màn hình, đúng logo THT. Nút "Thêm vào màn hình chính" là của trình duyệt; trang KHÔNG có nút cài riêng.
+- Lưu vào màn hình chính thì mở toàn màn hình, đúng logo THT. Nút "Thêm vào màn hình chính" là của trình duyệt; từ 28/12 có thêm thanh "Cài app" (`caiBar`) + nút trong mục Tài khoản: chỉ trình duyệt điện thoại, đã đăng nhập, chưa mở từ app đã cài. Android mở hộp cài của Chrome; iPhone / trình duyệt trong Zalo, Facebook hiện cách làm. Bấm ✕ thì thanh ẩn hẳn trên máy đó.
 - `sw.js` chỉ lưu khung app (trang, icon, logo); không lưu dữ liệu đơn / khách / ảnh. Có mạng luôn lấy bản mới; mất mạng hoặc quá 6 giây mới dùng bản đã lưu.
 - Đổi danh sách tệp lưu trong `sw.js` thì tăng số ở `KHO` (`vh-khung-1` → `-2`). Tiền tố bắt buộc `vh-khung-` vì tên miền dùng chung với app khác.
 - Chưa làm: thông báo đẩy, xem đơn khi mất mạng.
@@ -338,6 +338,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- Giao diện điện thoại mới + nút Cài app (28/12): chưa thử iPhone / Android thật.
 - Góp ý Thinh Ho 25/12 (mục 3s): mới thử bằng đơn giả lập và chạy thử máy chủ rồi huỷ; chưa thử điện thoại thật, chưa có đơn thật đi hết.
 - Đăng ký vào quy ước Supabase (25/12): không có bảng / hàm mới, chỉ thêm khoá trong `vh_don.ct`.
 - Luồng cửa hàng tự vận chuyển (mục 3s): chưa có đơn thật nào đi hết, chưa thử điện thoại thật (chụp ảnh Timemark, tải ảnh qua 4G).
@@ -364,6 +365,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **28/12/2026** — Điện thoại thoáng hơn (khối CSS cuối `index.html`, chỉ ≤ 999px) + nút Cài app (mục 3p). Thẻ đơn bỏ Ngày tạo / Bàn giao / Cước và nút "Xem" (bấm thẻ để mở); nút Đề xuất lên thanh đầu, Báo cáo cuối ngày vào mục Tài khoản; nhãn trạng thái 1 hàng vuốt ngang; thanh đầu phiếu 153 → 77px. Thử Chrome ẩn 390 + 360px với dữ liệu thật đọc trong giao dịch huỷ. CHƯA thử máy thật.
 - **25/12/2026 Thinh Ho (anh gửi 4 ảnh)**: gửi chành xe thêm bước điều chuyển, người đóng hàng chia theo cơ sở + bỏ Kế toán, thêm người gửi hàng, mục 6 "Kế toán đặt vận chuyển" → "Đặt vận chuyển"; giao trực tiếp: người giao chia 3 cơ sở + bỏ Kế toán, ảnh ở mục 7 và 8, khách trả tiền mặt / chuyển khoản / chưa thanh toán có giờ phút → mục 3s.
 - **23/12/2026 Thinh Ho (anh gửi ảnh, khoanh 9 thẻ bước): "Cột màu hiển thị rộng hơn 1 chút để nhìn dễ dàng hơn"** → vạch màu trên thẻ 4px → 11px, số và chữ to hơn; điện thoại thẻ rộng hơn để đủ tên bước.
 - **23/12/2026 Thinh Ho (anh gửi ảnh): "Chỉnh thêm hiển thị rõ cột và hàng bằng nét nữa là hoàn chỉnh"** → bảng 13 cột có nét kẻ dọc + ngang, nét đậm hơn sau cột Mã đơn (hết phần cố định). Điện thoại dạng thẻ giữ nguyên.
