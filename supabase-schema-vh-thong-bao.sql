@@ -229,7 +229,7 @@ declare v text := vh__vai(p_ma);
 begin
   if v is null or v = 'khoa' then return vh__loi_vai(v, p_ma); end if;
   if not vh__co_bp('ql') then return jsonb_build_object('loi', 'Chỉ Quản lý / Quản trị xem được'); end if;
-  return jsonb_build_object('dong', (select jsonb_agg(jsonb_build_object('ten', t.ten, 'dv', n.don_vi, 'vai', t.vai, 'may', (select string_agg(distinct coalesce(y.may, 'Máy khác'), ', ') from vh_day y where y.nick = t.nick), 'ok', (select max(ok_luc) from vh_day y where y.nick = t.nick)) order by n.thu_tu nulls last, t.ten)
+  return jsonb_build_object('dong', (select jsonb_agg(jsonb_build_object('ten', t.ten, 'dv', n.don_vi, 'vai', t.vai, 'may', (select string_agg(distinct coalesce(y.may, 'Máy khác'), ', ') from vh_day y where y.nick = t.nick), 'ok', (select max(ok_luc) from vh_day y where y.nick = t.nick), 'tt', (select z.tt from vh_day_tt z where z.nick = t.nick)) order by n.thu_tu nulls last, t.ten)
     from vh_tk t left join vh_nhan_su n on n.ten = t.ten and n.dang_lam where not t.khoa));
 end $$;
 
@@ -245,3 +245,16 @@ create constraint trigger vh_tb_don after insert or update of buoc, ct, van_de, 
 drop trigger if exists vh_tb_canh on vh_canh_so;
 create constraint trigger vh_tb_canh after update of nguoi, xl_luc on vh_canh_so deferrable initially deferred for each row execute function vh__tb_tg();
 select cron.schedule('vh-tb-quet', '1-59/5 * * * *', 'select public.vh__tb_quet()');   -- cả ngày; ngoài giờ làm thì "quá hạn" tự đợi tới giờ làm
+
+-- Máy chưa bật được: ghi lại vì sao (mở bằng Safari, đã chặn, lỗi gì) để Quản lý xem ở "Ai đã bật" và để dò lỗi. Mỗi tài khoản giữ lần cuối.
+create table if not exists vh_day_tt (nick text primary key, tt text not null, may text, nd text, luc timestamptz not null default now());
+alter table vh_day_tt enable row level security; revoke all on vh_day_tt from anon, authenticated;
+create or replace function vh_day_bao(p_ma text, p_tt text, p_may text, p_nd text default null) returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare v text := vh__vai(p_ma); u text;
+begin
+  if v is null or v = 'khoa' then return vh__loi_vai(v, p_ma); end if; u := vh__tb_toi(); if u is null then return jsonb_build_object('ok', false); end if;
+  if p_tt not in ('chua', 'chan', 'cai', 'khong', 'loi', 'bat', 'sau') then return jsonb_build_object('ok', false); end if;
+  insert into vh_day_tt (nick, tt, may, nd) values (u, p_tt, left(p_may, 20), left(p_nd, 200)) on conflict (nick) do update set tt = excluded.tt, may = excluded.may, nd = excluded.nd, luc = now();
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function vh_day_bao(text, text, text, text) from public; grant execute on function vh_day_bao(text, text, text, text) to anon, authenticated;

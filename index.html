@@ -1031,6 +1031,31 @@ em:is(.rong,.hep){font-style:normal}
   .gv-dong:has(.gv-gio>.phu:only-child) .gv-gio{display:none}
   .gv-dong:has(.gv-gio>.phu:only-child) .gv-nd{grid-column:1/-1}.gv-dong:has(.gv-gio>.phu:only-child) .gv-ng{grid-column:1}.gv-dong:has(.gv-gio>.phu:only-child) .gv-so:last-child{grid-column:2}
 }
+/* Hướng dẫn trong app (28/12) */
+.hd h2,.hd h3{margin:0;line-height:1.3}.hd-loc{display:flex;gap:4px;background:#e8ecf3;border-radius:10px;padding:3px}
+.hd-loc button{flex:1 1 auto;min-width:0;min-height:36px;border:0;border-radius:8px;background:none;padding:0 4px;font-size:13px;font-weight:600;color:var(--nhat);cursor:pointer;white-space:nowrap}.hd-loc button.chon{background:#fff;color:var(--tht);box-shadow:0 1px 3px rgba(17,28,51,.18)}
+.hd .hd-nhom{font-size:15px;margin:18px 2px 8px}.hd-ds{background:#fff;border:1px solid var(--vien);border-radius:12px;overflow:hidden}
+.hd-ds a{display:flex;align-items:center;gap:10px;padding:11px 12px;text-decoration:none;border-top:1px solid #eef1f6}.hd-ds a:first-child{border-top:0}.hd-ds a:hover{background:#f7f9fc}.hd-ds a u{text-decoration:none;color:#9aa3b2;font-size:16px}
+.hd-ds a i{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}.hd-ten{flex:1;min-width:0}.hd-ten b{display:block;font-size:15px;line-height:1.3}.hd-ten span{display:block;font-size:13px;color:var(--nhat);line-height:1.35}
+.hd-vs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.hd-v{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.hd :is(.all){background:#e5e7eb;color:#374151}.hd :is(.kd){background:#fef3c7;color:#92400e}.hd :is(.kho){background:#dbeafe;color:#1d4ed8}.hd :is(.kt){background:#dcfce7;color:#166534}.hd :is(.ql){background:#ede9fe;color:#6d28d9}
+.hd-dau{display:flex;align-items:center;gap:10px;margin-bottom:14px}.hd-dau h2{flex:1;min-width:0;font-size:20px}.hd-ve{flex:none;display:grid;place-items:center;text-decoration:none;background:#fff;border:1px solid var(--vien)}
+.hd-phan{display:grid;gap:14px}.hd-phan section{background:#fff;border:1px solid var(--vien);border-radius:14px;padding:14px;min-width:0}.hd h3{font-size:16px;margin-bottom:10px}
+.hd-b{list-style:none;counter-reset:a;margin:0 0 14px;padding:0;display:grid;gap:9px}.hd-b li{counter-increment:a;position:relative;padding-left:34px;font-size:16px;line-height:1.45;min-height:24px}.hd-b li:before,.hd-nho p i{content:counter(a);width:24px;height:24px;border-radius:50%;background:#e11d48;color:#fff;font-weight:700;font-size:13px;font-style:normal;display:grid;place-items:center}.hd-b li:before{position:absolute;left:0;top:0}
+.hd-anh{max-width:320px;border:5px solid #1f2937;border-radius:20px;overflow:hidden;background:#1f2937}.hd-anh img{display:block;width:100%;border-radius:15px}.hd-anh.rong-anh{max-width:none;border-width:2px;border-radius:10px}.hd-anh.rong-anh img{border-radius:8px}
+.hd-anh.ve{border:0;background:none;max-width:280px}.hd-anh.ve img{border-radius:0}.hd-nho{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.hd-nho p{display:flex;gap:8px;align-items:center;margin:0 0 8px;font-size:15px;font-weight:600;line-height:1.3;min-height:40px}.hd-nho p i{flex:none}.hd-nho img{display:block;width:100%;max-width:240px}.hd-phu{margin:10px 0 0;font-size:15px;color:var(--nhat)}
+.hd-luu{margin-top:14px;background:#fff7dc;border:1px solid #f2d27a;border-radius:12px;padding:11px 14px;font-size:15px;line-height:1.5}.hd-bai>h3{margin-top:18px}
+.hd-bang,.hd-hoi{display:grid;gap:8px}.hd :is(.hd-bang,.hd-hoi)>div{background:#fff;border:1px solid var(--vien);border-radius:12px;padding:11px 14px}.hd :is(.hd-bang,.hd-hoi) b{display:block;font-size:16px;line-height:1.35}.hd :is(.hd-bang,.hd-hoi) span{display:block;font-size:15px;line-height:1.45;color:#374151;margin-top:2px}.hd-hoi b{color:var(--tht)}
+.hd-chuyen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.hd-chuyen .nut{display:block;text-decoration:none;text-align:left;padding:9px 13px;font-size:15px;line-height:1.3}.hd-chuyen a:last-child{text-align:right}.hd-chuyen small{display:block;font-size:12px;font-weight:600;color:var(--nhat)}
+@media (min-width:1000px){
+  .hd{display:grid;grid-template-columns:380px minmax(0,1fr);gap:20px;height:calc(100vh - 90px)}.hd-trai,.hd-bai{overflow-y:auto;min-height:0;padding-bottom:20px}.hd-bai{max-width:980px;padding-right:6px}.hd-ve{display:none}
+  .hd-trai{padding-right:6px}.hd-ds a.chon{background:#eaf1ff}.hd-ds a.chon b{color:var(--tht)}.hd-phan.doi{grid-template-columns:1fr 1fr;align-items:start}.hd-bang{grid-template-columns:1fr 1fr}
+}
+@media (max-width:999px){
+  .hd.dang-doc .hd-trai,.hd:not(.dang-doc) .hd-bai{display:none}.hd-dau h2{font-size:17px}.hd .hd-nhom{font-size:17px}.hd-ten b{font-size:16px}.hd-anh{max-width:340px;margin:0 auto}.hd-anh.rong-anh{max-width:none}
+  .hd-nho{grid-template-columns:1fr 1fr;gap:16px 12px}
+  body:has(.hd.dang-doc) .dau .tim-o{display:none}
+}
 /* ── 28/12 CỠ CHỮ CHUẨN APP ĐIỆN THOẠI (anh: "kích cỡ chữ cho về chuẩn của app đt hết"). Chỉ dùng: 17 tiêu đề · 16 nội dung chính, nút, ô nhập (dưới 16 iPhone tự phóng to) · 15 nội dung phụ · 13 chú thích · 12 nhãn · 11 thanh đáy, nhãn bộ phận. Không thêm cỡ lẻ. ── */
 @media (max-width:999px){
   body :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important}
@@ -1073,6 +1098,7 @@ em:is(.rong,.hep){font-style:normal}
   <symbol id="icThang" viewBox="0 0 24 24"><path d="M3.5 5.5h17v15h-17zM3.5 10h17M9.2 10v10.5M14.8 10v10.5M3.5 15.2h17M8 3v4M16 3v4"/></symbol>
   <symbol id="icThuMuc" viewBox="0 0 24 24"><path d="M3 6.5h6.5l2 2.2H21v10.8H3z"/></symbol>
   <symbol id="icBc" viewBox="0 0 24 24"><path d="M5 3.5h14v17H5zM8.5 16v-4M12 16V8M15.5 16v-2.5"/></symbol>
+  <symbol id="icSach" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 4.8v13.4c3.5-.3 6.5.2 8.5 1.8 2-1.6 5-2.1 8.5-1.8V4.8C17 4.5 14 5 12 6.5zM12 6.5V20"/></symbol>
   <symbol id="icTim" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol></defs></svg>
 <div class="app">
 <aside class="sb" id="sb">
@@ -1084,6 +1110,7 @@ em:is(.rong,.hep){font-style:normal}
     <a href="#/gv" data-k="gv" title="Giao vận nội bộ"><svg class="ic"><use href="#icLich"/></svg><span class="chu">Giao vận nội bộ</span></a>
     <a href="#/lich" data-k="li" title="Lịch Chạy Đơn"><svg class="ic"><use href="#icThang"/></svg><span class="chu">Lịch Chạy Đơn</span></a>
     <a href="#/bc" data-k="bc" id="sbBc" class="an" title="Báo cáo cuối ngày"><svg class="ic"><use href="#icBc"/></svg><span class="chu">Báo cáo cuối ngày</span></a>
+    <a href="#/hd" data-k="hd" title="Hướng dẫn"><svg class="ic"><use href="#icSach"/></svg><span class="chu">Hướng dẫn</span></a>
     <div class="sb-nhom chu" id="sbNhomTk">Tài khoản</div>
     <button id="sbBk" class="an" onclick="moBangKe()" title="In bảng kê bàn giao"><svg class="ic"><use href="#icDon"/></svg><span class="chu">In bảng kê bàn giao</span></button>
     <button id="sbCh" class="an" onclick="moCauHinh()" title="Mốc cảnh báo"><svg class="ic"><use href="#icChuong"/></svg><span class="chu">Mốc cảnh báo</span></button>
@@ -1356,7 +1383,7 @@ function anCai() {
 async function caiApp() {
   if (hopCai) { const h = hopCai; hopCai = null; h.prompt(); await h.userChoice.catch(() => null); veCai(); return; }
   const b = trongApp ? ['Bấm nút ⋯ hoặc ⋮ ở góc trên', laIOS ? 'Chọn mở bằng Safari' : 'Chọn mở bằng Chrome', 'Đăng nhập rồi bấm lại Cài app']
-    : laIOS ? ['Bấm nút Chia sẻ của trình duyệt (ô vuông có mũi tên lên)', 'Chọn Thêm vào MH chính, rồi bấm Thêm'] : ['Bấm nút ⋮ của Chrome', 'Chọn Thêm vào màn hình chính hoặc Cài đặt ứng dụng'];
+    : laIOS ? ['Bấm nút Chia sẻ của trình duyệt (ô vuông có mũi tên lên)', 'Chọn Thêm vào MH chính, rồi bấm Thêm', 'Mở app từ biểu tượng mới, đăng nhập, bấm Bật thông báo'] : ['Bấm nút ⋮ của Chrome', 'Chọn Thêm vào màn hình chính hoặc Cài đặt ứng dụng'];
   hop(`<h2>Cài app</h2><ol style="margin:0;padding-left:22px;font-size:16px;line-height:1.7">${b.map(x => `<li>${x}</li>`).join('')}</ol>
     <div class="hang-nut"><button class="nut dam to" onclick="dongHop()">Đã hiểu</button></div>`);
 }
@@ -1372,6 +1399,7 @@ function moMenu() {
     <div class="mo">${laTK() ? esc(tk.nick) + ' · ' + esc(VAI_TK[tk.vai] || '') : (tenKho ? 'Tên trên máy này: ' + esc(tenKho) : '')}</div>
     <div class="menu">
       ${caiDuoc() ? '<button class="nut" id="mCai">Cài app ra màn hình chính</button>' : ''}
+      <button class="nut" id="mHd">Hướng dẫn</button>
       ${xemBC() ? '<button class="nut" id="mBc">Báo cáo cuối ngày</button>' : ''}
       ${ghiDuoc() ? '<button class="nut" id="mBk">In bảng kê bàn giao</button>' : ''}
       ${laQT() ? '<button class="nut" id="mCh">Mốc cảnh báo</button><button class="nut" id="mTk">Tài khoản & mã chung</button><button class="nut" id="mNs">Danh sách nhân sự</button>' : ''}
@@ -1379,6 +1407,7 @@ function moMenu() {
       <button class="nut" id="mThoat">${laTK() ? 'Đăng xuất' : 'Thoát mã chung'}</button>
     </div>`);
   if ($('mCai')) $('mCai').onclick = () => { dongHop(); caiApp(); };
+  $('mHd').onclick = () => { dongHop(); location.hash = '#/hd'; };
   if ($('mBc')) $('mBc').onclick = () => { dongHop(); location.hash = '#/bc'; };
   if ($('mBk')) $('mBk').onclick = () => { dongHop(); moBangKe(); };
   if ($('mCh')) $('mCh').onclick = moCauHinh;
@@ -3548,12 +3577,61 @@ window.addEventListener('hashchange', () => { if (cam) dongCam(true); });
 // ── điều hướng ──────────────────────────────────────────────────────────────
 // Trái (#trang) = danh sách, phải (#ben) = đơn / vận đơn đang mở. Từ 1000px hiện cả hai; hẹp hơn thì đơn thay chỗ danh sách.
 const manRong = matchMedia('(min-width:1000px)'), rong = () => manRong.matches;
-const HASH = { don: '#/', nt: '#/nt', gv: '#/gv', li: '#/lich', bc: '#/bc' };
+const HASH = { don: '#/', nt: '#/nt', gv: '#/gv', li: '#/lich', bc: '#/bc', hd: '#/hd' };
+// ── Hướng dẫn trong app (anh 28/12): #/hd = mục lục, #/hd/<bài> = 1 bài. Chữ ở hd/noi-dung.json, ảnh hd/anh/*.webp (app thật chạy dữ liệu giả) — dùng chung với bản in A5 (scripts/huong-dan). Đổi giao diện thì chụp lại ảnh.
+// Máy tính: mục lục trái, bài phải. Điện thoại: mục lục, bấm vào mới ra bài.
+let HD = null, hdLoc = null, hdTim = '', hdCuon = 0;
+const HD_VAI = { all: 'Mọi người', kd: 'Kinh doanh', kho: 'Kho', kt: 'Kế toán', ql: 'Quản lý' };
+const hdMa = () => (location.hash.match(/^#\/hd\/([\w-]+)$/) || [])[1] || '';
+const hdVai = b => b.vai.map(v => `<span class="hd-v ${v}">${HD_VAI[v]}</span>`).join('');
+async function veHuongDan() {
+  $('nutChinh').innerHTML = '';
+  if (!vaiHT) {   // mở thẳng link hướng dẫn: hỏi máy chủ thẻ đăng nhập còn dùng được không
+    if (!laTK()) { veNhapMa(); return; }
+    let r; try { r = await rpc('vh_tb', { p_ma: maTC }); } catch (e) { $('trang').innerHTML = loiTai(e); return; }
+    if (r && r.can_ma) { veNhapMa(r.loi); return; }
+    vaiHT = xemBC() ? 'nv' : 'kho'; veDau();
+  }
+  if (!HD) {
+    $('trang').innerHTML = '<div class="trong">Đang tải…</div>';
+    try { const r = await fetch('hd/noi-dung.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(); HD = await r.json(); }
+    catch (_) { if (trai === 'hd') $('trang').innerHTML = loiTai(Object.assign(new Error('Không tải được hướng dẫn, kiểm tra mạng rồi thử lại'), { ban: true }), 'veHuongDan()'); return; }
+  }
+  if (trai !== 'hd') return;
+  if (hdLoc === null) hdLoc = laTK() && ['kd', 'kho', 'kt'].includes(tk.vai) ? tk.vai : '';
+  datTim('Tìm trong hướng dẫn', hdTim, v => { hdTim = v; hdMucLuc(); }, v => { hdTim = v; hdMucLuc(); });
+  if (!$('hdMl')) {
+    $('trang').innerHTML = '<div class="hd"><div class="hd-trai"><div class="hd-loc" id="hdLoc"></div><div id="hdMl"></div></div><div class="hd-bai" id="hdBai"></div></div>';
+    $('hdMl').onclick = () => { hdCuon = scrollY; };
+  }
+  hdMucLuc(); hdVeBai();
+}
+function hdMucLuc() {
+  if (!$('hdMl')) return;
+  const q = boDau(hdTim), chon = hdMa() || (rong() ? 'cai' : '');
+  const co = b => (!hdLoc || b.vai.includes(hdLoc) || b.vai.includes('all')) && (!q || boDau(JSON.stringify(b).replace(/<[^>]+>/g, '')).includes(q));
+  $('hdLoc').innerHTML = [['', 'Tất cả'], ['kd', 'Kinh doanh'], ['kho', 'Kho'], ['kt', 'Kế toán'], ['ql', 'Quản lý']].map(([k, n]) => `<button type="button" data-l="${k}" class="${hdLoc === k ? 'chon' : ''}">${n}</button>`).join('');
+  $('hdLoc').querySelectorAll('button').forEach(b => b.onclick = () => { hdLoc = b.dataset.l; hdMucLuc(); });
+  $('hdMl').innerHTML = HD.nhom.map(n => { const ds = n.bai.filter(k => co(HD.bai[k])); return ds.length ? `<h2 class="hd-nhom">${esc(n.ten)}</h2><div class="hd-ds">${ds.map(k => { const b = HD.bai[k]; return `<a href="#/hd/${k}" class="${k === chon ? 'chon' : ''}">${b.so ? `<i class="${b.vai[0]}">${b.so}</i>` : ''}<span class="hd-ten"><b>${esc(b.ten)}</b><span>${esc(b.tom)}</span></span><span class="hd-vs">${b.vai[0] === 'all' ? '' : hdVai(b)}</span><u>›</u></a>`; }).join('')}</div>` : ''; }).join('') || '<div class="trong">Không thấy bài nào.</div>';
+}
+const hdBuoc = y => `<ol class="hd-b">${y.map(x => `<li>${x}</li>`).join('')}</ol>`;
+function hdVeBai() {
+  const ma = hdMa(), k = HD.bai[ma] ? ma : rong() ? 'cai' : '', o = $('hdBai'); $('trang').querySelector('.hd').classList.toggle('dang-doc', !!k);
+  if (!k) { o.innerHTML = ''; if (hdCuon) requestAnimationFrame(() => scrollTo(0, hdCuon)); return; }
+  const b = HD.bai[k], anh = (a, alt) => `<img src="hd/anh/${a}.webp" alt="${esc(alt)}" loading="lazy">`, ds = HD.nhom.flatMap(n => n.bai).filter(x => !hdLoc || x === k || HD.bai[x].vai.includes(hdLoc) || HD.bai[x].vai.includes('all')), i = ds.indexOf(k), sau = HD.bai[ds[i + 1]], truoc = HD.bai[ds[i - 1]];
+  o.innerHTML = `<div class="hd-dau"><a class="nut-icon hd-ve" href="#/hd" aria-label="Về mục lục">◀</a><h2>${b.so ? `Bước ${b.so}: ` : ''}${esc(b.ten)}</h2><span class="hd-vs">${hdVai(b)}</span></div>
+    ${b.phan ? `<div class="hd-phan${b.phan.length > 1 && !b.phan.some(p => p.rong || p.nho) ? ' doi' : ''}">${b.phan.map(p => `<section><h3>${esc(p.ten)}</h3>${p.nho ? `<div class="hd-nho">${p.nho.map(([a, c], j) => `<div><p><i>${j + 1}</i>${esc(c)}</p>${anh(a, c)}</div>`).join('')}</div>` : `${hdBuoc(p.y)}<div class="hd-anh${p.rong ? ' rong-anh' : p.ve ? ' ve' : ''}">${anh(p.anh, p.ten)}</div>`}${p.luu ? `<p class="hd-phu">${p.luu}</p>` : ''}</section>`).join('')}</div>` : ''}
+    ${b.bang ? `<h3>App báo khi nào</h3><div class="hd-bang">${b.bang.map(([x, y]) => `<div><b>${esc(x)}</b><span>${esc(y)}</span></div>`).join('')}</div>` : ''}
+    ${b.hoi ? `<div class="hd-hoi">${b.hoi.map(([x, y]) => `<div><b>${esc(x)}</b><span>${esc(y)}</span></div>`).join('')}</div>` : ''}
+    ${b.luu ? `<div class="hd-luu">${b.luu}</div>` : ''}
+    <div class="hd-chuyen">${truoc ? `<a class="nut" href="#/hd/${ds[i - 1]}"><small>Bài trước</small>${esc(truoc.ten)}</a>` : '<span></span>'}${sau ? `<a class="nut" href="#/hd/${ds[i + 1]}"><small>Bài sau</small>${esc(sau.ten)}</a>` : '<span></span>'}</div>`;
+  if (rong()) o.scrollTop = 0; else scrollTo(0, 0);
+}
 let trai = '', traiVe = '', cuonDs = 0;   // trai = danh sách đang chọn · traiVe = danh sách đã vẽ · cuonDs = chỗ cuộn trên điện thoại
 function veTrai() {
-  if (traiVe === trai) return { don: taiDanhSach, nt: taiNhatTin, gv: taiGiaoVan, li: taiLich, bc: taiBaoCao }[trai]();
+  if (traiVe === trai) return { don: taiDanhSach, nt: taiNhatTin, gv: taiGiaoVan, li: taiLich, bc: taiBaoCao, hd: veHuongDan }[trai]();
   traiVe = trai;
-  return { don: veDanhSach, nt: veNhatTin, gv: veGiaoVan, li: veLich, bc: veBaoCao }[trai]();
+  return { don: veDanhSach, nt: veNhatTin, gv: veGiaoVan, li: veLich, bc: veBaoCao, hd: veHuongDan }[trai]();
 }
 // Đơn bên phải vừa đổi → tải lại danh sách bên trái (trừ khi đang gõ mã ngay trên dòng).
 function lamMoiTrai() {
@@ -3587,12 +3665,12 @@ async function chay() {
   dongHop();
   const h = location.hash, cl = document.body.classList, don = h.match(/^#\/don\/(.+)$/), vd = h.match(/^#\/vd\/(.+)$/), truoc = trai, dangMo = cl.contains('co-ct');
   cl.remove('chua-vao');
-  if (!don && !vd) trai = h === '#/nt' ? 'nt' : h === '#/gv' ? 'gv' : h === '#/bc' ? 'bc' : ['#/lich', '#/lich-mau', '#/gantt'].includes(h) ? 'li' : 'don';
+  if (!don && !vd) trai = h === '#/nt' ? 'nt' : h === '#/gv' ? 'gv' : h === '#/bc' ? 'bc' : /^#\/hd(\/|$)/.test(h) ? 'hd' : ['#/lich', '#/lich-mau', '#/gantt'].includes(h) ? 'li' : 'don';
   else if (!trai) trai = vd ? 'nt' : 'don';
   document.querySelectorAll('a[data-k]').forEach(a => a.classList.toggle('chon', a.dataset.k === trai));
   cl.toggle('tr-don', trai === 'don'); cl.toggle('sb-ghim', trai === 'don' || !!localStorage.getItem('vh_sb_ghim')); cl.remove('sb-mo');
   if (trai === 'don') $('tieuDe').innerHTML = '<b>SHIDAI</b>Quản lý đơn hàng';
-  else $('tieuDe').textContent = trai === 'nt' ? 'Vận đơn' : trai === 'gv' ? 'Giao vận nội bộ' : trai === 'li' ? 'Lịch Chạy Đơn' : trai === 'bc' ? 'Báo cáo cuối ngày' : 'Quản lý đơn hàng';
+  else $('tieuDe').textContent = trai === 'nt' ? 'Vận đơn' : trai === 'gv' ? 'Giao vận nội bộ' : trai === 'li' ? 'Lịch Chạy Đơn' : trai === 'bc' ? 'Báo cáo cuối ngày' : trai === 'hd' ? 'Hướng dẫn' : 'Quản lý đơn hàng';
   if (!dangMo && (don || vd)) cuonDs = scrollY;
   cl.toggle('co-ct', !!(don || vd));
   if (!don && !vd) {
@@ -3671,6 +3749,8 @@ function dayTT() {
   if (!dayCo()) return 'khong';
   return Notification.permission === 'denied' ? 'chan' : Notification.permission === 'granted' && (localStorage.getItem('vh_day') || '').startsWith(tk.nick + '|') ? 'bat' : 'chua';
 }
+// Báo máy chủ vì sao máy này chưa nhận được (Quản lý xem ở "Ai đã bật"; dò lỗi khi có người kêu không bật được)
+const baoDay = (tt, nd) => { if (laTK() && laDT) rpc('vh_day_bao', { p_ma: maTC, p_tt: tt, p_may: laIOS ? 'iPhone' : 'Android', p_nd: [navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'app' : trongApp ? 'zalo' : 'web', nd].filter(Boolean).join(' · ') }).catch(() => {}); };
 async function dangKyDay(bam) {
   if (!laTK() || !dayCo() || trongApp) return false;
   if (bam && Notification.permission !== 'granted') await Notification.requestPermission();
@@ -3689,8 +3769,8 @@ async function batDay(e) {
   const n = e && e.currentTarget;
   try {
     if (n) n.disabled = true;
-    if (await dangKyDay(true)) bao('Đã bật thông báo trên máy này'); else if (Notification.permission === 'denied') cachMoTB();
-  } catch (x) { bao(x.name === 'AbortError' ? 'Máy chưa kết nối được dịch vụ thông báo, thử lại sau' : x.message, true); }
+    if (await dangKyDay(true)) bao('Đã bật thông báo trên máy này'); else { baoDay(dayTT()); if (Notification.permission === 'denied') cachMoTB(); }
+  } catch (x) { baoDay('loi', x.name + ': ' + x.message); bao(x.name === 'AbortError' ? 'Máy chưa kết nối được dịch vụ thông báo, thử lại sau' : x.message, true); }
   if (n) n.disabled = false;
   veCai(); veChuongPan();
 }
@@ -3698,11 +3778,13 @@ async function batDay(e) {
 // Chỉ hỏi khi máy chưa trả lời quyền; "Để sau" thì mai hỏi lại. Đang mở hộp khác thì đợi lượt sau.
 let daHoiDay = '';
 function hoiBatDay() {
-  if (dayTT() !== 'chua' || Notification.permission !== 'default' || daHoiDay === tk.nick || localStorage.getItem('vh_an_tb') === homNayVN() || $('lopHop') || $('chPan') || document.querySelector('.cam') || document.hidden) return;
+  const tt = dayTT(), cai = tt === 'cai';   // cai: iPhone mở bằng Safari (hoặc trong Zalo) không bật được → chỉ cách cài, đừng im lặng (anh Hải vướng 28/12)
+  if ((!cai && (tt !== 'chua' || Notification.permission !== 'default')) || daHoiDay === tk.nick || localStorage.getItem('vh_an_tb') === homNayVN() || $('lopHop') || $('chPan') || document.querySelector('.cam') || document.hidden) return;
   daHoiDay = tk.nick;
-  hop(`<h2>Bật thông báo?</h2><p style="margin:0;font-size:16px;line-height:1.5">Báo ngay khi có việc giao cho mình, sắp đến hạn hoặc quá hạn, cả khi khoá màn hình.</p>
-    <div class="hang-nut"><button class="nut to" id="tbSau">Để sau</button><button class="nut dam to" id="tbBat">Bật</button></div>`);
+  hop(`<h2>Bật thông báo?</h2><p style="margin:0;font-size:16px;line-height:1.5">Báo ngay khi có việc giao cho mình, sắp đến hạn hoặc quá hạn, cả khi khoá màn hình.${cai ? (trongApp ? ' Cần mở app bằng trình duyệt của điện thoại trước.' : ' iPhone cần cài app ra màn hình chính rồi mở từ biểu tượng đó.') : ''}</p>
+    <div class="hang-nut"><button class="nut to" id="tbSau">Để sau</button><button class="nut dam to" id="tbBat">${cai ? 'Cách làm' : 'Bật'}</button></div>`);
   $('tbSau').onclick = () => { localStorage.setItem('vh_an_tb', homNayVN()); dongHop(); veCai(); };
+  if (cai) { $('tbBat').onclick = () => { dongHop(); hopCai = null; caiApp(); }; return; }
   $('tbBat').onclick = async e => { e.currentTarget.textContent = 'Đang bật…'; await batDay(e); if ($('tbBat')) dongHop(); };
 }
 async function goDay() {
@@ -3721,7 +3803,7 @@ async function aiBat() {
   const r = await rpc('vh_tb_ai', { p_ma: maTC }); if (r.loi) throw new Error(r.loi);
   dongChuong(); const ds = r.dong || [], n = ds.filter(x => x.may).length;
   hop(`<h2>Đã bật thông báo: ${n}/${ds.length}</h2><table class="bang-tk">${ds.slice().sort((x, y) => !!x.may - !!y.may).map(x => `<tr><td><b>${esc(x.ten)}</b><div class="mo">${esc(x.dv || VAI_TK[x.vai] || '')}${x.ok ? ' · nhận gần nhất ' + gio(x.ok) : ''}</div></td>
-    <td class="phai">${x.may ? `<span class="badge t-la">${esc(x.may)}</span>` : '<span class="badge t-do">Chưa bật</span>'}</td></tr>`).join('')}</table>
+    <td class="phai">${x.may ? `<span class="badge t-la">${esc(x.may)}</span>` : `<span class="badge t-do">${{ cai: 'Chưa cài app', chan: 'Đang chặn', loi: 'Bật lỗi' }[x.tt] || 'Chưa bật'}</span>`}</td></tr>`).join('')}</table>
     <div class="hang-nut"><button class="nut to" onclick="dongHop()">Đóng</button></div>`);
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
@@ -3757,7 +3839,7 @@ async function taiChuong() {
     tbDs = b.dong; tbChua = b.chua; tbMay = b.may;
     if (tbTruoc && tbDs.some(x => !x.doc && !x.xong && !tbTruoc.has(x.id))) keu = true;
     tbTruoc = new Set(tbDs.map(x => x.id));
-    if (tbNick !== tk.nick) { tbNick = tk.nick; dangKyDay(false).then(veCai).catch(() => {}); }
+    if (tbNick !== tk.nick) { tbNick = tk.nick; dangKyDay(false).then(veCai).catch(x => baoDay('loi', x.name + ': ' + x.message)).finally(() => { const tt = dayTT(); if (tt && tt !== 'bat') baoDay(tt, 'quyền ' + ('Notification' in window ? Notification.permission : 'không có')); }); }
     hoiBatDay();   // mở app = tự nối lại nếu máy đã cho phép
     docTheoDon();
   }

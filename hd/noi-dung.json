@@ -1,0 +1,108 @@
+{
+ "ghi_chu": "Nội dung hướng dẫn, dùng chung cho trang Hướng dẫn trong app (index.html) và bản in A5 (scripts/huong-dan/in-a5.js). Sửa chữ ở đây là cả hai cùng đổi. Ảnh: hd/anh/<tên>.webp. KHÔNG ghi tên, tài khoản nhân sự (repo công khai).",
+ "nhom": [
+  {"ten": "Bắt đầu", "bai": ["cai", "vao", "don", "may"]},
+  {"ten": "Thông báo", "bai": ["tb-bat", "tb-nhan", "tb-loi", "tb-ai"]},
+  {"ten": "8 bước của một đơn", "bai": ["b01", "b02", "b03", "b04", "b05", "b06", "b07", "b08"]},
+  {"ten": "Theo dõi", "bai": ["vandon", "giaovan", "lich", "cuoc"]},
+  {"ten": "Đơn trễ, đơn có vấn đề", "bai": ["vande", "tre"]},
+  {"ten": "Việc khác", "bai": ["baocao", "bangke", "menu", "hoi"]}
+ ],
+ "bai": {
+  "cai": {"ten": "Cài app lên điện thoại", "tom": "iPhone dùng Safari, Android dùng Chrome", "vai": ["all"], "phan": [
+    {"ten": "iPhone, mở bằng Safari", "nho": [["ip1", "Bấm nút Chia sẻ"], ["ip2", "Chọn Thêm vào MH chính"], ["ip3", "Bấm Thêm"]], "luu": "Không thấy nút Chia sẻ thì bấm ⋯ trước."},
+    {"ten": "Android, mở bằng Chrome", "nho": [["ad1", "Bấm Cài app"], ["ad2", "Bấm Cài đặt"], ["ad3", "Không có nút đó thì bấm ⋮"]]}],
+   "luu": "Đang mở trong Zalo thì bấm ⋯ chọn mở bằng trình duyệt trước. Cài xong, từ lần sau bấm biểu tượng app để mở."},
+  "vao": {"ten": "Đăng nhập, màn hình chính", "tom": "Tìm đơn, lọc đơn, mở đơn", "vai": ["all"], "phan": [
+    {"ten": "Đăng nhập", "anh": "dn", "y": ["Gõ tên đăng nhập", "Gõ mật khẩu", "Bấm <b>Đăng nhập</b>"]},
+    {"ten": "Màn hình chính", "anh": "chinh", "y": ["Đơn trễ, đơn có vấn đề", "Bấm ô nào xem đơn bước đó", "Tìm theo mã đơn, tên khách", "Lọc theo cơ sở, hãng, người", "Bấm vào đơn để mở", "Đưa đơn mới vào app"]}],
+   "luu": "Mở app: <b>hh-vibecode.github.io/van-hanh-don</b>"},
+  "don": {"ten": "Đọc một đơn", "tom": "Việc tiếp theo là gì, ai làm, hạn mấy giờ", "vai": ["all"], "phan": [
+    {"ten": "Mở một đơn", "anh": "phieu", "y": ["Quay lại danh sách", "<b>Việc tiếp theo</b>, ai làm, hạn", "Màu xanh: xong, bấm để xem", "Màu vàng: đang phải làm"]}]},
+  "may": {"ten": "Dùng trên máy tính", "tom": "Bảng đơn rộng, làm việc giống điện thoại", "vai": ["all"], "phan": [
+    {"ten": "Danh sách đơn", "anh": "may", "rong": true, "y": ["Bấm ô để lọc theo bước", "Tìm, lọc. Cuối hàng: đề xuất đơn mới", "Bấm vào dòng để mở đơn", "Chuông", "Mở Báo cáo cuối ngày"]},
+    {"ten": "Mở một đơn", "anh": "may2", "rong": true, "y": ["Việc tiếp theo, hạn", "Các bước, làm giống điện thoại", "Lịch sử: ai làm gì, lúc nào"]}]},
+  "tb-bat": {"ten": "Bật thông báo", "tom": "Bật 1 lần, có việc là điện thoại báo", "vai": ["all"], "phan": [
+    {"ten": "Bật khi vào app", "anh": "tbhoi", "y": ["App hỏi thì bấm <b>Bật</b>", "Điện thoại hỏi tiếp thì bấm <b>Cho phép</b>"]},
+    {"ten": "Thử xem máy có nhận không", "anh": "tbthu", "y": ["Bấm chuông", "Bấm <b>Gửi thử</b>", "Khoá màn hình ngay, đợi vài giây là thông báo hiện"]}],
+   "luu": "<b>iPhone</b> phải cài app ra màn hình chính rồi mở từ biểu tượng đó mới bật được. Lỡ bấm Để sau: bấm chuông, bấm <b>Bật</b>."},
+  "tb-nhan": {"ten": "Khi có thông báo", "tom": "4 loại thông báo, xem lại ở chuông", "vai": ["all"], "phan": [
+    {"ten": "Trên màn hình khoá", "anh": "tbkhoa", "ve": true, "y": ["Bấm vào thông báo là mở thẳng đơn cần làm"]},
+    {"ten": "Xem lại trong app", "anh": "chuong", "y": ["Số đỏ: thông báo chưa đọc", "<b>Việc của tôi</b> là việc của mình. <b>Cảnh báo</b> là mọi đơn đang trễ", "Bấm vào dòng để mở đơn, mở xong là đã đọc"]}],
+   "bang": [["Bạn được giao", "Có người phân công việc cho mình"], ["Việc mới", "Bước trước làm xong, tới lượt mình"], ["Sắp đến hạn", "Báo trước 30 phút, việc gấp báo trước 7 đến 10 phút"], ["Quá hạn, Cần xử lý", "Việc bị trễ hoặc đơn có sự cố"]],
+   "luu": "Việc đã giao đích danh thì chỉ người đó nhận. Chưa giao ai thì cả bộ phận phụ trách nhận."},
+  "tb-loi": {"ten": "Không nhận được thông báo", "tom": "Cách sửa trên iPhone và Android", "vai": ["all"], "hoi": [
+    ["iPhone không hiện hộp Bật thông báo?", "Cài app ra màn hình chính rồi mở từ biểu tượng đó. iPhone cần iOS 16.4 trở lên."],
+    ["iPhone: lỡ bấm Không cho phép?", "Mở Cài đặt, chọn Thông báo, tìm Vận hành đơn, bật Cho phép thông báo."],
+    ["Android: lỡ bấm Chặn?", "Giữ biểu tượng app, chọn Thông tin ứng dụng, Thông báo, bật lên."],
+    ["Android báo trễ hoặc lúc có lúc không?", "Vào phần Pin trong Cài đặt máy, tắt tiết kiệm pin cho Chrome và app Vận hành đơn."],
+    ["Bấm Gửi thử mà không thấy gì?", "Tắt chế độ Không làm phiền hoặc Tập trung, xem lại mạng rồi thử lại."],
+    ["Đăng xuất rồi có nhận không?", "Không. Đăng nhập lại trên điện thoại là nhận tiếp."],
+    ["Máy tính có nhận không?", "Không. Máy tính chỉ có chuông ở góc trên trang."]]},
+  "tb-ai": {"ten": "Xem ai chưa bật thông báo", "tom": "Theo dõi cho đủ 100% nhân sự", "vai": ["ql"], "phan": [
+    {"ten": "Bấm chuông, chọn Ai đã bật", "anh": "tbai", "y": ["Dòng đầu: đã bật bao nhiêu trên tổng số người", "Đỏ là chưa bật, nằm trên cùng", "Đã bật thì ghi loại điện thoại và lần nhận gần nhất"]}]},
+  "b01": {"ten": "Yêu cầu xuất", "so": "01", "tom": "Đưa đơn vào app", "vai": ["kd"], "phan": [
+    {"ten": "Bấm + Đề xuất", "anh": "dx1", "y": ["Chọn cơ sở xuất hàng", "Kho đóng hay cửa hàng tự đóng", "Điền ngày khách cần nhận", "Gõ mã đơn Kiot hoặc tên khách", "Bấm <b>Chọn</b> là gửi luôn cho kho"]},
+    {"ten": "Mở đơn, bấm Sửa ở bước 01", "anh": "dx2", "y": ["Chọn hãng vận chuyển", "Ai trả cước", "Tiền thu hộ, không có thì để trống", "Dặn kho: đóng gỗ, hàng dễ vỡ…", "Bấm <b>Lưu</b>"]}],
+   "luu": "Đơn vừa tạo trên Kiot chờ tối đa 15 phút mới tìm thấy."},
+  "b02": {"ten": "Tiếp nhận", "so": "02", "tom": "Nhận đơn, chọn người đóng", "vai": ["kho"], "phan": [
+    {"ten": "Tiếp nhận đơn", "anh": "nhan", "y": ["Người quản lý kho", "Chọn người đóng, được nhiều người", "Giờ dự kiến đóng xong", "<b>Thiếu hàng mới tick</b>, ghi mã hàng thiếu ở ô dưới", "Bấm <b>Xác nhận tiếp nhận</b>"]}],
+   "luu": "Đủ hàng thì không tick số 4, đơn đi thẳng sang bước 05 Đóng hàng."},
+  "b03": {"ten": "Điều chuyển", "so": "03", "tom": "Chỉ khi thiếu hàng", "vai": ["kho"], "phan": [
+    {"ten": "Báo đã lập phiếu chuyển", "anh": "dc3", "y": ["Gắn phiếu chuyển hàng trên Kiot", "Hoặc chụp ảnh phiếu", "Bấm xác nhận"]},
+    {"ten": "Gắn phiếu Kiot", "anh": "dcgan", "y": ["Gõ mã TRF hoặc tên hàng", "Bấm <b>Gắn</b> ở đúng phiếu", "Chưa thấy phiếu thì tải lại"]}]},
+  "b04": {"ten": "Đã điều chuyển", "so": "04", "tom": "Hàng về đủ. Kế toán cũng bấm được", "vai": ["kho", "kt"], "phan": [
+    {"ten": "Hàng đã về", "anh": "dc4", "y": ["Chụp ảnh hàng về", "Bấm <b>Xác nhận hàng đã về kho</b>"]}]},
+  "b05": {"ten": "Đóng hàng", "so": "05", "tom": "Chụp ảnh, ghi số kiện", "vai": ["kho"], "phan": [
+    {"ten": "Điền thông tin đóng hàng", "anh": "dong", "y": ["Chụp ảnh, quay video lúc đóng", "Tổng số kiện <b>(bắt buộc)</b>", "Người đóng hàng", "Kích thước, cân nặng từng cỡ", "Bấm <b>Xác nhận đã đóng hàng</b>"]},
+    {"ten": "Khi bấm Chụp ảnh", "anh": "cam", "y": ["Chọn Ảnh hoặc Video", "Bấm nút tròn, chụp liền nhiều tấm", "Bấm <b>Tải lên</b>"]}],
+   "luu": "Chụp nhầm: gỡ được trong 30 phút."},
+  "b06": {"ten": "Đặt vận chuyển", "so": "06", "tom": "Nhập hãng, mã vận đơn, cước", "vai": ["kt"], "phan": [
+    {"ten": "Gửi qua hãng", "anh": "dat", "y": ["Chọn hãng", "Dán mã vận đơn <b>(bắt buộc)</b>", "Cước đã báo", "Tiền thu hộ COD", "Bấm xác nhận"]},
+    {"ten": "Người của mình đi giao", "anh": "datnb", "y": ["Chọn <b>Nội bộ giao</b>", "Chọn người đi giao", "Hẹn giờ giao", "Bấm xác nhận"]}],
+   "luu": "Nhất Tín, GHN, Viettel Post: app tự theo dõi hàng đi tới đâu."},
+  "b07": {"ten": "Bàn giao vận chuyển", "so": "07", "tom": "Giao xe, chụp ảnh", "vai": ["kho"], "phan": [
+    {"ten": "Giao hàng cho xe", "anh": "giao", "y": ["In tem dán lên từng thùng", "Bỏ tick kiện chưa giao lần này", "Tên tài xế hoặc bưu cục", "Chụp ảnh lúc giao", "Bấm <b>Xác nhận đã bàn giao</b>"]}],
+   "luu": "Cần tài xế ký nhận: xem bài In bảng kê bàn giao."},
+  "b08": {"ten": "Khách nhận hàng", "so": "08", "tom": "Hỏi khách rồi xác nhận", "vai": ["kd"], "phan": [
+    {"ten": "Khách nhận đủ", "anh": "nhankh", "y": ["Tick đủ các kiện", "Chọn <b>Đầy đủ – Nguyên vẹn</b>", "Ảnh tin nhắn khách xác nhận", "Bấm <b>Khách đã nhận đủ</b>"]},
+    {"ten": "Khách nhận thiếu, hỏng", "anh": "nhanthieu", "y": ["Bỏ tick kiện thiếu hoặc hỏng", "Chọn đúng tình trạng", "Bấm <b>Lưu, giữ đơn mở</b>"]}],
+   "luu": "Chỉ bấm Khách đã nhận đủ sau khi hỏi khách."},
+  "vandon": {"ten": "Vận đơn", "tom": "Hàng gửi hãng đang ở đâu", "vai": ["ql", "kho", "kt"], "phan": [
+    {"ten": "Vận đơn: hàng gửi hãng", "anh": "vdon", "y": ["Chọn cơ sở", "Bấm ô để xem theo tình trạng", "Bấm vào vận đơn để xem đường đi"]}]},
+  "giaovan": {"ten": "Giao vận nội bộ", "tom": "Lịch người của mình tự đi giao", "vai": ["ql", "kho", "kt"], "phan": [
+    {"ten": "Giao vận: mình tự giao", "anh": "gv", "y": ["Chọn khoảng ngày", "Bấm ô để xem theo tình trạng", "Giờ hẹn, người giao, tiền thu hộ"]}]},
+  "lich": {"ten": "Lịch chạy đơn", "tom": "Ngày nào phải xong đơn nào", "vai": ["all"], "phan": [
+    {"ten": "Lịch chạy đơn", "anh": "lich", "y": ["Đổi tháng, về hôm nay", "Bấm ngày để xem đơn ngày đó", "Bấm đơn để mở"]}]},
+  "cuoc": {"ten": "Cước và tiền thu hộ", "tom": "Lệch cước, đối soát COD", "vai": ["kt"], "phan": [
+    {"ten": "Xem vận đơn trong đơn", "anh": "cuoc", "y": ["Sửa cước, COD", "Hãng thu khác giá đặt: ghi lý do", "Hãng trả tiền: bấm <b>Đối soát COD</b>"]},
+    {"ten": "Đối soát COD", "anh": "ds", "y": ["Số tiền hãng đã thu", "Phần hãng trừ lại", "Số tiền thực nhận", "Mã giao dịch ngân hàng", "Bấm <b>Lưu đối soát</b>"]}],
+   "luu": "Đã thu trừ khấu trừ phải bằng thực nhận. Lệch thì chọn người xử lý và thời hạn."},
+  "vande": {"ten": "Báo đơn có vấn đề", "tom": "Thiếu kiện, móp hỏng, khách đổi địa chỉ", "vai": ["all"], "phan": [
+    {"ten": "Bấm Báo phát sinh vấn đề", "anh": "vd1", "y": ["Ghi chuyện gì xảy ra", "Chọn người xử lý", "Hẹn giờ cập nhật", "Bấm <b>Báo vấn đề</b>"]},
+    {"ten": "Xử lý xong", "anh": "vd2", "y": ["Xem lại nội dung", "Thêm ảnh nếu có", "Bấm <b>Đã xử lý xong</b>"]}],
+   "luu": "Nút Báo phát sinh vấn đề nằm cuối đơn, bước nào cũng báo được."},
+  "tre": {"ten": "Xử lý đơn trễ", "tom": "Phân công lại, ghi nguyên nhân", "vai": ["ql"], "phan": [
+    {"ten": "Mở đơn đang trễ", "anh": "tre", "y": ["Trễ bao lâu", "Bấm <b>Phân công</b>, chọn người làm", "Bấm <b>Ghi xử lý</b>"]},
+    {"ten": "Ghi xử lý", "anh": "xl", "y": ["Vì sao trễ", "Ai lo việc này", "Đã làm gì", "Bấm <b>Lưu</b>"]}],
+   "luu": "Cảnh báo tự hết khi việc bị trễ làm xong. Tìm đơn trễ: bấm ô đỏ Cần chú ý."},
+  "baocao": {"ten": "Báo cáo cuối ngày", "tom": "Xem số liệu, chốt ca, gửi Zalo", "vai": ["ql"], "phan": [
+    {"ten": "Xem số liệu", "anh": "bc1", "y": ["Chọn ngày, cơ sở, người", "Đổi loại báo cáo", "Đơn vào, đơn giao, đơn còn tồn"]},
+    {"ten": "Kéo xuống cuối trang", "anh": "bc2", "y": ["Vì sao còn đơn tồn", "Việc ca sau: ai làm, mấy giờ", "Bấm <b>Chốt ca</b>", "Bấm <b>Sao chép gửi Zalo</b> rồi dán"]}],
+   "luu": "Mở báo cáo: bấm tên mình, chọn Báo cáo cuối ngày. Máy tính: ở menu trái."},
+  "bangke": {"ten": "In bảng kê bàn giao", "tom": "In cho tài xế ký nhận", "vai": ["kho", "ql"], "phan": [
+    {"ten": "In bảng kê cho tài xế ký", "anh": "bangke", "y": ["Chọn ngày", "Chọn hãng", "Bấm <b>Xem &amp; in</b>"]}],
+   "luu": "Mở bảng kê: bấm tên mình ở góc phải dưới, chọn In bảng kê bàn giao."},
+  "menu": {"ten": "Menu cá nhân", "tom": "Hướng dẫn, đổi mật khẩu, đăng xuất", "vai": ["all"], "phan": [
+    {"ten": "Bấm tên mình ở góc phải dưới", "anh": "menu", "y": ["Hướng dẫn sử dụng", "Báo cáo cuối ngày", "In bảng kê bàn giao", "Đổi mật khẩu", "Đăng xuất"]}]},
+  "hoi": {"ten": "Hỏi nhanh", "tom": "Câu hay gặp", "vai": ["all"], "hoi": [
+    ["Không thấy nút xác nhận?", "Bước đó của bộ phận khác. Mỗi người chỉ thấy nút của việc mình."],
+    ["Tìm không ra đơn?", "Đơn mới trên Kiot chờ tối đa 15 phút. Quá 15 phút thì kiểm tra lại mã đơn."],
+    ["Bấm xác nhận nhầm?", "Nhờ Quản lý đưa đơn về bước 01 rồi làm lại."],
+    ["Điền sai số ở bước đã xong?", "Mở bước đó, bấm Sửa, sửa xong bấm Lưu."],
+    ["Chụp nhầm ảnh?", "Gỡ được trong 30 phút sau khi tải lên."],
+    ["Camera không mở?", "Cho phép app dùng camera khi máy hỏi. Vẫn không được thì chụp bằng máy rồi bấm Thư viện."],
+    ["Quên mật khẩu?", "Báo Quản trị đặt lại."],
+    ["App chưa có nút mới?", "Đóng hẳn app rồi mở lại. Máy tính bấm F5."]]}
+ }
+}

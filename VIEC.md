@@ -326,6 +326,13 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Vào app trên điện thoại là hỏi bật thông báo luôn (anh 28/12: "giống các app mới down về"): hộp của app → bấm Bật → hộp xin quyền của máy. Để sau = mai hỏi lại.
 - Chuông 2 thẻ: "Việc của tôi" (đọc / chưa đọc theo tài khoản, mở đơn = đã đọc) và "Cảnh báo" (chung). Quản lý có nút "Ai đã bật". iPhone: phải cài app ra màn hình chính (iOS 16.4 trở lên) mới bật được. Đăng xuất thì máy thôi nhận.
 
+- **Máy nào chưa bật được thì tự báo lý do** (28/12): RPC `vh_day_bao` → bảng `vh_day_tt`, mỗi tài khoản 1 dòng: `cai` (chưa cài app / mở bằng Safari, Zalo), `chan` (đã bấm chặn), `chua`, `loi` (kèm lỗi). Hiện ở "Ai đã bật". iPhone mở bằng Safari: hộp hỏi có nút "Cách làm".
+
+## 3u. Hướng dẫn sử dụng (28/12/2026)
+- **Trong app**: trang `#/hd` (điện thoại: bấm tên mình → Hướng dẫn; máy tính: menu trái). 26 bài chia 6 nhóm, tự lọc theo bộ phận đang đăng nhập, có ô tìm. KHÔNG có danh sách tài khoản (anh chốt 28/12).
+- **Một nguồn chữ duy nhất**: `hd/noi-dung.json` + ảnh `hd/anh/*.webp`, dùng cho cả trang trong app lẫn bộ in A5. Đổi chức năng → sửa chữ ở đây, chụp lại ảnh, in lại.
+- Chụp lại: `scripts/huong-dan/chup.js [tên ảnh…]` (danh sách ở `man.js`, dữ liệu giả ở `gia.js`, KHÔNG dùng đơn thật). Hình vẽ: `in-a5.js --anh`. In: `in-a5.js <thư mục>` ra 2 PDF + 3 PNG → chép vào `Desktop\Huong dan app Van hanh don`.
+
 ## 4. ĐANG CHỜ ANH
 - **Máy chủ Supabase dùng chung quá tải (28/12)**: đang ở gói Micro (1 GB) cho mọi app; 10:16 sập 1 lần. Chờ anh: (a) nhờ phiên Kế toán giảm số báo cáo gọi cùng lúc; (b) có nâng gói máy chủ không (tốn thêm tiền hằng tháng, mọi app gián đoạn ngắn lúc nâng).
 - **Góp ý Thinh Ho 25/12**: ảnh thứ 2 bị cắt cuối, dưới "Tiếp đến là mục Giao Trực tiếp cho khách" còn 1 tin chưa đọc được. BP Sales có bỏ khỏi ô chọn người đóng / đi giao không (mới bỏ Kế toán)?
@@ -351,8 +358,8 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- **Thông báo đẩy (mục 3t)**: CHƯA thử iPhone / Android thật (mới thử Chrome máy tính). Cần ít nhất 1 iPhone + 1 Android bật rồi bấm "Gửi thử"; xem "Ai đã bật" tới khi đủ 100%. Hướng dẫn A5 chưa có trang bật thông báo, ảnh chuông trong đó là bản cũ.
-- Đăng ký vào quy ước Supabase (28/12): bảng `vh_day`, `vh_tb`, `vh_tb_moc`, lịch `vh-tb-quet`, secret `VH_VAPID`.
+- **Thông báo đẩy (mục 3t)**: CHƯA thử iPhone / Android thật (mới thử Chrome máy tính). Cần ít nhất 1 iPhone + 1 Android bật rồi bấm "Gửi thử"; xem "Ai đã bật" tới khi đủ 100%. Điện thoại anh (28/12): anh báo đã cài + bật nhưng máy chủ chưa thấy máy nào đăng ký → xem `vh_day_tt` (lý do từng máy) sau khi anh mở lại app.
+- Đăng ký vào quy ước Supabase (28/12): bảng `vh_day`, `vh_day_tt`, `vh_tb`, `vh_tb_moc`, lịch `vh-tb-quet`, secret `VH_VAPID`.
 - Giao diện điện thoại mới + nút Cài app (28/12): chưa thử iPhone / Android thật.
 - Góp ý Thinh Ho 25/12 (mục 3s): mới thử bằng đơn giả lập và chạy thử máy chủ rồi huỷ; chưa thử điện thoại thật, chưa có đơn thật đi hết.
 - Đăng ký vào quy ước Supabase (25/12): không có bảng / hàm mới, chỉ thêm khoá trong `vh_don.ct`.
@@ -380,6 +387,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **28/12 — Hướng dẫn có trong app**, chia theo chức năng cho dễ đọc, không kèm danh sách tài khoản (mục 3u).
 - **28/12 — Thông báo đẩy chỉ áp cho điện thoại**, không áp vào Chrome máy tính (mục 3t).
 - **28/12 — PC + điện thoại:** Đổi nội dung / chức năng thì làm CẢ PC lẫn điện thoại, không hỏi lại; chỉ cách bày là khác, tự cân đối cho hợp từng bên (anh 28/12). Việc chỉ chỉnh cách bày trên điện thoại thì không được làm đổi giao diện PC.
 - **28/12 — Giao diện điện thoại:** không có chỗ nào phải kéo ngang; thử theo khung web app iPhone 14 (390px); sửa điện thoại không được đổi giao diện web PC. Cỡ chữ chỉ dùng 17/16/15/13/12/11; ô cùng hàng bằng nhau, nhãn 1 dòng.
@@ -450,6 +458,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026** — Trang Hướng dẫn trong app + thêm phần thông báo vào bộ in A5 (tổng quan 3 trang, chi tiết 21 trang) (mục 3u). Kiểm: 26 bài ở 360 / 390 / 1366 không tràn, không lỗi. Anh vướng bật thông báo vì mở bằng Safari mà app im lặng → thêm hộp chỉ cách làm và máy tự báo lý do.
 - **28/12/2026** — Thinh Ho (ảnh 11:15): kiểm chức năng thông báo điện thoại. Trước đó app chỉ có chuông khi đang mở, gửi chung cho mọi người → làm thông báo đẩy (mục 3t). Kiểm: đi đủ vòng đời đơn trên máy chủ trong giao dịch rồi huỷ (đúng người, không trùng, nhắc hạn, quá hạn, sự cố); mã hoá giải ra đúng; gửi thật CSDL → Edge → Google → Chrome, cả khi đã đóng app; giao diện 360 / 390 / 1366 không tràn.
 - **28/12/2026** — Anh: "oanh bùi cũng là tk kinh doanh", hỏi lại anh chốt **chuyển hẳn sang Kinh doanh** → `tht172` từ Quản trị về Kinh doanh (thay chốt 25/12; có dòng trong `vh_so_sua`), in lại danh sách tài khoản. Quản trị còn đúng 1 tài khoản `admin`. Máy chủ dùng chung sập thêm lần nữa 10:30–10:34; 10:41:10 có lệnh tắt chủ động (chưa rõ ai bấm), chạy lại 10:42:52, vẫn gói Micro. Đã nhắn phiên App kế toán 2 tin về giảm tải.
 - **28/12/2026** — Trang Đơn hàng báo "canceling statement due to statement timeout": máy chủ Supabase dùng chung (gói Micro 1 GB) quá tải từ 10:13, sập rồi tự khởi động lại 10:16, còn nghẽn tới 10:24; hầu hết lượt hỏng là báo cáo app Kế toán (`kt_ds`, `kt_bao_cao`, `kt_doi_soat`…), app này dính 2 lượt `vh_bang` (câu chính chạy lại chỉ 41 ms). Sửa phía trang: `rpc()` tự thử lại 2 lần (hàm ghi chỉ thử lại khi máy chủ chắc chắn đã huỷ), báo tiếng Việt + nút Thử lại (`loiTai`), ẩn hàng lọc trống khi chưa tải được. Thử 8 kiểu hỏng bằng máy chủ giả. Nhật ký Supabase nay đọc ở `/analytics/endpoints/logs` (đường `logs.all` đã bị gỡ).
