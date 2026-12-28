@@ -376,6 +376,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- **23 góp ý qua ảnh (28/12 chiều) – ĐANG LÀM** (`supabase-schema-vh-gop-y-2812.sql`): b3 thêm bên nhận, người điều chuyển, người xử lý điều chuyển · b4 ô tích đã nhận hàng · b5 lấy sẵn người đóng từ phân công b2 + báo cho nhân viên · cửa hàng tự đóng / tự giao phải điền đủ mới chuyển bước · b6 bỏ "Bên chịu phí cuối cùng", mọi chữ Shop → Cửa hàng · b7 tách tên tài xế / bưu cục / SĐT · bỏ Người kiểm hàng · hãng có API: tự chốt b8 khi hãng báo đã giao, có mã vận đơn thì khoá các ô tự động · b1 bỏ thêm ảnh/video · b1 + b8 theo NGƯỜI ĐỀ XUẤT (không chỉ Kinh doanh), Kinh doanh = nhân viên cửa hàng, thấy đủ 8 bước · bước không phải của mình thì khoá · báo vấn đề ngay tại từng bước · tìm đơn Kiot mới không phải đợi 15 phút · tự giảm dung lượng ảnh + video · hồ sơ cá nhân: ảnh đại diện, đổi tên · máy tính dán ảnh (Ctrl+V).
 - **Thông báo đẩy (mục 3t)**: iPhone thật ĐÃ nhận được (28/12), CHƯA thử Android thật. Cần 1 Android bật rồi bấm "Gửi thử"; xem Quản lý nhân sự → "Chưa bật báo" tới khi về 0. iPhone anh Hải: đăng ký 11:56 28/12, gửi thử và anh xác nhận ĐÃ HIỆN trên máy. Còn thiếu Android thật.
 - Đăng ký vào quy ước Supabase (28/12): bảng `vh_day`, `vh_day_tt`, `vh_tb`, `vh_tb_moc`, lịch `vh-tb-quet`, secret `VH_VAPID`.
 - Giao diện điện thoại mới + nút Cài app (28/12): chưa thử iPhone / Android thật.
