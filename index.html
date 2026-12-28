@@ -1278,7 +1278,7 @@ const xemHet = () => vaiHT === 'kho' || vaiHT === 'nv';   // anh 15/12: "xem đ�
 let dcMC = null;   // câu trả lời của máy chủ (xem_dc); chưa hỏi thì đoán theo vai lúc đăng nhập
 const xemDc = () => laTK() && (dcMC ?? ['qt', 'nv', 'kho', 'kt'].includes(tk.vai));
 const xemBC = () => laTK() && ['qt', 'nv'].includes(tk.vai);
-const VAI_TK = { qt: 'Quản trị', nv: 'Quản lý', kho: 'Thủ kho', kd: 'Kinh doanh', kt: 'Kế toán' };
+const VAI_TK = { qt: 'Quản trị', nv: 'Quản lý', kho: 'Nhân viên', kd: 'Kinh doanh', kt: 'Kế toán' };
 async function edge(viec, them) {
   const r = await fetch(`${SUPABASE_URL}/functions/v1/vh-api`, { method: 'POST',
     // x-region: Nhất Tín chỉ nhận kết nối từ vùng Singapore (cùng vùng CSDL) — vùng khác bị hết giờ.

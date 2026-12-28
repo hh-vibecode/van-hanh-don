@@ -393,6 +393,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **28/12 — Vai "Thủ kho" gọi là "Nhân viên"** (mã vai vẫn là `kho`, quyền không đổi). Ô ký "NV Thủ Kho" trên phiếu in giữ nguyên theo mẫu.
 - **28/12 — `admin` dùng chung 3 người**: anh Hải, Jaycie, Thịnh. Đã xoá tài khoản riêng `jaycie` theo lời anh. Nhiều máy cùng nhận thông báo `admin` là bình thường; nhật ký chỉ ghi "Admin", không tách được ai bấm.
 - **28/12 — Menu trái mở ra thì nội dung lùi vào cho cân, không che** (trang Đơn hàng).
 - **28/12 — Nhân sự, tài khoản, thiết bị thông báo gộp vào "Quản lý nhân sự", chỉ Quản trị có** (mục 3v).
@@ -467,6 +468,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026** — Đổi tên vai Thủ kho → Nhân viên. Tờ danh sách tài khoản dựng lại bằng `scripts/huong-dan/danh-sach-tk.js` (lấy từ CSDL, đổi người thì chạy lại).
 - **28/12/2026** — Xoá tài khoản `jaycie` (chưa đăng nhập lần nào, không giữ đơn); còn 17 tài khoản. Quản lý nhân sự thêm đời máy, lần mở app, nhãn "Máy này" để phân biệt 2 iPhone (mục 3v).
 - **28/12/2026** — Anh (ảnh 12:49): mở menu trái ở trang Đơn hàng thì trang phải lùi sang phải cho cân → đẩy nội dung, không che; ☰ để mở / đóng, nhớ trên máy. Thử 1024 / 1366 / 1915. Anh hỏi ghi nhận thiết bị có chuẩn không → sửa các chỗ ghi nhận sai (mục 3v).
 - **28/12/2026** — Gộp thành Quản lý nhân sự (mục 3v). Bỏ bài "Xem ai chưa bật thông báo" khỏi hướng dẫn, bộ in chi tiết còn 20 trang. Kiểm: 9 ca lưu trên máy chủ trong giao dịch rồi huỷ; giao diện 360 / 390 / 1366 không tràn; vai Quản lý không thấy mục này.
