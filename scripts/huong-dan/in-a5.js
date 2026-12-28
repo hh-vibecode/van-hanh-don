@@ -9,7 +9,7 @@ const hai=(...p)=>`<div class="hai">${p.map(cot).join('')}</div>`,P=(k,i)=>B[k].
 // [tiêu đề, bộ phận, bài có trong trang, nội dung]
 const TR=[
  ['Đăng nhập, màn hình chính',['all'],['vao'],hai(P('vao'),P('vao',1))+luu(B.vao.luu)],
- ['Ai thấy gì, làm gì',['all'],['quyen'],`<p class="mo">${B.quyen.mo}</p><table class="doi">${[B.quyen.doi.cot,...B.quyen.doi.dong].map((r,i)=>`<tr>${r.map(x=>i?`<td>${x}</td>`:`<th>${x}</th>`).join('')}</tr>`).join('')}</table><h2 class="to">Nhân viên làm bước nào</h2>`+hoi(B.quyen.hoi)+luu(B.quyen.luu)],
+ ['Ai thấy gì, làm gì',['all'],['quyen'],`<p class="mo">${B.quyen.mo}</p><table class="doi">${[B.quyen.doi.cot,...B.quyen.doi.dong].map((r,i)=>`<tr>${r.map(x=>i?`<td>${x}</td>`:`<th>${x}</th>`).join('')}</tr>`).join('')}</table><h2 class="to">Nhân viên làm bước nào</h2><div class="gon">`+hoi(B.quyen.hoi)+`</div>`+luu(B.quyen.luu)],
  ['Đọc một đơn, xem thông báo',['all'],['don','tb-nhan'],hai(P('don'),P('tb-nhan',1))+luu(B['tb-nhan'].luu)],
  ['Bật thông báo trên điện thoại',['all'],['tb-bat'],hai(P('tb-bat'),P('tb-bat',1))+luu(B['tb-bat'].luu)+`<div class="bang">${B['tb-nhan'].bang.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`],
  ['Không nhận được thông báo',['all'],['tb-loi'],hoi(B['tb-loi'].hoi)],
@@ -17,7 +17,7 @@ const TR=[
  ['Bước 02 và 03',['kho'],['b02','b03'],hai({...P('b02'),ten:'Bước 02: Tiếp nhận'},{...P('b03'),ten:'Bước 03: Điều chuyển'})+luu(B.b02.luu)],
  ['Bước 03 và 04',['kho','kt'],['b04','b03'],hai({...P('b03',1),ten:'Bước 03: Gắn phiếu Kiot'},{...P('b04'),ten:'Bước 04: Hàng đã về'})],
  ['Bước 05: Đóng hàng',['kho'],['b05'],hai(P('b05'),P('b05',1))+luu(B.b05.luu)],
- ['Bước 06: Đặt vận chuyển',['kt'],['b06'],hai(P('b06'),P('b06',1))+luu(B.b06.luu)],
+ ['Bước 06: Đặt vận chuyển',['ql','kt'],['b06'],hai(P('b06'),P('b06',1))+luu(B.b06.luu)],
  ['Bước 07: Bàn giao vận chuyển',['kho'],['b07','bangke'],hai(P('b07'),P('bangke'))+luu(B.bangke.luu)],
  ['Bước 08: Khách nhận hàng',['kd'],['b08'],hai(P('b08'),P('b08',1))+luu(B.b08.luu)],
  ['Khi đơn có vấn đề',['all'],['vande'],hai(P('vande'),P('vande',1))+luu(B.vande.luu)],

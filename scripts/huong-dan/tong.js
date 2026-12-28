@@ -23,7 +23,7 @@ ${buoc('?','Không có nút đó thì bấm ⋮',dt(`<div class="chr"><span>${LI
 </div>
 <div class="xong"><img src="${ic}"><span><b>Xong!</b> Từ lần sau bấm biểu tượng này để mở app. Đăng nhập lại 1 lần, app hỏi bật thông báo thì bấm Bật.</span></div></section>`;
 const KD=['Kinh doanh','#b45309','#fef3c7'],KH=['Kho','#1d4ed8','#dbeafe'],KT=['Kế toán','#15803d','#dcfce7'];
-const B=[['01','Yêu cầu xuất',KD,'Đưa đơn vào app'],['02','Tiếp nhận',KH,'Chọn người đóng'],['03','Điều chuyển',KH,'Chỉ khi thiếu hàng'],['04','Đã điều chuyển',KH,'Kho, Kế toán báo'],['05','Đóng hàng',KH,'Chụp ảnh, quay video'],['06','Đặt vận chuyển',KT,'Nhập mã vận đơn'],['07','Bàn giao VC',KH,'Giao xe, chụp ảnh'],['08','Khách nhận đủ',KD,'Xác nhận với khách']];
+const B=[['01','Yêu cầu xuất',KD,'Đưa đơn vào app'],['02','Tiếp nhận',KH,'Chọn người đóng'],['03','Điều chuyển',KH,'Chỉ khi thiếu hàng'],['04','Đã điều chuyển',KH,'Kho, Kế toán báo'],['05','Đóng hàng',KH,'Chụp ảnh, quay video'],['06','Đặt vận chuyển',KT,'QL kho, Kế toán đặt'],['07','Bàn giao VC',KH,'Giao xe, chụp ảnh'],['08','Khách nhận đủ',KD,'Xác nhận với khách']];
 const nut=(s,t)=>`<div class="nb"><svg viewBox="0 0 24 24">${s}</svg><b>${t[0]}</b><span>${t[1]}</span></div>`;
 const t2=`<section>${dau('Hướng dẫn cho Ban quản lý')}
 <h2>Một đơn đi qua 8 bước</h2><div class="chu">${[KD,KH,KT].map(k=>`<span><i style="background:${k[1]}"></i>${k[0]}</span>`).join('')}</div>

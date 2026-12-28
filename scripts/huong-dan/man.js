@@ -30,6 +30,7 @@ tre:{"vai":"ql","h":"#/don/DH009908","js":"scrollTo(0,0)","d":[[1,".viec-pan .vp
 bc1:{"vai":"ql","h":"#/bc","cao":820,"d":[[1,".bc-dau"],[2,".bc-the"],[3,".bc-khoi"]],"cat":[0,740]},
 bc2:{"vai":"ql","h":"#/bc","cao":900,"js":"scrollTo(0,99999);await ngu(200);","d":[[1,"#bcNn"],[2,"#bcKh"],[3,"#bcChot"],[4,"#bcZalo"]],"cat":[152,850]},
 menu:{"vai":"ql","js":"moMenu();","d":[[1,"#mHd"],[2,"#mBc"],[3,"#mBk"],[4,"#mMk"],[5,"#mThoat"]]},
+toi:{"vai":"kho","d":[[1,"#toiTab button"],[2,"#toiTab button",1],[3,"tr.d:not(.mau)"]],"cat":[0,640]},
 may:{"vai":"ql","pc":1,"d":[[1,".b9"],[2,".lo3"],[3,"tr.d:not(.mau)"],[4,"#nutChuong"],[5,"#nutChinh .v-rong"]],"cat":[0,622]},
 may2:{"vai":"ql","pc":1,"h":"#/don/DH009902","js":"q('.phieu-cot').parentElement.scrollTop=0;document.querySelectorAll('.o-ben,.o-ben *').forEach(x=>{if(x.scrollTop)x.scrollTop=0});","d":[[1,".viec-pan"],[2,"#buoc-0 .pc-moc"],[3,".pc-hd"]],"cat":[0,772]},
 tbhoi:{"vai":"kho","tb":"default","d":[[1,"#tbBat"]],"cat":[0,640]},

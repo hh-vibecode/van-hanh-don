@@ -20,17 +20,23 @@
   "quyen": {"ten": "Ai thấy gì, làm gì", "tom": "Phân quyền Quản lý và nhân viên", "vai": ["all"],
    "mo": "Mỗi nhân viên chỉ được báo và chỉ bấm được việc của mình, không bị việc của bộ phận khác làm phân tâm. Quản lý theo dõi được toàn bộ.",
    "doi": {"cot": ["", "Nhân viên", "Quản lý"], "dong": [
-    ["Xác nhận đơn", "Chỉ bước của mình", "Mọi bước"],
-    ["Số đỏ ở chuông", "Chỉ việc của mình", "Việc của mình và mọi đơn trễ"],
-    ["Phân công", "Trong bộ phận mình", "Mọi bộ phận"],
+    ["Mở app thấy", "Việc của tôi", "Mọi đơn"],
+    ["Xác nhận đơn", "Việc của mình, cơ sở mình", "Mọi đơn, mọi bước"],
+    ["Đơn đã giao đích danh", "Chỉ người được giao làm", "Làm được, giao lại được"],
+    ["Chuông, Cảnh báo", "Chỉ việc của mình", "Mọi đơn trễ"],
+    ["Đóng sự cố", "Chỉ người được giao xử lý", "Có"],
     ["Đưa đơn về bước 01", "Không", "Có"],
     ["Báo cáo cuối ngày", "Không thấy", "Xem và chốt ca"],
     ["Nhân sự, tài khoản", "Không thấy", "Chỉ Quản trị"]]},
+   "phan": [
+    {"ten": "Mở app là thấy việc của mình", "anh": "toi", "y": ["<b>Việc của tôi</b>, trễ nhất nằm trên cùng", "Bấm <b>Tất cả đơn</b> khi cần xem đơn khác", "Bấm vào đơn để làm"]}],
    "hoi": [
-    ["Kinh doanh", "Bước 01, 08. Không thấy phần điều chuyển của kho."],
-    ["Nhân viên kho, cửa hàng", "Bước 02, 03, 04, 05, 07. Nhân viên bán hàng làm thêm 01, 08."],
+    ["Kinh doanh", "Bước 01, 08 của đơn mình bán."],
+    ["Nhân viên kho, cửa hàng", "Bước 02, 03, 04, 05, 07 của đơn cơ sở mình giữ hàng. Nhân viên bán hàng làm thêm 01, 08."],
+    ["Giao vận", "Bước 07 và đơn được giao đi."],
+    ["Đặt vận chuyển (06)", "Quản lý kho hoặc Kế toán."],
     ["Kế toán", "Bước 04, 06, cước và tiền thu hộ."]],
-   "luu": "Nhân viên chỉ cần xem 2 chỗ: <b>Việc của tôi</b> ở chuông và <b>Việc tiếp theo</b> trong đơn."},
+   "luu": "Người được giao nghỉ thì Quản lý bấm <b>Phân công</b> để giao cho người khác."},
   "don": {"ten": "Đọc một đơn", "tom": "Việc tiếp theo là gì, ai làm, hạn mấy giờ", "vai": ["all"], "phan": [
     {"ten": "Mở một đơn", "anh": "phieu", "y": ["Quay lại danh sách", "<b>Việc tiếp theo</b>, ai làm, hạn", "Màu xanh: xong, bấm để xem", "Màu vàng: đang phải làm"]}]},
   "may": {"ten": "Dùng trên máy tính", "tom": "Bảng đơn rộng, làm việc giống điện thoại", "vai": ["all"], "phan": [
@@ -42,7 +48,7 @@
    "luu": "<b>iPhone</b> phải cài app ra màn hình chính rồi mở từ biểu tượng đó mới bật được. Lỡ bấm Để sau: bấm chuông, bấm <b>Bật</b>."},
   "tb-nhan": {"ten": "Khi có thông báo", "tom": "4 loại thông báo, xem lại ở chuông", "vai": ["all"], "phan": [
     {"ten": "Trên màn hình khoá", "anh": "tbkhoa", "ve": true, "y": ["Bấm vào thông báo là mở thẳng đơn cần làm"]},
-    {"ten": "Xem lại trong app", "anh": "chuong", "y": ["Số đỏ: thông báo chưa đọc", "<b>Việc của tôi</b> là việc của mình. <b>Cảnh báo</b> là mọi đơn đang trễ", "Bấm vào dòng để mở đơn, mở xong là đã đọc"]}],
+    {"ten": "Xem lại trong app", "anh": "chuong", "y": ["Số đỏ: thông báo chưa đọc", "<b>Việc của tôi</b> là việc của mình. <b>Cảnh báo</b> là đơn trễ mình phải xử lý, Quản lý thấy mọi đơn", "Bấm vào dòng để mở đơn, mở xong là đã đọc"]}],
    "bang": [["Bạn được giao", "Có người phân công việc cho mình"], ["Việc mới", "Bước trước làm xong, tới lượt mình"], ["Sắp đến hạn", "Báo trước 30 phút, việc gấp báo trước 7 đến 10 phút"], ["Quá hạn, Cần xử lý", "Việc bị trễ hoặc đơn có sự cố"]],
    "luu": "Việc đã giao đích danh thì chỉ người đó nhận. Chưa giao ai thì cả bộ phận phụ trách nhận."},
   "tb-loi": {"ten": "Không nhận được thông báo", "tom": "Cách sửa trên iPhone và Android", "vai": ["all"], "hoi": [
@@ -69,7 +75,7 @@
     {"ten": "Điền thông tin đóng hàng", "anh": "dong", "y": ["Chụp ảnh, quay video lúc đóng", "Tổng số kiện <b>(bắt buộc)</b>", "Người đóng hàng", "Kích thước, cân nặng từng cỡ", "Bấm <b>Xác nhận đã đóng hàng</b>"]},
     {"ten": "Khi bấm Chụp ảnh", "anh": "cam", "y": ["Chọn Ảnh hoặc Video", "Bấm nút tròn, chụp liền nhiều tấm", "Bấm <b>Tải lên</b>"]}],
    "luu": "Chụp nhầm: gỡ được trong 30 phút."},
-  "b06": {"ten": "Đặt vận chuyển", "so": "06", "tom": "Nhập hãng, mã vận đơn, cước", "vai": ["kt"], "phan": [
+  "b06": {"ten": "Đặt vận chuyển", "so": "06", "tom": "Quản lý kho hoặc Kế toán: nhập hãng, mã vận đơn, cước", "vai": ["ql", "kt"], "phan": [
     {"ten": "Gửi qua hãng", "anh": "dat", "y": ["Chọn hãng", "Dán mã vận đơn <b>(bắt buộc)</b>", "Cước đã báo", "Tiền thu hộ COD", "Bấm xác nhận"]},
     {"ten": "Người của mình đi giao", "anh": "datnb", "y": ["Chọn <b>Nội bộ giao</b>", "Chọn người đi giao", "Hẹn giờ giao", "Bấm xác nhận"]}],
    "luu": "Nhất Tín, GHN, Viettel Post: app tự theo dõi hàng đi tới đâu."},
@@ -93,7 +99,7 @@
   "vande": {"ten": "Báo đơn có vấn đề", "tom": "Thiếu kiện, móp hỏng, khách đổi địa chỉ", "vai": ["all"], "phan": [
     {"ten": "Bấm Báo phát sinh vấn đề", "anh": "vd1", "y": ["Ghi chuyện gì xảy ra", "Chọn người xử lý", "Hẹn giờ cập nhật", "Bấm <b>Báo vấn đề</b>"]},
     {"ten": "Xử lý xong", "anh": "vd2", "y": ["Xem lại nội dung", "Thêm ảnh nếu có", "Bấm <b>Đã xử lý xong</b>"]}],
-   "luu": "Nút Báo phát sinh vấn đề nằm cuối đơn, bước nào cũng báo được."},
+   "luu": "Nút Báo phát sinh vấn đề nằm cuối đơn, ai cũng báo được. Người được chọn xử lý hoặc Quản lý mới bấm xong."},
   "tre": {"ten": "Xử lý đơn trễ", "tom": "Phân công lại, ghi nguyên nhân", "vai": ["ql"], "phan": [
     {"ten": "Mở đơn đang trễ", "anh": "tre", "y": ["Trễ bao lâu", "Bấm <b>Phân công</b>, chọn người làm", "Bấm <b>Ghi xử lý</b>"]},
     {"ten": "Ghi xử lý", "anh": "xl", "y": ["Vì sao trễ", "Ai lo việc này", "Đã làm gì", "Bấm <b>Lưu</b>"]}],

@@ -340,7 +340,19 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **Phân biệt máy**: form Sửa ghi đời máy + phiên bản, lần mở app gần nhất, nhãn "Máy này" (`vh_day.mota`, `mo_luc`). iPhone không cho web biết tên máy nên chỉ đoán nhóm đời theo cỡ màn hình; Android đọc được mã máy.
 - Đổi tên người thì đơn cũ vẫn giữ tên cũ (việc giao theo tên). Mã chung đang tắt nên bỏ khỏi màn hình; nếu lỡ bật lại thì hiện nút Tắt.
 
+## 3w. Phân quyền đúng người, đúng cơ sở (28/12/2026 — `supabase-schema-vh-phan-quyen.sql`)
+- **Câu chuẩn (anh):** mỗi nhân viên chỉ được báo và chỉ bấm được việc của mình, không bị việc bộ phận khác làm phân tâm; Quản lý theo dõi được toàn bộ.
+- **1 luật chung** `vh__chan(nick, đơn, bộ phận, phần việc)` → null = làm được, có chữ = lý do. Mọi hàm ghi (`vh_cap_nhat`, `vh_viec`, `vh_tvc_viec`, `vh_vd_gan`, `vh_len_don`, `vh_len_nb`, tải ảnh) đều đi qua; thêm hàm ghi mới thì gọi `vh__can(...)`.
+  Thứ tự: Quản lý làm hết → đúng bộ phận → đã giao đích danh nhân viên nào thì chỉ người đó → chưa giao thì cả bộ phận ở cơ sở của đơn. Kho theo NƠI GIỮ HÀNG, Kinh doanh theo cơ sở bán, Kế toán mọi cơ sở. Giao vận chỉ phần bàn giao / đi giao hoặc đơn được phân công.
+- **Người bán trên Kiot** = chủ bước 01, 08 (kể cả đơn ở cơ sở khác). Người bán không có tài khoản / không thuộc Kinh doanh / là Quản lý → nhân viên bán hàng của cơ sở đó làm. Người được giao mà là Quản lý thì không khoá nhân viên cùng cơ sở.
+- **Bước 06 Đặt vận chuyển: Quản lý kho hoặc Kế toán** (anh 28/12, chốt sau cùng). Thông báo gửi Kế toán + Quản lý nơi giữ hàng.
+- **Sự cố**: ai cũng báo được; bấm xong / ghi đè chỉ người được giao xử lý hoặc Quản lý.
+- **Trang Đơn hàng của nhân viên** mở ra là "Việc của tôi" (mọi ngày tạo, trễ nhất lên đầu, không bày số đếm / bộ lọc); "Tất cả đơn" xem hết. Gõ tìm thì tìm trong mọi đơn. Thẻ Cảnh báo ở chuông: nhân viên chỉ thấy cái mình phải xử lý.
+- XEM thì chưa khoá: bấm "Tất cả đơn" vẫn thấy mọi cơ sở, tiền, COD (anh chốt 15/12).
+
 ## 4. ĐANG CHỜ ANH
+- **Vũ Hoàng Xuân (tht31, Giám sát Hiền Thủy)** đứng tên bán nhiều đơn Kiot nhưng không có quyền Kinh doanh → bước 01, 08 của đơn đó do Lê Thị Hòa hoặc Quản lý làm. Có cấp thêm 01, 08 không?
+- **Ẩn hẳn tiền / COD / đơn cơ sở khác với nhân viên** khi bấm "Tất cả đơn": chưa làm, chờ anh.
 - **Máy chủ Supabase dùng chung quá tải (28/12)**: đang ở gói Micro (1 GB) cho mọi app; 10:16 sập 1 lần. Chờ anh: (a) nhờ phiên Kế toán giảm số báo cáo gọi cùng lúc; (b) có nâng gói máy chủ không (tốn thêm tiền hằng tháng, mọi app gián đoạn ngắn lúc nâng).
 - **Góp ý Thinh Ho 25/12**: ảnh thứ 2 bị cắt cuối, dưới "Tiếp đến là mục Giao Trực tiếp cho khách" còn 1 tin chưa đọc được. BP Sales có bỏ khỏi ô chọn người đóng / đi giao không (mới bỏ Kế toán)?
 - **Luồng cửa hàng tự vận chuyển (mục 3s, 24/12)**: đang TẮT, chờ BGĐ xem thử bằng tài khoản Quản trị và duyệt → bật ở Mốc cảnh báo. Chánh Tâm chưa có ai chức danh Nhân viên giao vận: ai đi giao?
@@ -393,6 +405,8 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **28/12 — Bước 06 Đặt vận chuyển: Quản lý kho hoặc Kế toán** (thay câu "là kinh doanh, loại hết kế toán" anh nhắn ngay trước đó).
+- **28/12 — Phân quyền:** nhân viên chỉ được báo, chỉ bấm được việc của mình; Quản lý theo dõi toàn bộ (mục 3w).
 - **28/12 — Vai "Thủ kho" gọi là "Nhân viên"** (mã vai vẫn là `kho`, quyền không đổi). Ô ký "NV Thủ Kho" trên phiếu in giữ nguyên theo mẫu.
 - **28/12 — `admin` dùng chung 3 người**: anh Hải, Jaycie, Thịnh. Đã xoá tài khoản riêng `jaycie` theo lời anh. Nhiều máy cùng nhận thông báo `admin` là bình thường; nhật ký chỉ ghi "Admin", không tách được ai bấm.
 - **28/12 — Menu trái mở ra thì nội dung lùi vào cho cân, không che** (trang Đơn hàng).
@@ -468,6 +482,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026** — Anh hỏi phân quyền đã đúng câu chuẩn chưa: CHƯA, mới chặn theo bộ phận (em lỡ nói đã chặn từng người). Sửa theo mục 3w. Kiểm: chạy thử từng vai trên đơn thật trong giao dịch huỷ (đổi bước, phân công, sự cố, lên đơn, ảnh, thông báo, bảng của 17 tài khoản); giao diện 390 + 1440px bằng dữ liệu giả. Chưa đăng nhập thật bằng tài khoản nhân viên.
 - **28/12/2026** — Hướng dẫn thêm bài "Ai thấy gì, làm gì" (phân quyền Quản lý / nhân viên), bản in chi tiết 21 trang. Đang đúng theo máy chủ: nhân viên chỉ bấm + chỉ được báo việc của mình; nhưng VẪN XEM ĐƯỢC mọi đơn, mọi cơ sở, tiền, COD (anh chốt 15/12 "mở hết ra").
 - **28/12/2026** — Đổi tên vai Thủ kho → Nhân viên. Tờ danh sách tài khoản dựng lại bằng `scripts/huong-dan/danh-sach-tk.js` (lấy từ CSDL, đổi người thì chạy lại).
 - **28/12/2026** — Xoá tài khoản `jaycie` (chưa đăng nhập lần nào, không giữ đơn); còn 17 tài khoản. Quản lý nhân sự thêm đời máy, lần mở app, nhãn "Máy này" để phân biệt 2 iPhone (mục 3v).
