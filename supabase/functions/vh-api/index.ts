@@ -8,6 +8,7 @@
 //   vc_cron : lịch mỗi giờ (khoá Vault) · webhook Nhất Tín (bill_no + status_id, header Authorization = VH_NT_WEBHOOK) — 14/12/2026
 //   17/12/2026: + GHN (tra theo mã, secret VH_GHN_TOKEN) · + webhook Viettel Post ({DATA, TOKEN}, TOKEN = VH_VTP_WEBHOOK)
 //   21/12/2026: + kiot_cron (lịch 15 phút) / kiot_chuyen (nút trên trang): đọc phiếu chuyển hàng Kiot — CHỈ ĐỌC (anh cho phép 21/12), secret VH_KIOT_*
+//   28/12/2026: + kiot_moi: đơn đặt hàng Kiot vừa tạo / sửa, khỏi đợi lượt 15 phút của app MKT (CHỈ ĐỌC Kiot; giữ tạm ở vh_kiot_don, không lưu SĐT)
 //   21/12/2026: + kiot_don: đọc ghi chú 1 đơn đặt hàng Kiot để in phiếu yêu cầu xuất kho (CHỈ ĐỌC)
 // Sai mã đếm theo IP (vh__vai_ip): 10 lần / 15 phút → khoá. verify_jwt = false (khách không có JWT).
 const SB = Deno.env.get('SUPABASE_URL')!, SK = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -299,6 +300,24 @@ async function kvGet(duong: string) {
 }
 // giờ Kiot "2026-12-20T13:30:00.0030000" (giờ VN, không múi) → ISO
 const kvGio = (s: unknown) => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})/); return m ? `${m[1]}T${m[2]}+07:00` : null; };
+// Đơn đặt hàng Kiot → đúng tên cột kiot_orders (cùng cách chép với app MKT, bỏ SĐT)
+const kvDon = (o: any) => ({ id: o.id, code: String(o.code || '').toUpperCase(), purchase_date: kvGio(o.purchaseDate), branch_name: o.branchName || null, sold_by_name: o.soldByName || null,
+  customer_code: o.customerCode || null, customer_name: o.customerName || null, total: o.total ?? null, total_payment: o.totalPayment ?? null, status: o.status ?? null, status_value: o.statusValue || null,
+  giao_dia_chi: o.orderDelivery?.address || null, giao_khu_vuc: o.orderDelivery?.locationName || null, items: (o.orderDetails || []).map((h: any) => ({ code: h.productCode, name: h.productName, qty: h.quantity, price: h.price })),
+  modified_date: kvGio(o.modifiedDate), created_date: kvGio(o.createdDate), synced_at: new Date().toISOString() });
+let kvDonLuc = 0;
+// ma = tìm đúng 1 mã đơn; không có = các đơn vừa tạo / sửa 40 phút gần đây (cách nhau ≥ 15 giây)
+async function donKiotMoi(ma: string) {
+  let ds: any[] = [];
+  if (ma) { const o = await kvGet('orders/code/' + encodeURIComponent(ma) + '?includeOrderDelivery=true'); if (o?.id) ds = [o]; }
+  else {
+    if (Date.now() - kvDonLuc < 15e3) return -1;
+    kvDonLuc = Date.now();
+    const tu = new Date(Date.now() + 7 * 3600e3 - 40 * 60e3).toISOString().slice(0, 19);
+    try { ds = (await kvGet('orders?pageSize=100&currentItem=0&orderBy=modifiedDate&orderDirection=Desc&includeOrderDelivery=true&lastModifiedFrom=' + encodeURIComponent(tu))).data || []; } catch (e) { kvDonLuc = 0; throw e; }
+  }
+  return await rpc('vh__kiot_don_ghi_sv', { p_ds: ds.filter(x => x.id && x.code).map(kvDon) }) as number;
+}
 // Đồng bộ phiếu chuyển hàng đổi từ mốc lần trước (lùi 15 phút cho chắc); lần đầu lấy 60 ngày.
 async function dongBoChuyen() {
   const batDau = new Date().toISOString();
@@ -440,6 +459,14 @@ Deno.serve(async (req) => {
       const moc: string | null = await rpc('vh__kiot_moc_sv', {});
       if (moc && Date.now() - Date.parse(moc) < 60e3) return traJ({ bo_qua: true });
       return traJ({ da_ghi: await dongBoChuyen() });
+    }
+    // Mở hộp đề xuất / tìm mã chưa thấy: lấy thẳng đơn vừa tạo trên Kiot (CHỈ ĐỌC). Chỉ trả số đơn mới, trang tự tìm lại qua vh_tim_kiot.
+    if (b.viec === 'kiot_moi') {
+      if (!ghi) return traJ({ loi: 'Không có quyền' }, 403);
+      const ma = String(b.ma_dh || '').trim().toUpperCase();
+      if (ma && !/^DH[A-Z]{0,4}_?[A-Z0-9.]{3,24}$/.test(ma)) return traJ({ loi: 'Mã đơn không hợp lệ' }, 400);
+      try { const n = await donKiotMoi(ma); return traJ({ moi: Math.max(n, 0), bo_qua: n < 0 }); }
+      catch (e) { const m = String((e as Error).message || e); return ma && /lỗi (404|420|400)/.test(m) ? traJ({ moi: 0 }) : traJ({ loi: m }); }
     }
     // In phiếu yêu cầu xuất kho (mẫu Kiot, 21/12): đọc GHI CHÚ đơn đặt hàng trên Kiot (CHỈ ĐỌC). Chỉ trả ghi chú + kênh bán, không trả SĐT / địa chỉ.
     if (b.viec === 'kiot_don') {

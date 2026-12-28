@@ -344,14 +344,26 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **Câu chuẩn (anh):** mỗi nhân viên chỉ được báo và chỉ bấm được việc của mình, không bị việc bộ phận khác làm phân tâm; Quản lý theo dõi được toàn bộ.
 - **1 luật chung** `vh__chan(nick, đơn, bộ phận, phần việc)` → null = làm được, có chữ = lý do. Mọi hàm ghi (`vh_cap_nhat`, `vh_viec`, `vh_tvc_viec`, `vh_vd_gan`, `vh_len_don`, `vh_len_nb`, tải ảnh) đều đi qua; thêm hàm ghi mới thì gọi `vh__can(...)`.
   Thứ tự: Quản lý làm hết → đúng bộ phận → đã giao đích danh nhân viên nào thì chỉ người đó → chưa giao thì cả bộ phận ở cơ sở của đơn. Kho theo NƠI GIỮ HÀNG, Kinh doanh theo cơ sở bán, Kế toán mọi cơ sở. Giao vận chỉ phần bàn giao / đi giao hoặc đơn được phân công.
-- **Người bán trên Kiot** = chủ bước 01, 08 (kể cả đơn ở cơ sở khác). Người bán không có tài khoản / không thuộc Kinh doanh / là Quản lý → nhân viên bán hàng của cơ sở đó làm. Người được giao mà là Quản lý thì không khoá nhân viên cùng cơ sở.
+- ~~Người bán trên Kiot = chủ bước 01, 08~~ → từ 28/12 chiều là NGƯỜI ĐỀ XUẤT ĐƠN (mục 3x).
 - **Bước 06 Đặt vận chuyển: Quản lý kho hoặc Kế toán** (anh 28/12, chốt sau cùng). Thông báo gửi Kế toán + Quản lý nơi giữ hàng.
 - **Sự cố**: ai cũng báo được; bấm xong / ghi đè chỉ người được giao xử lý hoặc Quản lý.
 - **Trang Đơn hàng của nhân viên** mở ra là "Việc của tôi" (mọi ngày tạo, trễ nhất lên đầu, không bày số đếm / bộ lọc); "Tất cả đơn" xem hết. Gõ tìm thì tìm trong mọi đơn. Thẻ Cảnh báo ở chuông: nhân viên chỉ thấy cái mình phải xử lý.
 - XEM thì chưa khoá: bấm "Tất cả đơn" vẫn thấy mọi cơ sở, tiền, COD (anh chốt 15/12).
 
+## 3x. 25 góp ý 28/12 chiều (`supabase-schema-vh-gop-y-2812.sql` chạy SAU phan-quyen, Edge `kiot_moi`, `index.html`)
+- **Quyền**: ai cũng xem đủ 8 bước; bước không phải của mình có ổ khoá. Bước 01, 08 = người ĐỀ XUẤT đơn (`vh_don.len_boi`; không có / là Quản lý thì tới người bán). Đơn cửa hàng tự đóng: người đề xuất làm được cả bước kho của đơn đó. Ai được phân công tên thì làm được việc đó. Kinh doanh = nhân viên cửa hàng.
+- **02** nhãn "Quản lý kho/cửa hàng"; phân công đóng hàng → 05 lấy sẵn + báo "Bạn được giao".
+- **03** 2 ô: `dc.xu_ly` người xử lý (phụ trách chính, qua lấy hàng; được báo, làm được 03 + 04) · `dc.ben_nhan` bên nhận điều chuyển (cửa hàng chuẩn bị hàng cho người đó, lấy sẵn nơi xuất của phiếu Kiot). Bên nhận hiện chỉ ghi tên, CHƯA gửi thông báo cho cửa hàng đó.
+- **04** phải tích `dc_xong.da_nhan`. **05** đơn cửa hàng tự đóng: đủ ảnh / video, số kiện, người đóng, kích thước + cân nặng mới qua bước. Bỏ ô Người kiểm.
+- **06** bỏ "Bên chịu phí cuối cùng"; hãng có API + có mã vận đơn thì khoá hãng, mã, thanh toán, cước thực tế, giờ khách nhận (COD, cước đặt, dự kiến lấy vẫn sửa được). **07** tách tên tài xế, bưu cục, SĐT.
+- **08** hãng báo đã giao → đơn TỰ sang Khách nhận đủ (`nhan_hang.tu_dong`), vẫn để việc "Xác nhận" cho người đề xuất; thiếu / hỏng thì bấm "Khách nhận thiếu / hỏng", đơn mở lại và hãng báo lại cũng không tự chốt nữa.
+- **Báo vấn đề** ngay tại từng bước chưa qua (`van_de.buoc`). Phiếu tự vẽ lại thì giữ nguyên ô đang gõ.
+- **Đơn Kiot mới**: Edge `kiot_moi` CHỈ ĐỌC Kiot (gõ đủ mã = hỏi đúng đơn đó; mở hộp đề xuất = đơn đổi 40 phút gần đây, cách ≥ 15 giây), giữ tạm ở `vh_kiot_don` (không có SĐT); đọc đơn qua `vh__ko()` = `kiot_orders` + đơn tạm.
+- **Thông báo**: nút "Đã xử lý" ẩn thông báo / cảnh báo với riêng người bấm (`vh_tb.an_luc`, `vh_tb_an`), không đóng việc của đơn. Nút phụ này không thay cho làm việc.
+- **Hồ sơ của tôi**: ảnh đại diện (`vh_tk_anh`), đổi tên (tên cũ giữ ở `ten_cu`, đơn đang có đổi theo). App Kế toán đọc `vh_dong_hang_kt` theo TÊN người đóng → đổi tên thì hoa hồng kỳ chưa chốt theo tên mới.
+- **Ảnh / video**: video từ thư viện > 6 MB tự nén (720p, lâu bằng độ dài video, tối đa 5 phút; không nén được thì gửi bản gốc). Máy tính: nút Dán ảnh + Ctrl+V. Bước 01 bỏ ảnh / video.
+
 ## 4. ĐANG CHỜ ANH
-- **Vũ Hoàng Xuân (tht31, Giám sát Hiền Thủy)** đứng tên bán nhiều đơn Kiot nhưng không có quyền Kinh doanh → bước 01, 08 của đơn đó do Lê Thị Hòa hoặc Quản lý làm. Có cấp thêm 01, 08 không?
 - **Ẩn hẳn tiền / COD / đơn cơ sở khác với nhân viên** khi bấm "Tất cả đơn": chưa làm, chờ anh.
 - **Máy chủ Supabase dùng chung quá tải (28/12)**: đang ở gói Micro (1 GB) cho mọi app; 10:16 sập 1 lần. Chờ anh: (a) nhờ phiên Kế toán giảm số báo cáo gọi cùng lúc; (b) có nâng gói máy chủ không (tốn thêm tiền hằng tháng, mọi app gián đoạn ngắn lúc nâng).
 - **Góp ý Thinh Ho 25/12**: ảnh thứ 2 bị cắt cuối, dưới "Tiếp đến là mục Giao Trực tiếp cho khách" còn 1 tin chưa đọc được. BP Sales có bỏ khỏi ô chọn người đóng / đi giao không (mới bỏ Kế toán)?
@@ -376,7 +388,9 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- **23 góp ý qua ảnh (28/12 chiều) – ĐANG LÀM** (`supabase-schema-vh-gop-y-2812.sql`): b3 thêm bên nhận, người điều chuyển, người xử lý điều chuyển · b4 ô tích đã nhận hàng · b5 lấy sẵn người đóng từ phân công b2 + báo cho nhân viên · cửa hàng tự đóng / tự giao phải điền đủ mới chuyển bước · b6 bỏ "Bên chịu phí cuối cùng", mọi chữ Shop → Cửa hàng · b7 tách tên tài xế / bưu cục / SĐT · bỏ Người kiểm hàng · hãng có API: tự chốt b8 khi hãng báo đã giao, có mã vận đơn thì khoá các ô tự động · b1 bỏ thêm ảnh/video · b1 + b8 theo NGƯỜI ĐỀ XUẤT (không chỉ Kinh doanh), Kinh doanh = nhân viên cửa hàng, thấy đủ 8 bước · bước không phải của mình thì khoá · báo vấn đề ngay tại từng bước · tìm đơn Kiot mới không phải đợi 15 phút · tự giảm dung lượng ảnh + video · hồ sơ cá nhân: ảnh đại diện, đổi tên · máy tính dán ảnh (Ctrl+V).
+- **25 góp ý 28/12 chiều (mục 3x)**: mã, SQL, Hướng dẫn đã xong và thử bằng dữ liệu giả + giao dịch huỷ. **CÒN: chạy thật `supabase-schema-vh-gop-y-2812.sql` → triển khai Edge `vh-api` → thử `kiot_moi` với đơn thật → đẩy web** (đúng thứ tự, làm liền nhau: web mới cần CSDL mới; CSDL mới bắt tích "Đã nhận hàng" mà web cũ không có ô).
+- Chưa kiểm (mục 3x): nén video + chọn ảnh hồ sơ trên iPhone / Android thật; đơn thật được hãng báo giao xong rồi tự hoàn thành.
+- Đăng ký vào quy ước Supabase (28/12): bảng `vh_kiot_don`, `vh_tk_anh`, `vh_tb_an`; hàm `vh_ho_so`, `vh_tb_xong`, `vh__ko`, `vh__kiot_don_ghi_sv`.
 - **Thông báo đẩy (mục 3t)**: iPhone thật ĐÃ nhận được (28/12), CHƯA thử Android thật. Cần 1 Android bật rồi bấm "Gửi thử"; xem Quản lý nhân sự → "Chưa bật báo" tới khi về 0. iPhone anh Hải: đăng ký 11:56 28/12, gửi thử và anh xác nhận ĐÃ HIỆN trên máy. Còn thiếu Android thật.
 - Đăng ký vào quy ước Supabase (28/12): bảng `vh_day`, `vh_day_tt`, `vh_tb`, `vh_tb_moc`, lịch `vh-tb-quet`, secret `VH_VAPID`.
 - Giao diện điện thoại mới + nút Cài app (28/12): chưa thử iPhone / Android thật.
@@ -406,6 +420,8 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **28/12 chiều – trả lời 4 câu (mục 3x), thay các chốt cũ:** (1) bước 03 chỉ "người xử lý và bên nhận điều chuyển"; (2) bước 08 "vừa tự hoàn thành đơn, vừa để lại 1 phần cho sale xử lý như cũ" (thay: phải có người bấm mới xong); (3) mọi đơn cửa hàng tự đóng phải điền đủ mới qua bước 05; (4) Kinh doanh xem hết 8 bước, làm 01 + 08 đơn mình đề xuất, thêm bước kho của đơn cửa hàng tự đóng và việc được phân công (thay: Kinh doanh không thấy 03–04, chỉ Kinh doanh làm 01 + 08). Bỏ Người kiểm hàng, bỏ Bên chịu phí cuối cùng.
+- **28/12 anh: "phần nào k rõ hỏi lại chứ k hiểu k sửa bừa"** → góp ý mơ hồ thì hỏi trước khi làm.
 - **28/12 — Bước 06 Đặt vận chuyển: Quản lý kho hoặc Kế toán** (thay câu "là kinh doanh, loại hết kế toán" anh nhắn ngay trước đó).
 - **28/12 — Phân quyền:** nhân viên chỉ được báo, chỉ bấm được việc của mình; Quản lý theo dõi toàn bộ (mục 3w).
 - **28/12 — Vai "Thủ kho" gọi là "Nhân viên"** (mã vai vẫn là `kho`, quyền không đổi). Ô ký "NV Thủ Kho" trên phiếu in giữ nguyên theo mẫu.
@@ -483,6 +499,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026 chiều** — 25 góp ý (mục 3x). Kiểm: máy chủ chạy thử từng vai trong giao dịch huỷ; giao diện 360 / 390 / 1440px dữ liệu giả, không tràn ngang, không lỗi; nén video thử 7,2 → 3,5 MB; dán ảnh; chụp lại ảnh Hướng dẫn. Lúc đầu em tự đoán ý ở bước 03 và 08, anh nhắc hỏi lại nên đã hỏi rồi sửa. Công cụ chụp ảnh hướng dẫn trước không giả làm điện thoại → lộ nút chỉ có trên máy tính, đã sửa.
 - **28/12/2026** — Bài "Cài app": tách rõ Android cách 1 (nút Cài app trong app) và cách 2 (menu Chrome), trước gộp chung nên anh tưởng chỉ có 1 cách. Anh: tờ in A5 KHÔNG xài nữa → từ nay chỉ cập nhật Hướng dẫn trong app, không in lại; bản in trên Desktop là bản cũ.
 - **28/12/2026** — Anh hỏi ảnh hướng dẫn chuẩn hết chưa: soát cả 42 ảnh với lời ghi. Chụp lại toàn bộ theo giao diện mới; dời số khoanh che chữ (4 ảnh); sửa câu "Không thấy nút xác nhận"; in lại 2 PDF.
 - **28/12/2026** — Anh hỏi phân quyền đã đúng câu chuẩn chưa: CHƯA, mới chặn theo bộ phận (em lỡ nói đã chặn từng người). Sửa theo mục 3w. Kiểm: chạy thử từng vai trên đơn thật trong giao dịch huỷ (đổi bước, phân công, sự cố, lên đơn, ảnh, thông báo, bảng của 17 tài khoản); giao diện 390 + 1440px bằng dữ liệu giả. Chưa đăng nhập thật bằng tài khoản nhân viên.
