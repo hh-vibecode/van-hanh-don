@@ -324,14 +324,19 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Bảng `vh_day` (máy đã bật), `vh_tb` (thông báo), `vh_tb_moc` (đơn đã báo tới đâu); trigger `vh_tb_don`, `vh_tb_canh` chạy cuối giao dịch; lịch `vh-tb-quet` 5 phút. Khoá VAPID ở `vh-keys.local.txt` + secret `VH_VAPID`: KHÔNG tạo lại, đổi khoá là mọi máy phải bật lại.
 - **CHỈ điện thoại** (anh 28/12: "thông báo chỉ áp cho đt, k áp vào chrome"): trình duyệt máy tính không hỏi quyền, không đăng ký, bỏ luôn kiểu báo góc màn hình có từ 15/12; máy tính chỉ còn chuông trong trang. Máy chủ chặn máy tính đăng ký.
 - Vào app trên điện thoại là hỏi bật thông báo luôn (anh 28/12: "giống các app mới down về"): hộp của app → bấm Bật → hộp xin quyền của máy. Để sau = mai hỏi lại.
-- Chuông 2 thẻ: "Việc của tôi" (đọc / chưa đọc theo tài khoản, mở đơn = đã đọc) và "Cảnh báo" (chung). Quản lý có nút "Ai đã bật". iPhone: phải cài app ra màn hình chính (iOS 16.4 trở lên) mới bật được. Đăng xuất thì máy thôi nhận.
+- Chuông 2 thẻ: "Việc của tôi" (đọc / chưa đọc theo tài khoản, mở đơn = đã đọc) và "Cảnh báo" (chung). Ai đã bật: xem ở Quản lý nhân sự (mục 3v). iPhone: phải cài app ra màn hình chính (iOS 16.4 trở lên) mới bật được. Đăng xuất thì máy thôi nhận.
 
-- **Máy nào chưa bật được thì tự báo lý do** (28/12): RPC `vh_day_bao` → bảng `vh_day_tt`, mỗi tài khoản 1 dòng: `cai` (chưa cài app / mở bằng Safari, Zalo), `chan` (đã bấm chặn), `chua`, `loi` (kèm lỗi). Hiện ở "Ai đã bật". iPhone mở bằng Safari: hộp hỏi có nút "Cách làm".
+- **Máy nào chưa bật được thì tự báo lý do** (28/12): RPC `vh_day_bao` → bảng `vh_day_tt`, mỗi tài khoản 1 dòng: `cai` (chưa cài app / mở bằng Safari, Zalo), `chan` (đã bấm chặn), `chua`, `loi` (kèm lỗi). Hiện ở Quản lý nhân sự. iPhone mở bằng Safari: hộp hỏi có nút "Cách làm".
 
 ## 3u. Hướng dẫn sử dụng (28/12/2026)
-- **Trong app**: trang `#/hd` (điện thoại: bấm tên mình → Hướng dẫn; máy tính: menu trái, nhóm Tài khoản, anh chốt 28/12). 26 bài chia 6 nhóm, tự lọc theo bộ phận đang đăng nhập, có ô tìm. KHÔNG có danh sách tài khoản (anh chốt 28/12).
+- **Trong app**: trang `#/hd` (điện thoại: bấm tên mình → Hướng dẫn; máy tính: menu trái, nhóm Tài khoản, anh chốt 28/12). 25 bài chia 6 nhóm, tự lọc theo bộ phận đang đăng nhập, có ô tìm. KHÔNG có danh sách tài khoản (anh chốt 28/12).
 - **Một nguồn chữ duy nhất**: `hd/noi-dung.json` + ảnh `hd/anh/*.webp`, dùng cho cả trang trong app lẫn bộ in A5. Đổi chức năng → sửa chữ ở đây, chụp lại ảnh, in lại.
 - Chụp lại: `scripts/huong-dan/chup.js [tên ảnh…]` (danh sách ở `man.js`, dữ liệu giả ở `gia.js`, KHÔNG dùng đơn thật). Hình vẽ: `in-a5.js --anh`. In: `in-a5.js <thư mục>` ra 2 PDF + 3 PNG → chép vào `Desktop\Huong dan app Van hanh don`.
+
+## 3v. Quản lý nhân sự (28/12/2026 — `supabase-schema-vh-quan-ly-ns.sql`, `index.html`)
+- Anh: gộp tài khoản + danh sách nhân sự + thiết bị thông báo vào 1 chỗ, **chỉ admin (Quản trị) có**. Menu trái / menu tên mình → "Quản lý nhân sự". Thay cho 2 mục "Tài khoản & mã chung", "Danh sách nhân sự" và nút "Ai đã bật" ở chuông (Quản lý không còn xem được ai đã bật).
+- Mỗi người 1 dòng, ghép nhân sự với tài khoản theo TÊN. 3 thẻ: Đang làm · Chưa bật báo · Đã nghỉ. Sửa = 1 form, lưu 1 lần bằng `vh_nguoi_luu` (lỗi 1 phần thì không ghi phần nào; chặn trùng tên, trùng tên đăng nhập). Bỏ tích Đang làm = khoá tài khoản, hỏi chuyển việc đang mở trước.
+- Đổi tên người thì đơn cũ vẫn giữ tên cũ (việc giao theo tên). Mã chung đang tắt nên bỏ khỏi màn hình; nếu lỡ bật lại thì hiện nút Tắt.
 
 ## 4. ĐANG CHỜ ANH
 - **Máy chủ Supabase dùng chung quá tải (28/12)**: đang ở gói Micro (1 GB) cho mọi app; 10:16 sập 1 lần. Chờ anh: (a) nhờ phiên Kế toán giảm số báo cáo gọi cùng lúc; (b) có nâng gói máy chủ không (tốn thêm tiền hằng tháng, mọi app gián đoạn ngắn lúc nâng).
@@ -358,7 +363,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- **Thông báo đẩy (mục 3t)**: iPhone thật ĐÃ nhận được (28/12), CHƯA thử Android thật. Cần 1 Android bật rồi bấm "Gửi thử"; xem "Ai đã bật" tới khi đủ 100%. iPhone anh Hải: đăng ký 11:56 28/12, gửi thử và anh xác nhận ĐÃ HIỆN trên máy. Còn thiếu Android thật.
+- **Thông báo đẩy (mục 3t)**: iPhone thật ĐÃ nhận được (28/12), CHƯA thử Android thật. Cần 1 Android bật rồi bấm "Gửi thử"; xem Quản lý nhân sự → "Chưa bật báo" tới khi về 0. iPhone anh Hải: đăng ký 11:56 28/12, gửi thử và anh xác nhận ĐÃ HIỆN trên máy. Còn thiếu Android thật.
 - Đăng ký vào quy ước Supabase (28/12): bảng `vh_day`, `vh_day_tt`, `vh_tb`, `vh_tb_moc`, lịch `vh-tb-quet`, secret `VH_VAPID`.
 - Giao diện điện thoại mới + nút Cài app (28/12): chưa thử iPhone / Android thật.
 - Góp ý Thinh Ho 25/12 (mục 3s): mới thử bằng đơn giả lập và chạy thử máy chủ rồi huỷ; chưa thử điện thoại thật, chưa có đơn thật đi hết.
@@ -387,6 +392,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **28/12 — Nhân sự, tài khoản, thiết bị thông báo gộp vào "Quản lý nhân sự", chỉ Quản trị có** (mục 3v).
 - **28/12 — Hướng dẫn có trong app**, chia theo chức năng cho dễ đọc, không kèm danh sách tài khoản (mục 3u).
 - **28/12 — Thông báo đẩy chỉ áp cho điện thoại**, không áp vào Chrome máy tính (mục 3t).
 - **28/12 — PC + điện thoại:** Đổi nội dung / chức năng thì làm CẢ PC lẫn điện thoại, không hỏi lại; chỉ cách bày là khác, tự cân đối cho hợp từng bên (anh 28/12). Việc chỉ chỉnh cách bày trên điện thoại thì không được làm đổi giao diện PC.
@@ -458,6 +464,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **28/12/2026** — Gộp thành Quản lý nhân sự (mục 3v). Bỏ bài "Xem ai chưa bật thông báo" khỏi hướng dẫn, bộ in chi tiết còn 20 trang. Kiểm: 9 ca lưu trên máy chủ trong giao dịch rồi huỷ; giao diện 360 / 390 / 1366 không tràn; vai Quản lý không thấy mục này.
 - **28/12/2026** — Anh (ảnh 11:59): menu trái ở trang Đơn hàng mở ra không tự thu → rê chuột ra ngoài 0,3 giây là tự thu, giống các trang khác. Thử bằng chuột trong Chrome 1920px: đạt.
 - **28/12/2026** — Trang Hướng dẫn trong app + thêm phần thông báo vào bộ in A5 (tổng quan 3 trang, chi tiết 21 trang) (mục 3u). Kiểm: 26 bài ở 360 / 390 / 1366 không tràn, không lỗi. Anh vướng bật thông báo vì mở bằng Safari mà app im lặng → thêm hộp chỉ cách làm và máy tự báo lý do.
 - **28/12/2026** — Thinh Ho (ảnh 11:15): kiểm chức năng thông báo điện thoại. Trước đó app chỉ có chuông khi đang mở, gửi chung cho mọi người → làm thông báo đẩy (mục 3t). Kiểm: đi đủ vòng đời đơn trên máy chủ trong giao dịch rồi huỷ (đúng người, không trùng, nhắc hạn, quá hạn, sự cố); mã hoá giải ra đúng; gửi thật CSDL → Edge → Google → Chrome, cả khi đã đóng app; giao diện 360 / 390 / 1366 không tràn.

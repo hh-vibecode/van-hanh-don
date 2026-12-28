@@ -223,20 +223,8 @@ begin
   perform vh__tb_them(array[u], null, 'thu', 'Thử thông báo', 'Máy này nhận được thông báo của app Vận hành đơn', 't' || extract(epoch from clock_timestamp())::bigint, null, null, null);
   perform vh__tb_goi(); return jsonb_build_object('ok', true, 'may', n);
 end $$;
--- Quản lý / Quản trị xem ai đã bật (Thinh Ho: "yêu cầu 100% nhân sự bật quyền nhận thông báo")
-create or replace function vh_tb_ai(p_ma text) returns jsonb language plpgsql security definer set search_path to 'public' as $$
-declare v text := vh__vai(p_ma);
-begin
-  if v is null or v = 'khoa' then return vh__loi_vai(v, p_ma); end if;
-  if not vh__co_bp('ql') then return jsonb_build_object('loi', 'Chỉ Quản lý / Quản trị xem được'); end if;
-  return jsonb_build_object('dong', (select jsonb_agg(jsonb_build_object('ten', t.ten, 'dv', n.don_vi, 'vai', t.vai, 'may', (select string_agg(distinct coalesce(y.may, 'Máy khác'), ', ') from vh_day y where y.nick = t.nick), 'ok', (select max(ok_luc) from vh_day y where y.nick = t.nick), 'tt', (select z.tt from vh_day_tt z where z.nick = t.nick)) order by n.thu_tu nulls last, t.ten)
-    from vh_tk t left join vh_nhan_su n on n.ten = t.ten and n.dang_lam where not t.khoa));
-end $$;
-
-revoke all on function vh__tb_toi(), vh__tb_nick(text), vh__tb_dv(text), vh__tb_bp(text, text, boolean), vh__tb_ql(text), vh__tb_gio(timestamptz), vh__tb_them(text[], text, text, text, text, text, int, bigint, timestamptz), vh__tb_don(text, boolean, boolean), vh__tb_goi(), vh__tb_tg(), vh__tb_quet(), vh__tb_lay_sv(), vh__tb_xong_sv(jsonb) from public, anon, authenticated;
-grant execute on function vh__tb_lay_sv(), vh__tb_xong_sv(jsonb) to service_role;
-revoke all on function vh_tb(text), vh_tb_doc(text, bigint, text, boolean), vh_day_luu(text, text, text, text, text), vh_day_xoa(text, text), vh_tb_thu(text), vh_tb_ai(text) from public;
-grant execute on function vh_tb(text), vh_tb_doc(text, bigint, text, boolean), vh_day_luu(text, text, text, text, text), vh_day_xoa(text, text), vh_tb_thu(text), vh_tb_ai(text) to anon, authenticated;
+revoke all on function vh_tb(text), vh_tb_doc(text, bigint, text, boolean), vh_day_luu(text, text, text, text, text), vh_day_xoa(text, text), vh_tb_thu(text) from public;
+grant execute on function vh_tb(text), vh_tb_doc(text, bigint, text, boolean), vh_day_luu(text, text, text, text, text), vh_day_xoa(text, text), vh_tb_thu(text) to anon, authenticated;
 
 -- Đơn đang có: ghi mốc, không báo dồn. Chỉ làm cho đơn chưa có mốc nên chạy lại file không mất thông báo.
 do $$ declare x text; begin for x in select ma_dh from vh_don d where not mau and not exists (select 1 from vh_tb_moc m where m.ma_dh = d.ma_dh) loop perform vh__tb_don(x, true); end loop; end $$;

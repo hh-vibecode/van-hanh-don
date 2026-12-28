@@ -99,7 +99,6 @@ textarea{min-height:140px;font-family:ui-monospace,Consolas,monospace;font-size:
 .ns-the{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.ns-the:empty{display:none}
 .ns-the span{display:inline-flex;align-items:center;gap:4px;background:#eef6f0;color:var(--tht);border:1px solid #cfe3d6;border-radius:999px;padding:3px 4px 3px 10px;font-size:13.5px;font-weight:600}
 .ns-the button{border:0;background:none;color:var(--nhat);cursor:pointer;font-size:12px;padding:0 4px;min-height:0}
-.bang-ns td{padding:6px 4px;border-bottom:1px solid var(--vien);vertical-align:top}.bang-ns tr.ngung td{opacity:.55}
 .tai{font-size:13px;color:var(--nhat);margin-top:4px;min-height:18px}
 a.nut{display:inline-flex;align-items:center;text-decoration:none}
 .tre{color:#b91c1c;font-weight:700;font-size:12px;margin-left:4px}
@@ -132,7 +131,9 @@ details.buoc-the[open]>summary{margin-bottom:8px}details.buoc-the[open]>summary:
 details.nk>summary{cursor:pointer;font-weight:800}
 .menu{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .bang-tk{width:100%;border-collapse:collapse;font-size:14px}.bang-tk td{padding:6px 4px;border-bottom:1px solid var(--vien);vertical-align:middle}
-.bang-tk td.phai{text-align:right}
+.bang-tk td.phai{text-align:right;white-space:nowrap}
+.hop label.ql-tich{display:flex;align-items:center;gap:8px;font-weight:600}.ql-tich input{width:20px;height:20px;flex:none}
+.ql-nhom .mo{margin-left:8px;font-weight:400}.ql-nhom{margin-top:16px;padding-top:12px;border-top:1px solid var(--vien);font-size:15px;font-weight:800}.ql-may{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 /* ── Khung app kiểu trang quản lý đơn (anh 14/12 gửi mẫu GHN): menu dọc trái + thanh tìm trên + bảng đơn; điện thoại: thanh dưới đáy ── */
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 body{--sbw:232px}
@@ -653,6 +654,7 @@ body.dang-cam{overflow:hidden}
   .pc-buoc:is(.chua,.bo).thu .pc-moc{opacity:.75}
   .luoi{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
   .o-tep .nhan{font-size:10px;padding:8px 4px 3px}
+  .bang-tk{font-size:15px}
   .hang-nut .nut.to{min-height:52px}
   .luoi-2{gap:2px 10px}
   .kv{font-size:14px}
@@ -1113,8 +1115,7 @@ em:is(.rong,.hep){font-style:normal}
     <div class="sb-nhom chu" id="sbNhomTk">Tài khoản</div>
     <button id="sbBk" class="an" onclick="moBangKe()" title="In bảng kê bàn giao"><svg class="ic"><use href="#icDon"/></svg><span class="chu">In bảng kê bàn giao</span></button>
     <button id="sbCh" class="an" onclick="moCauHinh()" title="Mốc cảnh báo"><svg class="ic"><use href="#icChuong"/></svg><span class="chu">Mốc cảnh báo</span></button>
-    <button id="sbQt" class="an" onclick="moQuanTri()" title="Tài khoản &amp; mã chung"><svg class="ic"><use href="#icNhom"/></svg><span class="chu">Tài khoản &amp; mã chung</span></button>
-    <button id="sbNs" class="an" onclick="moNhanSu()" title="Danh sách nhân sự"><svg class="ic"><use href="#icNhom"/></svg><span class="chu">Danh sách nhân sự</span></button>
+    <button id="sbNs" class="an" onclick="moNhanSu()" title="Quản lý nhân sự"><svg class="ic"><use href="#icNhom"/></svg><span class="chu">Quản lý nhân sự</span></button>
     <a href="#/hd" data-k="hd" title="Hướng dẫn"><svg class="ic"><use href="#icSach"/></svg><span class="chu">Hướng dẫn</span></a>
     <button id="sbMk" onclick="moDoiMk()" title="Đổi mật khẩu"><svg class="ic"><use href="#icKhoa"/></svg><span class="chu" id="sbMkChu">Đổi mật khẩu</span></button>
   </nav>
@@ -1241,7 +1242,7 @@ async function khoa(nut, viec) {
 localStorage.removeItem('vh_phien');   // phiên tài khoản MKT cũ trên máy → bỏ
 // Máy chủ dùng chung với các app khác, có lúc quá tải / khởi động lại (28/12) → tự thử lại 2 lần rồi mới báo, báo bằng tiếng Việt.
 // Bị ngắt vì quá giờ (57014) hay đang khởi động (57P03) thì máy chủ đã huỷ hết, thử lại hàm nào cũng an toàn. Mất mạng / 502–504 thì chỉ thử lại hàm ĐỌC (hàm ghi có thể đã ghi xong).
-const RPC_DOC = new Set(['vh_bang', 'vh_bang_ke', 'vh_bc', 'vh_chuong', 'vh_don_ct', 'vh_don_them', 'vh_giao_lich', 'vh_in_phieu', 'vh_lich', 'vh_ns_ds', 'vh_tb', 'vh_tb_ai', 'vh_tim_chuyen', 'vh_tim_kiot', 'vh_tk_ds', 'vh_tvc_lich', 'vh_vd_ct', 'vh_vd_ds']);
+const RPC_DOC = new Set(['vh_bang', 'vh_bang_ke', 'vh_bc', 'vh_chuong', 'vh_don_ct', 'vh_don_them', 'vh_giao_lich', 'vh_in_phieu', 'vh_lich', 'vh_ns_ds', 'vh_tb', 'vh_tim_chuyen', 'vh_tim_kiot', 'vh_tk_ds', 'vh_tvc_lich', 'vh_vd_ct', 'vh_vd_ds']);
 async function rpc(fn, args) {
   for (let lan = 0; ; lan++) {
     let loi, thu;
@@ -1352,7 +1353,6 @@ function veDau() {
   $('sbTen').textContent = ten || 'Mã chung';
   $('sbVai').textContent = laTK() ? (VAI_TK[tk.vai] || '') : 'Vào bằng mã chung';
   $('sbChu').textContent = (ten || 'M').trim().charAt(0).toUpperCase();
-  $('sbQt').classList.toggle('an', !laQT());
   $('sbNs').classList.toggle('an', !laQT());
   $('sbBc').classList.toggle('an', !xemBC()); $('sbBk').classList.toggle('an', !ghiDuoc()); $('sbCh').classList.toggle('an', !laQT());
   for (const i of ['sbMk', 'sbNhomTk']) $(i).classList.toggle('an', !laTK());
@@ -1409,7 +1409,7 @@ function moMenu() {
       <button class="nut" id="mHd">Hướng dẫn</button>
       ${xemBC() ? '<button class="nut" id="mBc">Báo cáo cuối ngày</button>' : ''}
       ${ghiDuoc() ? '<button class="nut" id="mBk">In bảng kê bàn giao</button>' : ''}
-      ${laQT() ? '<button class="nut" id="mCh">Mốc cảnh báo</button><button class="nut" id="mTk">Tài khoản & mã chung</button><button class="nut" id="mNs">Danh sách nhân sự</button>' : ''}
+      ${laQT() ? '<button class="nut" id="mCh">Mốc cảnh báo</button><button class="nut" id="mNs">Quản lý nhân sự</button>' : ''}
       ${laTK() ? '<button class="nut" id="mMk">Đổi mật khẩu</button>' : ''}
       <button class="nut" id="mThoat">${laTK() ? 'Đăng xuất' : 'Thoát mã chung'}</button>
     </div>`);
@@ -1418,8 +1418,7 @@ function moMenu() {
   if ($('mBc')) $('mBc').onclick = () => { dongHop(); location.hash = '#/bc'; };
   if ($('mBk')) $('mBk').onclick = () => { dongHop(); moBangKe(); };
   if ($('mCh')) $('mCh').onclick = moCauHinh;
-  if ($('mTk')) $('mTk').onclick = moQuanTri;
-  if ($('mNs')) $('mNs').onclick = moNhanSu;
+  if ($('mNs')) $('mNs').onclick = () => moNhanSu();
   if ($('mMk')) $('mMk').onclick = moDoiMk;
   $('mThoat').onclick = thoat;
 }
@@ -1434,96 +1433,73 @@ function moDoiMk() {
     dongHop(); bao('Đã đổi mật khẩu — các máy khác đã bị đăng xuất');
   });
 }
-// Quản trị: danh sách tài khoản, thêm / sửa / khoá / xoá; đổi hoặc tắt mã chung.
-async function moQuanTri() {
-  const r = await rpc('vh_tk_ds', { p_ma: maTC });
-  if (r.loi) { bao(r.loi, true); return; }
-  const mc = r.ma_chung;
-  hop(`<h2>Tài khoản</h2>
-    <table class="bang-tk">${r.tk.map(t => `<tr><td><b>${esc(t.ten)}</b><div class="mo">${esc(t.nick)}${t.vao_luc ? ' · vào ' + gio(t.vao_luc) : ' · chưa vào'}</div></td>
-      <td>${t.khoa ? '<span class="badge t-do">Khoá</span>' : `<span class="badge">${esc(VAI_TK[t.vai] || t.vai)}</span>`}</td>
-      <td class="phai"><button class="nut nho" data-sua="${esc(t.nick)}">✏</button></td></tr>`).join('')}</table>
-    <div class="hang-nut"><button class="nut" id="tkThem">+ Thêm tài khoản</button></div>
-    <h2 style="margin-top:16px">Mã chung</h2>
-    <div class="mo">${mc ? `Đang bật · đổi lúc ${gio(mc.doi_luc)}${mc.doi_boi ? ' · ' + esc(mc.doi_boi) : ''}` : 'Đang TẮT — chỉ vào được bằng tài khoản'}</div>
-    <input type="text" id="mcMoi" autocomplete="off" autocapitalize="off" placeholder="Mã mới (≥ 4 ký tự)" style="margin-top:8px">
-    <div class="hang-nut"><button class="nut" id="mcLuu">${mc ? 'Đổi mã' : 'Bật lại với mã này'}</button>${mc ? '<button class="nut" id="mcTat">Tắt mã chung</button>' : ''}</div>
-    <div class="hang-nut"><button class="nut" onclick="dongHop()">Đóng</button></div>`);
-  $('tkThem').onclick = () => moSuaTk(null);
-  document.querySelectorAll('[data-sua]').forEach(n => n.onclick = () => moSuaTk(r.tk.find(t => t.nick === n.dataset.sua)));
-  $('mcLuu').onclick = () => khoa($('mcLuu'), async () => {
-    const k = await rpc('vh_dat_ma', { p_ma: maTC, p_ma_moi: $('mcMoi').value.trim(), p_tat: false });
-    if (k.loi) throw new Error(k.loi);
-    bao('Đã đặt mã chung mới — báo mọi người mã mới'); moQuanTri();
-  });
-  if ($('mcTat')) $('mcTat').onclick = () => khoa($('mcTat'), async () => {
-    if (!await hoi('Tắt mã chung? Ai đang vào bằng mã sẽ bị thoát, chỉ còn đăng nhập tài khoản.', 'Tắt mã')) return;
-    const k = await rpc('vh_dat_ma', { p_ma: maTC, p_ma_moi: '', p_tat: true });
-    if (k.loi) throw new Error(k.loi);
-    bao('Đã tắt mã chung'); moQuanTri();
-  });
+// ── Quản lý nhân sự (chỉ Quản trị, anh 28/12): nhân sự + tài khoản + thiết bị nhận thông báo gộp 1 chỗ, mỗi người 1 dòng, ghép theo tên. ──
+const VAI_GIU = { kd: 'Bước 01, 08', kho: 'Bước 02, 03, 04, 05, 07', kt: 'Bước 04, 06, cước, COD', nv: 'Mọi bước, Báo cáo cuối ngày', qt: 'Mọi việc, quản lý nhân sự, mốc cảnh báo' };
+const nsMay = t => !t ? '<span class="badge t-xam">Chưa có TK</span>' : t.khoa ? '<span class="badge t-do">Khoá</span>' : t.may ? `<span class="badge t-la">${esc(t.may)}</span>`
+  : `<span class="badge t-do">${{ cai: 'Chưa cài app', chan: 'Đang chặn', loi: 'Bật lỗi' }[t.tt] || 'Chưa bật'}</span>`;
+async function moNhanSu(loc = 'lam') {
+  const [a, b] = await Promise.all([rpc('vh_tk_ds', { p_ma: maTC }), rpc('vh_ns_ds', { p_ma: maTC, p_het: true })]);
+  if (a.loi || b.loi) { bao(a.loi || b.loi, true); return; }
+  const da = new Set(), ds = (b.ns || []).map(n => { const t = a.tk.find(x => x.ten === n.ten && !da.has(x.nick)); if (t) da.add(t.nick); return { n, t }; });
+  ds.push(...a.tk.filter(t => !da.has(t.nick)).map(t => ({ t })));
+  const nghi = x => x.n ? !x.n.dang_lam : x.t.khoa;
+  const N = { lam: ['Đang làm', ds.filter(x => !nghi(x))], chua: ['Chưa bật báo', ds.filter(x => !nghi(x) && !(x.t && x.t.may))], nghi: ['Đã nghỉ', ds.filter(nghi)] };
+  const ve = () => {
+    hop(`<h2>Quản lý nhân sự</h2>
+      <div class="hd-loc">${Object.entries(N).map(([k, [ten, v]]) => `<button data-loc="${k}" class="${k === loc ? 'chon' : ''}">${ten} ${v.length}</button>`).join('')}</div>
+      <table class="bang-tk" style="margin-top:6px">${N[loc][1].map(x => `<tr><td><b>${esc((x.n || x.t).ten)}</b><div class="mo">${x.n ? [x.n.don_vi, x.n.chuc_danh].filter(Boolean).map(esc).join(' · ') : 'Ngoài ô chọn người'}</div>
+        ${x.t ? `<div class="mo">${esc(x.t.nick)} · ${esc(VAI_TK[x.t.vai] || x.t.vai)}${x.t.vao_luc ? '' : ' · chưa vào'}</div>` : ''}</td>
+        <td class="phai">${nsMay(x.t)}</td><td class="phai"><button class="nut nho" data-i="${ds.indexOf(x)}">Sửa</button></td></tr>`).join('') || '<tr><td class="mo">Không có ai.</td></tr>'}</table>
+      ${a.ma_chung ? '<div class="hang-nut"><button class="nut" id="mcTat">Tắt mã chung</button></div>' : ''}
+      <div class="hang-nut"><button class="nut" onclick="dongHop()">Đóng</button><span style="flex:1"></span><button class="nut dam" id="nsThem">+ Thêm người</button></div>`);
+    document.querySelectorAll('#lopHop [data-loc]').forEach(n => n.onclick = () => { loc = n.dataset.loc; ve(); });
+    document.querySelectorAll('#lopHop [data-i]').forEach(n => n.onclick = () => moSuaNguoi(ds[+n.dataset.i], ds, loc));
+    $('nsThem').onclick = () => moSuaNguoi(null, ds, loc);
+    if ($('mcTat')) $('mcTat').onclick = () => khoa($('mcTat'), async () => {
+      if (!await hoi('Tắt mã chung? Ai đang vào bằng mã sẽ bị thoát, chỉ còn đăng nhập tài khoản.', 'Tắt mã')) { moNhanSu(loc); return; }
+      const k = await rpc('vh_dat_ma', { p_ma: maTC, p_ma_moi: '', p_tat: true }); if (k.loi) throw new Error(k.loi);
+      bao('Đã tắt mã chung'); moNhanSu(loc);
+    });
+  };
+  ve();
 }
-function moSuaTk(t) {
-  const moi = !t;
-  hop(`<h2>${moi ? 'Thêm tài khoản' : 'Sửa ' + esc(t.nick)}</h2>
-    ${moi ? '<label>Tên đăng nhập</label><input type="text" id="tkNick" autocomplete="off" autocapitalize="off" placeholder="chữ thường không dấu, vd: hung.kho">' : ''}
-    <label>Tên hiển thị (ghi vào nhật ký)</label><input type="text" id="tkTen" maxlength="40" value="${esc(t ? t.ten : '')}">
-    <label>Vai</label><select id="tkVai">${Object.entries(VAI_TK).map(([k, v]) => `<option value="${k}" ${(t ? t.vai : 'kho') === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-    <div class="mo">Kinh doanh: bước 01, 08 · Thủ kho: 02, 03, 04, 05, 07 · Kế toán: 04, 06, cước, COD · Quản lý: mọi bước + Báo cáo cuối ngày · Quản trị: thêm tài khoản, mốc cảnh báo.</div>
-    <label>${moi ? 'Mật khẩu (≥ 6 ký tự)' : 'Đặt lại mật khẩu (để trống = giữ)'}</label><input type="text" id="tkMk" autocomplete="off">
-    ${moi ? '' : `<label style="font-weight:400"><input type="checkbox" id="tkKhoa" ${t.khoa ? 'checked' : ''}> Khoá tài khoản (không vào được nữa)</label>`}
-    <div class="hang-nut">${moi ? '' : '<button class="nut" id="tkXoa" style="color:#b91c1c">Xoá</button>'}<span style="flex:1"></span>
-      <button class="nut" id="tkHuy">Huỷ</button><button class="nut dam" id="tkLuu">Lưu</button></div>`);
-  $('tkHuy').onclick = moQuanTri;
-  $('tkLuu').onclick = () => khoa($('tkLuu'), async () => {
-    if (!moi && $('tkKhoa').checked && !t.khoa) { const o = { p_ma: maTC, p_nick: t.nick, p_ten: $('tkTen').value.trim(), p_vai: $('tkVai').value, p_mk: $('tkMk').value, p_khoa: true };
-      if (!await chuyenViecTon(t.ten)) return; const k = await rpc('vh_tk_luu', o); if (k.loi) throw new Error(k.loi); bao('Đã khoá tài khoản ' + t.nick); moQuanTri(); return; }
-    const k = await rpc('vh_tk_luu', { p_ma: maTC, p_nick: moi ? $('tkNick').value.trim() : t.nick, p_ten: $('tkTen').value.trim(),
-      p_vai: $('tkVai').value, p_mk: $('tkMk').value, p_khoa: moi ? false : $('tkKhoa').checked });
-    if (k.loi) throw new Error(k.loi);
-    bao('Đã lưu tài khoản'); moQuanTri();
+function moSuaNguoi(x, ds, loc) {
+  const n = x && x.n, t = x && x.t, moi = !x, dv = [...new Set(ds.map(y => y.n && y.n.don_vi).filter(Boolean))], toi = t && t.nick === tk.nick;
+  hop(`<h2>${moi ? 'Thêm người' : esc((n || t).ten)}</h2>
+    <label>Họ tên</label><input type="text" id="nsTen" maxlength="40" value="${esc(moi ? '' : (n || t).ten)}">
+    <label class="ql-tich"><input type="checkbox" id="nsLam" ${moi || (n && n.dang_lam) ? 'checked' : ''}> ${n ? 'Đang làm (bỏ tích là đã nghỉ)' : 'Có trong ô chọn người ở phiếu'}</label>
+    <div id="nsPhan"><div class="luoi-2"><div><label>Mã nhân viên</label><input type="text" id="nsMa" maxlength="20" autocapitalize="characters" placeholder="vd THT25" value="${esc(n && n.ma || '')}"></div>
+      <div><label>Khối</label><select id="nsKhoi">${['Vận hành', 'Kế toán', 'Khác'].map(k => `<option ${(n ? n.khoi || 'Khác' : 'Vận hành') === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div><label>Đơn vị</label><input type="text" id="nsDv" list="nsDvDs" maxlength="60" placeholder="vd Kho Shidai" value="${esc(n && n.don_vi || '')}"><datalist id="nsDvDs">${dv.map(d => `<option value="${esc(d)}">`).join('')}</datalist></div>
+      <div><label>Chức danh</label><input type="text" id="nsCd" maxlength="60" value="${esc(n && n.chuc_danh || '')}"></div></div></div>
+    <div class="ql-nhom">Tài khoản${t ? `<span class="mo">${t.vao_luc ? 'vào app ' + gio(t.vao_luc) : 'chưa vào lần nào'}</span>` : ''}</div>
+    <div class="luoi-2"><div><label>Tên đăng nhập</label><input type="text" id="tkNick" maxlength="30" autocomplete="off" autocapitalize="off" placeholder="vd hung.kho" value="${esc(t ? t.nick : '')}" ${t ? 'disabled' : ''}></div>
+      <div><label>Vai</label><select id="tkVai">${Object.entries(VAI_TK).map(([k, v]) => `<option value="${k}" ${(t ? t.vai : 'kho') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div></div>
+    <div class="mo" id="tkGiu"></div>
+    <label>${t ? 'Đặt lại mật khẩu' : 'Mật khẩu'}</label><input type="text" id="tkMk" autocomplete="off" placeholder="${t ? 'Để trống là giữ nguyên' : 'Từ 6 ký tự'}">
+    ${t && !toi ? `<label class="ql-tich"><input type="checkbox" id="tkKhoa" ${t.khoa ? 'checked' : ''}> Khoá, không cho đăng nhập</label>` : ''}
+    ${t ? `<div class="ql-nhom">Thông báo trên điện thoại</div><div class="ql-may">${nsMay(t)}<span class="mo">${t.may ? 'Bật ' + gio(t.bat) + (t.nhan ? ' · nhận gần nhất ' + gio(t.nhan) : ' · chưa nhận lần nào') : esc([t.tt_luc && 'Mở app ' + gio(t.tt_luc), t.tt === 'loi' && t.tt_nd].filter(Boolean).join(' · '))}</span></div>` : ''}
+    <div class="hang-nut" style="margin-top:16px">${t && !toi ? '<button class="nut" id="tkXoa" style="color:#b91c1c">Xoá tài khoản</button>' : ''}<span style="flex:1"></span>
+      <button class="nut" id="nsHuy">Huỷ</button><button class="nut dam" id="nsLuu">Lưu</button></div>`);
+  const lam = $('nsLam'), kh = $('tkKhoa'), veVai = () => { $('tkGiu').textContent = VAI_GIU[$('tkVai').value] || ''; };
+  $('nsPhan').classList.toggle('an', !n && !lam.checked);
+  lam.onchange = () => { if (n) { if (kh) kh.checked = !lam.checked; } else $('nsPhan').classList.toggle('an', !lam.checked); };   // nghỉ = khoá luôn tài khoản, làm lại = mở
+  $('tkVai').onchange = veVai; veVai();
+  $('nsHuy').onclick = () => moNhanSu(loc);
+  $('nsLuu').onclick = () => khoa($('nsLuu'), async () => {
+    const nick = $('tkNick').value.trim(), dl = lam.checked, kk = kh ? kh.checked : false;
+    const o = { p_ma: maTC, p_ten: $('nsTen').value.trim(),
+      p_ns: n || dl ? { id: n ? n.id : null, ma: $('nsMa').value, don_vi: $('nsDv').value, chuc_danh: $('nsCd').value, khoi: $('nsKhoi').value === 'Khác' ? '' : $('nsKhoi').value, dang_lam: dl } : null,
+      p_tk: nick ? { moi: !t, nick, vai: $('tkVai').value, mk: $('tkMk').value, khoa: kk } : null };
+    if (!nick && $('tkMk').value) throw new Error('Nhập tên đăng nhập');
+    if (((n && n.dang_lam && !dl) || (t && !t.khoa && kk)) && !await chuyenViecTon((n || t).ten)) return;   // nghỉ / khoá: chuyển việc đang mở trước
+    const k = await rpc('vh_nguoi_luu', o); if (k.loi) throw new Error(k.loi);
+    await taiNs(true); bao('Đã lưu ' + o.p_ten); moNhanSu(loc);
   });
   if ($('tkXoa')) $('tkXoa').onclick = () => khoa($('tkXoa'), async () => {
-    if (!await hoi(`Xoá tài khoản ${t.nick}? Nhật ký cũ vẫn giữ tên.`, 'Xoá')) { moQuanTri(); return; }
-    const k = await rpc('vh_tk_xoa', { p_ma: maTC, p_nick: t.nick });
-    if (k.loi) throw new Error(k.loi);
-    bao('Đã xoá tài khoản ' + t.nick); moQuanTri();
-  });
-}
-
-// Quản trị: danh sách nhân sự để chọn ở phiếu (vh_nhan_su) — thêm / sửa / ngừng (người ngừng không hiện trong ô chọn, tên cũ trên đơn vẫn giữ).
-async function moNhanSu() {
-  const r = await rpc('vh_ns_ds', { p_ma: maTC, p_het: true });
-  if (r.loi) { bao(r.loi, true); return; }
-  const ds = r.ns || [];
-  hop(`<h2>Danh sách nhân sự</h2>
-    <div class="mo">Dùng cho các ô chọn người trong phiếu (quản lý kho, phân công, đóng hàng, kiểm hàng, bàn giao, kế toán, NVKD).</div>
-    <table class="bang-ns" style="width:100%;border-collapse:collapse;margin-top:8px">${ds.map(x => `<tr class="${x.dang_lam ? '' : 'ngung'}">
-      <td><b>${esc(x.ten)}</b><div class="mo">${[x.ma, x.don_vi, x.chuc_danh].filter(Boolean).map(esc).join(' · ')}</div></td>
-      <td>${x.dang_lam ? `<span class="badge">${esc(x.khoi || '')}</span>` : '<span class="badge t-xam">Ngừng</span>'}</td>
-      <td class="phai"><button class="nut nho" data-sua-ns="${x.id}">Sửa</button></td></tr>`).join('')}</table>
-    <div class="hang-nut"><button class="nut" id="nsThem">+ Thêm nhân sự</button><span style="flex:1"></span><button class="nut" onclick="dongHop()">Đóng</button></div>`);
-  $('nsThem').onclick = () => moSuaNs(null, ds);
-  document.querySelectorAll('[data-sua-ns]').forEach(n => n.onclick = () => moSuaNs(ds.find(x => x.id === +n.dataset.suaNs), ds));
-}
-function moSuaNs(x, ds) {
-  const dv = [...new Set(ds.map(y => y.don_vi).filter(Boolean))];
-  hop(`<h2>${x ? 'Sửa ' + esc(x.ten) : 'Thêm nhân sự'}</h2>
-    <label>Họ tên</label><input type="text" id="nsTen" maxlength="60" value="${esc(x ? x.ten : '')}">
-    <div class="luoi-2"><div><label>Mã nhân viên</label><input type="text" id="nsMa" maxlength="20" autocapitalize="characters" placeholder="vd THT25" value="${esc(x && x.ma || '')}"></div>
-      <div><label>Khối</label><select id="nsKhoi">${['Vận hành', 'Kế toán', 'Khác'].map(k => `<option ${(x ? x.khoi || 'Khác' : 'Vận hành') === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div></div>
-    <div class="luoi-2"><div><label>Đơn vị</label><input type="text" id="nsDv" list="nsDvDs" maxlength="60" placeholder="vd Kho Shidai" value="${esc(x && x.don_vi || '')}"><datalist id="nsDvDs">${dv.map(d => `<option value="${esc(d)}">`).join('')}</datalist></div>
-      <div><label>Chức danh</label><input type="text" id="nsCd" maxlength="60" value="${esc(x && x.chuc_danh || '')}"></div></div>
-    ${x ? `<label style="font-weight:400"><input type="checkbox" id="nsLam" ${x.dang_lam ? 'checked' : ''}> Đang làm (bỏ tích = ngừng, không hiện trong ô chọn)</label>` : ''}
-    <div class="hang-nut"><span style="flex:1"></span><button class="nut" id="nsHuy">Huỷ</button><button class="nut dam" id="nsLuu">Lưu</button></div>`);
-  $('nsHuy').onclick = moNhanSu;
-  $('nsLuu').onclick = () => khoa($('nsLuu'), async () => {
-    const o = { p_ma: maTC, p_id: x ? x.id : null, p_ma_nv: $('nsMa').value, p_ten: $('nsTen').value, p_don_vi: $('nsDv').value,
-      p_chuc_danh: $('nsCd').value, p_khoi: $('nsKhoi').value === 'Khác' ? '' : $('nsKhoi').value, p_dang_lam: x ? $('nsLam').checked : true };
-    if (x && x.dang_lam && !o.p_dang_lam && !await chuyenViecTon(x.ten)) return;   // cho nghỉ: chuyển việc đang mở trước, máy chủ khoá luôn tài khoản
-    const k = await rpc('vh_ns_luu', o);
-    if (k.loi) throw new Error(k.loi);
-    await taiNs(true); bao('Đã lưu nhân sự'); moNhanSu();
+    if (!await hoi(`Xoá tài khoản ${t.nick}? Nhật ký cũ vẫn giữ tên.`, 'Xoá')) { moNhanSu(loc); return; }
+    const k = await rpc('vh_tk_xoa', { p_ma: maTC, p_nick: t.nick }); if (k.loi) throw new Error(k.loi);
+    bao('Đã xoá tài khoản ' + t.nick); moNhanSu(loc);
   });
 }
 
@@ -3806,13 +3782,6 @@ function cachMoTB() {
     <div class="hang-nut"><button class="nut dam to" onclick="dongHop()">Đã hiểu</button></div>`);
 }
 async function thuDay() { const r = await rpc('vh_tb_thu', { p_ma: maTC }); if (r.loi) throw new Error(r.loi); bao('Khoá màn hình ngay, thông báo đến sau vài giây'); }
-async function aiBat() {
-  const r = await rpc('vh_tb_ai', { p_ma: maTC }); if (r.loi) throw new Error(r.loi);
-  dongChuong(); const ds = r.dong || [], n = ds.filter(x => x.may).length;
-  hop(`<h2>Đã bật thông báo: ${n}/${ds.length}</h2><table class="bang-tk">${ds.slice().sort((x, y) => !!x.may - !!y.may).map(x => `<tr><td><b>${esc(x.ten)}</b><div class="mo">${esc(x.dv || VAI_TK[x.vai] || '')}${x.ok ? ' · nhận gần nhất ' + gio(x.ok) : ''}</div></td>
-    <td class="phai">${x.may ? `<span class="badge t-la">${esc(x.may)}</span>` : `<span class="badge t-do">${{ cai: 'Chưa cài app', chan: 'Đang chặn', loi: 'Bật lỗi' }[x.tt] || 'Chưa bật'}</span>`}</td></tr>`).join('')}</table>
-    <div class="hang-nut"><button class="nut to" onclick="dongHop()">Đóng</button></div>`);
-}
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
   const d = e.data || {};
   if (d.vh === 'mo') { if (!d.hash) { taiChuong(); if (!$('chPan')) { chTab = 'toi'; moChuong(); } } else { if (location.hash === d.hash) chay(); else location.hash = d.hash; taiChuong(); } }
@@ -3907,7 +3876,7 @@ function veToi() {
   const D = { chua: ['Bật để máy báo việc mới, cả khi khoá màn hình', 'Bật', batDay], chan: ['Thông báo đang bị chặn', 'Cách mở', cachMoTB], cai: [trongApp ? 'Mở app bằng trình duyệt để bật thông báo' : 'Cài app ra màn hình chính, mở từ đó để bật', 'Cách làm', () => { dongChuong(); caiApp(); }],
     bat: ['Máy này đang nhận thông báo', 'Gửi thử', e => khoa(e.currentTarget, thuDay)], khong: ['Trình duyệt này không nhận được thông báo'] }[tt];
   const dong = x => `<button class="ch-o${x.doc || x.xong ? '' : ' moi'}${x.xong ? ' xong' : ''}" data-tb="${x.id}"><i></i><span class="m">${esc(x.td)}</span><span class="t">${esc(truocDo(x.luc))}</span><span class="p">${esc([x.nd, x.xong && x.loai !== 'thu' ? 'Đã xong' : ''].filter(Boolean).join(' · '))}</span></button>`;
-  const h = (D ? `<div class="ch-bat${['bat', 'khong'].includes(tt) ? ' nhe' : ''}"><span>${D[0]}</span>${D[1] ? `<button class="nut nho${tt === 'bat' ? '' : ' dam'}" id="chDay">${D[1]}</button>` : ''}${xemBC() ? '<button class="nut nho" id="chAi">Ai đã bật</button>' : ''}</div>` : !laDT && xemBC() ? '<div class="ch-bat nhe"><span>Thông báo gửi về điện thoại</span><button class="nut nho" id="chAi">Ai đã bật</button></div>' : '')
+  const h = (D ? `<div class="ch-bat${['bat', 'khong'].includes(tt) ? ' nhe' : ''}"><span>${D[0]}</span>${D[1] ? `<button class="nut nho${tt === 'bat' ? '' : ' dam'}" id="chDay">${D[1]}</button>` : ''}</div>` : '')
     + (tbDs.length ? '' : '<div class="ch-trong">Chưa có thông báo nào.</div>')
     + (chua.length ? `<div class="ch-nhom"><b>Chưa đọc</b><button class="nut nho" id="chHet">Đọc hết</button></div>` + chua.map(dong).join('') : '')
     + (roi.length ? `<div class="ch-nhom"><b>Đã đọc</b><span class="so">${roi.length}</span></div>` + roi.map(dong).join('') : '');
@@ -3937,7 +3906,6 @@ function veChuongPan() {
   p.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => { const x = tbDs.find(y => y.id === +b.dataset.tb); if (!x) return; if (!x.doc) docTb({ p_id: x.id }, y => y.id === x.id); if (x.ma) { dongChuong(); location.hash = '#/don/' + encodeURIComponent(x.ma); } });
   if ($('chHet')) $('chHet').onclick = () => docTb({ p_het: true }, () => true);
   if ($('chDay')) $('chDay').onclick = T.D[2];
-  if ($('chAi')) $('chAi').onclick = e => khoa(e.currentTarget, aiBat);
   p.querySelectorAll('[data-di]').forEach(b => b.onclick = () => { dongChuong(); location.hash = b.dataset.di; });
   p.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { chMo.add(b.dataset.mo); veChuongPan(); });
   if ($('chTieng')) $('chTieng').onclick = () => { localStorage.setItem('vh_ch_tieng', chTieng() ? '0' : '1'); veChuongPan(); };

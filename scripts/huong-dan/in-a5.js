@@ -25,7 +25,6 @@ const TR=[
  ['Lịch, menu cá nhân',['all'],['lich','menu'],hai(P('lich'),P('menu'))],
  ['Quản lý: xử lý đơn trễ',['ql'],['tre'],hai(P('tre'),P('tre',1))+luu(B.tre.luu)],
  ['Quản lý: báo cáo cuối ngày',['ql'],['baocao'],hai(P('baocao'),P('baocao',1))+luu(B.baocao.luu)],
- ['Quản lý: ai chưa bật thông báo',['ql'],['tb-ai'],hai(P('tb-ai'))],
  ['Dùng trên máy tính, hỏi nhanh',['all'],['may'],''],
 ];
 TR.pop();TR.push(['Dùng trên máy tính',['all'],['may'],pc(P('may'))+pc(P('may',1))],['Hỏi nhanh',['all'],['hoi'],hoi(B.hoi.hoi)]);

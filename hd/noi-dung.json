@@ -2,7 +2,7 @@
  "ghi_chu": "Nội dung hướng dẫn, dùng chung cho trang Hướng dẫn trong app (index.html) và bản in A5 (scripts/huong-dan/in-a5.js). Sửa chữ ở đây là cả hai cùng đổi. Ảnh: hd/anh/<tên>.webp. KHÔNG ghi tên, tài khoản nhân sự (repo công khai).",
  "nhom": [
   {"ten": "Bắt đầu", "bai": ["cai", "vao", "don", "may"]},
-  {"ten": "Thông báo", "bai": ["tb-bat", "tb-nhan", "tb-loi", "tb-ai"]},
+  {"ten": "Thông báo", "bai": ["tb-bat", "tb-nhan", "tb-loi"]},
   {"ten": "8 bước của một đơn", "bai": ["b01", "b02", "b03", "b04", "b05", "b06", "b07", "b08"]},
   {"ten": "Theo dõi", "bai": ["vandon", "giaovan", "lich", "cuoc"]},
   {"ten": "Đơn trễ, đơn có vấn đề", "bai": ["vande", "tre"]},
@@ -39,8 +39,6 @@
     ["Bấm Gửi thử mà không thấy gì?", "Tắt chế độ Không làm phiền hoặc Tập trung, xem lại mạng rồi thử lại."],
     ["Đăng xuất rồi có nhận không?", "Không. Đăng nhập lại trên điện thoại là nhận tiếp."],
     ["Máy tính có nhận không?", "Không. Máy tính chỉ có chuông ở góc trên trang."]]},
-  "tb-ai": {"ten": "Xem ai chưa bật thông báo", "tom": "Theo dõi cho đủ 100% nhân sự", "vai": ["ql"], "phan": [
-    {"ten": "Bấm chuông, chọn Ai đã bật", "anh": "tbai", "y": ["Dòng đầu: đã bật bao nhiêu trên tổng số người", "Đỏ là chưa bật, nằm trên cùng", "Đã bật thì ghi loại điện thoại và lần nhận gần nhất"]}]},
   "b01": {"ten": "Yêu cầu xuất", "so": "01", "tom": "Đưa đơn vào app", "vai": ["kd"], "phan": [
     {"ten": "Bấm + Đề xuất", "anh": "dx1", "y": ["Chọn cơ sở xuất hàng", "Kho đóng hay cửa hàng tự đóng", "Điền ngày khách cần nhận", "Gõ mã đơn Kiot hoặc tên khách", "Bấm <b>Chọn</b> là gửi luôn cho kho"]},
     {"ten": "Mở đơn, bấm Sửa ở bước 01", "anh": "dx2", "y": ["Chọn hãng vận chuyển", "Ai trả cước", "Tiền thu hộ, không có thì để trống", "Dặn kho: đóng gỗ, hàng dễ vỡ…", "Bấm <b>Lưu</b>"]}],

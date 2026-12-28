@@ -33,6 +33,5 @@ menu:{"vai":"ql","js":"moMenu();","d":[[1,"#mHd"],[2,"#mBc"],[3,"#mBk"],[4,"#mMk
 may:{"vai":"ql","pc":1,"d":[[1,".b9"],[2,".lo3"],[3,"tr.d:not(.mau)"],[4,"#nutChuong"],[5,"#nutChinh .v-rong"]],"cat":[0,622]},
 may2:{"vai":"ql","pc":1,"h":"#/don/DH009902","js":"q('.phieu-cot').parentElement.scrollTop=0;document.querySelectorAll('.o-ben,.o-ben *').forEach(x=>{if(x.scrollTop)x.scrollTop=0});","d":[[1,".viec-pan"],[2,"#buoc-0 .pc-moc"],[3,".pc-hd"]],"cat":[0,772]},
 tbhoi:{"vai":"kho","tb":"default","d":[[1,"#tbBat"]],"cat":[0,640]},
-tbthu:{"vai":"kho","tb":"granted","js":"moChuong();","d":[[1,"#nutChuong"],[2,"#chDay"]],"cat":[0,560]},
-tbai:{"vai":"ql","tb":"granted","js":"aiBat();await ngu(400);","d":[[1,".hop h2"],[2,".hop .badge.t-do"],[3,".hop .badge.t-la"]]}
+tbthu:{"vai":"kho","tb":"granted","js":"moChuong();","d":[[1,"#nutChuong"],[2,"#chDay"]],"cat":[0,560]}
 };
