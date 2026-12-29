@@ -320,7 +320,7 @@ let kvKenh: Record<string, string> = {}, kvKenhLuc = 0;   // tên kênh bán: nh
 async function dongBoDon(luiGio = 0) {
   const luc = new Date().toISOString(), moc: string | null = await rpc('vh__ko_moc_sv', {});
   const tu = luiGio ? Date.now() - Math.min(luiGio, 24) * 3600e3 : Math.max(moc ? Date.parse(moc) - 3 * 60e3 : 0, Date.now() - 864e5), tuVN = encodeURIComponent(new Date(tu + 7 * 3600e3).toISOString().slice(0, 19));
-  const lay = async (duong: string) => { const ds: any[] = []; for (let i = 0; i < 2000; i += 100) { const a = (await kvGet(`${duong}&pageSize=100&currentItem=${i}&orderBy=id&orderDirection=Asc&lastModifiedFrom=${tuVN}`)).data || []; ds.push(...a); if (a.length < 100) break; } return ds; };
+  const lay = async (duong: string) => { const ds: any[] = []; for (let i = 0; i < 10000; i += 100) { const a = (await kvGet(`${duong}&pageSize=100&currentItem=${i}&orderBy=id&orderDirection=Asc&lastModifiedFrom=${tuVN}`)).data || []; ds.push(...a); if (a.length < 100) return ds; } throw new Error('Kiot trả quá 10.000 phiếu, chưa đọc hết'); };   // chưa đọc hết thì báo lỗi, không nhích mốc
   const [don, hd] = await Promise.all([lay('orders?includeOrderDelivery=true'), lay('invoices?includeInvoiceDelivery=true')]);
   const D = don.filter(x => x.id && x.code), H = hd.filter(x => x.id && x.code);
   if ((D.length || H.length) && Date.now() - kvKenhLuc > 6 * 3600e3) { const m: Record<string, string> = { 0: 'Bán trực tiếp' }; for (const x of (await kvGet('salechannel?pageSize=100')).data || []) m[String(x.id)] = x.name; kvKenh = m; kvKenhLuc = Date.now(); }

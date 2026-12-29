@@ -117,6 +117,9 @@ begin
          coalesce(excluded.sale_channel, c.sale_channel), coalesce(excluded.giao_dia_chi, c.giao_dia_chi), coalesce(excluded.giao_khu_vuc, c.giao_khu_vuc))
       is distinct from (c.ma_kiot, c.purchase_date, c.branch_name, c.sold_by_name, c.customer_code, c.customer_name, c.total, c.total_payment, c.status, c.status_value, vh__xep(c.items), c.modified_date, c.sale_channel, c.giao_dia_chi, c.giao_khu_vuc);
   get diagnostics n = row_count;
+  -- 'goc_tu' = kho chung vh_kiot_goc đủ mọi thay đổi từ lúc này. Ngừng hỏi quá 1 ngày (Edge chỉ hỏi lùi tối đa 1 ngày) → có lỗ hổng, dời mốc lên
+  if p_moc is not null and coalesce((select luc from vh_kiot_moc where k = 'don'), '-infinity') - interval '3 minutes' < p_moc - interval '1 day' then
+    insert into vh_kiot_moc (k, luc) values ('goc_tu', p_moc - interval '1 day') on conflict (k) do update set luc = greatest(vh_kiot_moc.luc, excluded.luc); end if;
   if p_moc is not null then insert into vh_kiot_moc (k, luc) values ('don', p_moc) on conflict (k) do update set luc = greatest(vh_kiot_moc.luc, excluded.luc); end if;
   return n;
 end $$;
@@ -130,6 +133,7 @@ create index if not exists vh_kiot_goc_doi on vh_kiot_goc (loai, doi_luc);
 alter table vh_kiot_goc enable row level security;
 revoke all on vh_kiot_goc from public, anon, authenticated;
 grant select on vh_kiot_goc, vh_kiot_moc to service_role;
+insert into vh_kiot_moc (k, luc) values ('goc_tu', '2026-12-28 14:15+07') on conflict (k) do nothing;   -- lần nạp đầu 29/12 14:09 lùi 24 giờ. Xoá / dựng lại kho thì phải đặt lại mốc này
 create or replace function vh__kiot_goc_ghi_sv(p_ds jsonb) returns integer language plpgsql security definer set search_path to 'public' as $$
 declare n int;
 begin
