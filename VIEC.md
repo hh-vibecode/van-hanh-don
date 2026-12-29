@@ -408,7 +408,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- **29/12 kho chung Kiot:** phần app này xong. Còn chờ phiên MKT và phiên Kế toán chuyển sang đọc `vh_kiot_goc` (mục 3z). Cả hai chuyển xong thì xem lại có cần né phút `vh__kiot_ne` nữa không.
+- **29/12 kho chung Kiot:** phần app này xong. App MKT đã đọc `vh_kiot_goc` từ 14:20 ngày 29/12 (mkt-sale-app dfbfbba). Còn app Kế toán: chờ anh chốt ở phiên Kế toán (mục 3z). Đổi tên cột / nghĩa `doc_luc`, `doi_luc`, 2 mốc `vh_kiot_moc` phải báo app MKT trước. Cả hai chuyển xong thì xem lại có cần né phút `vh__kiot_ne` nữa không.
 - **Mục 3z (29/12)**: chưa thử điện thoại thật; chưa có đơn HOÁ ĐƠN thật nào đi hết 01→08. Vận đơn hãng đẩy về CHƯA tự ghép theo hoá đơn, mã vận đơn trong ghi chú hoá đơn bán lẻ cũng chưa tự kéo (mới làm cho hoá đơn có DH): gắn tay ở bước 06.
 - Khi chạy `supabase-schema-vh-bao-dung-nguoi-2812.sql` (mục 3y): hàm mới `vh__dung_nguoi` phải dùng `vh__cung_ten` / `vh__cung_nick`, không thì "Việc của tôi" mất phần làm chung Nguyên + Oanh.
 - Khoá lịch của app Kế toán (`x-kt-cron`) đang ghi thẳng trong `cron.job`, 29/12 bị in ra phiên làm việc này lúc em xem lịch → phiên Kế toán đổi khoá, cất vào Vault. Xem lịch thì chỉ đọc `jobname`, `schedule`, không đọc `command`.
