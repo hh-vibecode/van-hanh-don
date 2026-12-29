@@ -90,6 +90,12 @@ create index if not exists vh_don_cap_nhat on vh_don (cap_nhat_luc desc);
 alter table vh_ko enable row level security;
 revoke all on vh_ko from anon, authenticated;
 
+-- Kiot có lúc trả dòng hàng hoá đơn khác thứ tự (id dòng = 0 hết) → so nội dung không kể thứ tự, không thì hoá đơn cũ bị tính là vừa đổi
+create or replace function vh__xep(p jsonb) returns jsonb language sql immutable parallel safe set search_path to 'public' as $$ select case when jsonb_typeof(p) = 'array' then (select jsonb_agg(x order by x) from jsonb_array_elements(p) x) else p end $$;
+create or replace function vh__xep_goc(p jsonb) returns jsonb language sql immutable parallel safe set search_path to 'public' as $$
+  select p || case when p ? 'invoiceDetails' then jsonb_build_object('invoiceDetails', vh__xep(p -> 'invoiceDetails')) else '{}' end || case when p ? 'orderDetails' then jsonb_build_object('orderDetails', vh__xep(p -> 'orderDetails')) else '{}' end $$;
+revoke all on function vh__xep(jsonb), vh__xep_goc(jsonb) from public, anon, authenticated;
+
 -- ghi 1 mẻ (jsonb mảng, khoá = tên cột vh_ko, code = mã GỐC). Trả số dòng đổi thật.
 -- hoá đơn khác bản sửa: bản chưa huỷ thắng, rồi ngày, rồi mã (.02 > .01). Cùng mã: lần đọc sau thắng.
 create or replace function vh__ko_ghi_sv(p_ds jsonb, p_moc timestamptz default null) returns integer language plpgsql security definer set search_path to 'public' as $$
@@ -107,9 +113,9 @@ begin
   where case when c.nguon = 'hd' and excluded.ma_kiot <> c.ma_kiot
       then (excluded.status is distinct from 4, excluded.purchase_date, excluded.ma_kiot) > (c.status is distinct from 4, c.purchase_date, c.ma_kiot)
       else excluded.synced_at >= c.synced_at end
-    and (excluded.ma_kiot, excluded.purchase_date, excluded.branch_name, excluded.sold_by_name, excluded.customer_code, excluded.customer_name, excluded.total, excluded.total_payment, excluded.status, excluded.status_value, excluded.items, excluded.modified_date,
+    and (excluded.ma_kiot, excluded.purchase_date, excluded.branch_name, excluded.sold_by_name, excluded.customer_code, excluded.customer_name, excluded.total, excluded.total_payment, excluded.status, excluded.status_value, vh__xep(excluded.items), excluded.modified_date,
          coalesce(excluded.sale_channel, c.sale_channel), coalesce(excluded.giao_dia_chi, c.giao_dia_chi), coalesce(excluded.giao_khu_vuc, c.giao_khu_vuc))
-      is distinct from (c.ma_kiot, c.purchase_date, c.branch_name, c.sold_by_name, c.customer_code, c.customer_name, c.total, c.total_payment, c.status, c.status_value, c.items, c.modified_date, c.sale_channel, c.giao_dia_chi, c.giao_khu_vuc);
+      is distinct from (c.ma_kiot, c.purchase_date, c.branch_name, c.sold_by_name, c.customer_code, c.customer_name, c.total, c.total_payment, c.status, c.status_value, vh__xep(c.items), c.modified_date, c.sale_channel, c.giao_dia_chi, c.giao_khu_vuc);
   get diagnostics n = row_count;
   if p_moc is not null then insert into vh_kiot_moc (k, luc) values ('don', p_moc) on conflict (k) do update set luc = greatest(vh_kiot_moc.luc, excluded.luc); end if;
   return n;
@@ -130,7 +136,7 @@ begin
   insert into vh_kiot_goc as c (loai, id, ma, sua_kiot, kenh_id, kenh_ten, du_lieu, doc_luc)
   select distinct on (r.loai, r.id) r.loai, r.id, r.ma, r.sua_kiot, r.kenh_id, r.kenh_ten, r.du_lieu, r.doc_luc from jsonb_populate_recordset(null::vh_kiot_goc, coalesce(p_ds, '[]')) r order by r.loai, r.id, r.doc_luc desc
   on conflict (loai, id) do update set ma = excluded.ma, sua_kiot = excluded.sua_kiot, kenh_id = excluded.kenh_id, kenh_ten = excluded.kenh_ten, du_lieu = excluded.du_lieu, doc_luc = excluded.doc_luc,
-    doi_luc = case when (c.ma, c.kenh_id, c.kenh_ten, c.du_lieu) is distinct from (excluded.ma, excluded.kenh_id, excluded.kenh_ten, excluded.du_lieu) then now() else c.doi_luc end
+    doi_luc = case when (c.ma, c.kenh_id, c.kenh_ten, vh__xep_goc(c.du_lieu)) is distinct from (excluded.ma, excluded.kenh_id, excluded.kenh_ten, vh__xep_goc(excluded.du_lieu)) then now() else c.doi_luc end
   where excluded.doc_luc >= c.doc_luc;
   get diagnostics n = row_count; return n;
 end $$;
