@@ -408,7 +408,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- **Kho gửi nhà xe (29/12, Nguyễn Tấn Hào):** chưa có đơn thật nào bấm xong bước 07 kiểu mới (đơn đầu: DH003341), chưa thử điện thoại thật. PDF hướng dẫn A5 chưa in lại.
+- **Kho gửi nhà xe (29/12, Nguyễn Tấn Hào):** chưa có đơn thật nào bấm xong bước 07 kiểu mới (đơn đầu: DH003341), chưa thử điện thoại thật.
 - **Kho chung Kiot, chưa kiểm được:** đơn có địa chỉ giao hàng (orderDelivery) và đơn cũ đổi kênh bán mà Kiot không đổi ngày sửa; gặp đơn thật thì so lại.
 - **Mục 3z (29/12)**: chưa thử điện thoại thật; chưa có đơn HOÁ ĐƠN thật nào đi hết 01→08. Vận đơn hãng đẩy về CHƯA tự ghép theo hoá đơn, mã vận đơn trong ghi chú hoá đơn bán lẻ cũng chưa tự kéo (mới làm cho hoá đơn có DH): gắn tay ở bước 06.
 - Khi chạy `supabase-schema-vh-bao-dung-nguoi-2812.sql` (mục 3y): hàm mới `vh__dung_nguoi` phải dùng `vh__cung_ten` / `vh__cung_nick`, không thì "Việc của tôi" mất phần làm chung Nguyên + Oanh.
@@ -538,6 +538,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **29/12/2026 14:15** — Dựng kho chung đơn + hoá đơn Kiot `vh_kiot_goc`, so 24 giờ: 18 đơn + 42 hoá đơn khớp bảng app MKT và Kế toán. Nhắn hai phiên kia chuyển sang đọc kho chung.
 - **29/12/2026 14:10** — Hỏi Kiot né phút của app Kế toán và MKT.
 - **29/12/2026 ~14:00** — 5 việc (mục 3z): Nguyên + Oanh làm chung · lý do khoá bước 05 (Hào) · thời gian cần lấy hàng điều chuyển, đề xuất bằng hoá đơn (Đỗ Hoàng) · Kiot 30 giây / lần, trang tự cập nhật 10 giây. Thử CSDL trong giao dịch huỷ, giao diện 1440 / 390 dữ liệu giả.
+- **29/12/2026** — Anh: viết hướng dẫn làm app điện thoại giống app này cho bên Kế toán tham khảo → `Desktop\Huong dan lam app dien thoai - App Ke toan.md` (ngoài repo, không ghi vào repo Kế toán). Đoạn `sw.js` mẫu đã thử 8 tình huống bằng Chrome giả; phát hiện `sw.js` của app mình đợi tải xong cả trang mới tính là có mạng (hàm `trang`), 4G yếu có thể mở bản cũ: CHƯA sửa.
 - **28/12/2026 16:55** — Menu trái ở Vận đơn, Giao vận, Lịch, Báo cáo, Hướng dẫn: rê chuột mở ra thì trang lùi sang phải, không che (lần trước em mới sửa trang Đơn hàng). Đo 1024 / 1366 / 1900.
 - **28/12/2026 ~16:50** — Xoá dữ liệu mọi người nhập (`supabase-schema-vh-chay-that-2812.sql`): 20 đơn / phiếu + nhật ký, kiện, bàn giao, ảnh, thông báo, cảnh báo, sổ sửa. Giữ đơn mẫu DH003212, 81 vận đơn hãng đẩy về, 17 tài khoản, nhân sự, máy đã bật thông báo. Sao lưu ở `vh_*_bk_2812`.
 - **28/12/2026 16:40** — Báo vấn đề về lại 1 nút cuối đơn, thêm ô "Bước gặp vấn đề" (mục 3x). Thử 360 / 390 / 1440 dữ liệu giả; chụp lại ảnh Hướng dẫn.
