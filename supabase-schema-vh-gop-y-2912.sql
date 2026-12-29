@@ -115,6 +115,28 @@ begin
   return n;
 end $$;
 
+-- KHO CHUNG 3 app (anh 29/12 "xài chung đi"): nguyên bản đơn + hoá đơn Kiot trả về, app này hỏi 1 lượt, app MKT + Kế toán đọc bằng service_role. Giữ 7 ngày từ lần đọc cuối.
+-- doi_luc = lúc nội dung đổi thật (bên đọc lấy theo cột này) · doc_luc = lúc đọc từ Kiot · vh_kiot_moc k='don' = lượt hỏi thành công gần nhất (cũ quá 20 phút → bên đọc tự hỏi Kiot).
+-- KHÔNG có SĐT người nhận (bỏ từ Edge); có tên khách + địa chỉ giao → khoá với anon / authenticated.
+create table if not exists vh_kiot_goc (loai text not null check (loai in ('don', 'hd')), id bigint not null, ma text not null, sua_kiot timestamptz, kenh_id bigint, kenh_ten text, du_lieu jsonb not null,
+  doc_luc timestamptz not null, doi_luc timestamptz not null default now(), primary key (loai, id));
+create index if not exists vh_kiot_goc_doi on vh_kiot_goc (loai, doi_luc);
+alter table vh_kiot_goc enable row level security;
+revoke all on vh_kiot_goc from public, anon, authenticated;
+grant select on vh_kiot_goc, vh_kiot_moc to service_role;
+create or replace function vh__kiot_goc_ghi_sv(p_ds jsonb) returns integer language plpgsql security definer set search_path to 'public' as $$
+declare n int;
+begin
+  insert into vh_kiot_goc as c (loai, id, ma, sua_kiot, kenh_id, kenh_ten, du_lieu, doc_luc)
+  select distinct on (r.loai, r.id) r.loai, r.id, r.ma, r.sua_kiot, r.kenh_id, r.kenh_ten, r.du_lieu, r.doc_luc from jsonb_populate_recordset(null::vh_kiot_goc, coalesce(p_ds, '[]')) r order by r.loai, r.id, r.doc_luc desc
+  on conflict (loai, id) do update set ma = excluded.ma, sua_kiot = excluded.sua_kiot, kenh_id = excluded.kenh_id, kenh_ten = excluded.kenh_ten, du_lieu = excluded.du_lieu, doc_luc = excluded.doc_luc,
+    doi_luc = case when (c.ma, c.kenh_id, c.kenh_ten, c.du_lieu) is distinct from (excluded.ma, excluded.kenh_id, excluded.kenh_ten, excluded.du_lieu) then now() else c.doi_luc end
+  where excluded.doc_luc >= c.doc_luc;
+  get diagnostics n = row_count; return n;
+end $$;
+revoke all on function vh__kiot_goc_ghi_sv(jsonb) from public, anon, authenticated;
+grant execute on function vh__kiot_goc_ghi_sv(jsonb) to service_role;
+
 -- chép từ bảng app MKT / Kế toán đồng bộ về (lưới an toàn khi hỏi thẳng Kiot hỏng). p_het = chép lại tất cả (mỗi giờ 1 lần)
 create or replace function vh__ko_dong_bo(p_het boolean default false) returns integer language plpgsql security definer set search_path to 'public' as $$
 declare v_tu timestamptz := case when p_het then '-infinity' else now() - interval '40 minutes' end; ds jsonb; n int := 0;
@@ -122,7 +144,9 @@ begin
   select jsonb_agg(jsonb_build_object('code', upper(o.code), 'nguon', 'don', 'ma_kiot', upper(o.code), 'id', o.id, 'purchase_date', o.purchase_date, 'branch_name', o.branch_name, 'sold_by_name', o.sold_by_name, 'customer_code', o.customer_code,
       'customer_name', o.customer_name, 'total', o.total, 'total_payment', o.total_payment, 'status', o.status, 'status_value', o.status_value, 'items', o.items, 'modified_date', o.modified_date, 'created_date', o.created_date,
       'synced_at', o.synced_at, 'sale_channel', o.sale_channel, 'sale_channel_id', o.sale_channel_id, 'giao_dia_chi', o.giao_dia_chi, 'giao_khu_vuc', o.giao_khu_vuc, 'kenh_lay_luc', o.kenh_lay_luc)) into ds
-  from kiot_orders o where o.kiot_da_xoa is null and o.code is not null and o.synced_at >= v_tu;
+  from kiot_orders o where o.kiot_da_xoa is null and o.code is not null and o.synced_at >= v_tu
+    -- app này vừa đọc thẳng Kiot trong 1 giờ, bản không cũ hơn → khỏi chép ngược (MKT đọc lại từ kho chung nên giờ ghi mới hơn mà nội dung có thể cũ hơn)
+    and not exists (select 1 from vh_kiot_goc g where g.loai = 'don' and g.id = o.id and g.doc_luc > now() - interval '1 hour' and g.sua_kiot >= coalesce(o.modified_date, o.created_date, o.purchase_date));
   n := vh__ko_ghi_sv(ds);
   -- hoá đơn KHÔNG có đơn đặt hàng, 90 ngày gần đây (hoặc đang có trong app). Trạng thái quy về cách ghi của đơn: 1 xong → 3 · 2 huỷ → 4 · 3 đang xử lý → 1 · 5 không giao được → 2
   select jsonb_agg(jsonb_build_object('code', split_part(upper(i.code), '.', 1), 'nguon', 'hd', 'ma_kiot', upper(i.code), 'id', i.id, 'purchase_date', i.purchase_date, 'branch_name', i.branch_name, 'sold_by_name', i.sold_by_name, 'customer_code', i.customer_code,
@@ -131,9 +155,11 @@ begin
                 from jsonb_array_elements(case when jsonb_typeof(i.items) = 'array' then i.items else '[]' end) with ordinality z(h, t)),
       'modified_date', coalesce(i.kiot_modified_date, i.purchase_date), 'synced_at', i.updated_at, 'sale_channel', i.sale_channel, 'sale_channel_id', i.sale_channel_id)) into ds
   from kiot_invoices i where i.kiot_da_xoa is null and i.code is not null and nullif(trim(i.order_code), '') is null and i.updated_at >= v_tu
+    and not exists (select 1 from vh_kiot_goc g where g.loai = 'hd' and g.id = i.id and g.doc_luc > now() - interval '1 hour' and g.sua_kiot >= coalesce(i.kiot_modified_date, i.purchase_date))
     and (i.purchase_date > now() - interval '90 days' or split_part(upper(i.code), '.', 1) in (select ma_dh from vh_don where ma_dh like 'HD%'));
   n := n + vh__ko_ghi_sv(ds);
   delete from vh_ko k where (k.nguon = 'don' and exists (select 1 from kiot_orders o where o.id = k.id and o.kiot_da_xoa is not null)) or (k.nguon = 'hd' and exists (select 1 from kiot_invoices i where i.id = k.id and i.kiot_da_xoa is not null));
+  if p_het then delete from vh_kiot_goc where doc_luc < now() - interval '7 days'; end if;
   if p_het then delete from cron.job_run_details r using cron.job j where j.jobid = r.jobid and j.jobname in ('vh-kiot-chuyen', 'vh-ko-dong-bo') and r.start_time < now() - interval '2 days'; end if;
   return n;
 end $$;

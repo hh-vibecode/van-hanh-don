@@ -304,23 +304,36 @@ async function kvGet(duong: string) {
 // giờ Kiot "2026-12-20T13:30:00.0030000" (giờ VN, không múi) → ISO
 const kvGio = (s: unknown) => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?)/); return m ? `${m[1]}T${m[2]}+07:00` : null; };
 // Đơn đặt hàng / hoá đơn Kiot → đúng tên cột vh_ko (bỏ SĐT). synced_at = lúc đọc: bản đọc sau thắng (vh__ko_ghi_sv)
-const kvDon = (o: any, luc: string) => ({ code: String(o.code || '').toUpperCase(), nguon: 'don', ma_kiot: String(o.code || '').toUpperCase(), id: o.id, purchase_date: kvGio(o.purchaseDate), branch_name: o.branchName || null, sold_by_name: o.soldByName || null,
+const kvDon = (o: any, luc: string, k?: { id: number, ten: string | null }) => ({ sale_channel: k?.ten || null, sale_channel_id: k?.ten ? k.id : null, code: String(o.code || '').toUpperCase(), nguon: 'don', ma_kiot: String(o.code || '').toUpperCase(), id: o.id, purchase_date: kvGio(o.purchaseDate), branch_name: o.branchName || null, sold_by_name: o.soldByName || null,
   customer_code: o.customerCode || null, customer_name: o.customerName || null, total: o.total ?? null, total_payment: o.totalPayment ?? null, status: o.status ?? null, status_value: o.statusValue || null,
   giao_dia_chi: o.orderDelivery?.address || null, giao_khu_vuc: o.orderDelivery?.locationName || null, items: (o.orderDetails || []).map((h: any) => ({ code: h.productCode, name: h.productName, qty: h.quantity, price: h.price })),
   modified_date: kvGio(o.modifiedDate), created_date: kvGio(o.createdDate), synced_at: luc });
 // Hoá đơn: sửa trên Kiot = huỷ mã cũ, sinh mã .01 .02 → code là mã GỐC. Trạng thái quy về cách ghi của đơn (cùng cách với vh__ko_dong_bo): 1 xong → 3 · 2 huỷ → 4 · 3 đang xử lý → 1 · 5 không giao được → 2
-const kvHd = (o: any, luc: string) => { const ma = String(o.code || '').toUpperCase(); return { code: ma.split('.')[0], nguon: 'hd', ma_kiot: ma, id: o.id, purchase_date: kvGio(o.purchaseDate), branch_name: o.branchName || null, sold_by_name: o.soldByName || null,
+const kvHd = (o: any, luc: string, k?: { id: number, ten: string | null }) => { const ma = String(o.code || '').toUpperCase(); return { sale_channel: k?.ten || null, sale_channel_id: k?.ten ? k.id : null, code: ma.split('.')[0], nguon: 'hd', ma_kiot: ma, id: o.id, purchase_date: kvGio(o.purchaseDate), branch_name: o.branchName || null, sold_by_name: o.soldByName || null,
   customer_code: o.customerCode || null, customer_name: o.customerName || null, total: o.total ?? null, total_payment: o.totalPayment ?? null, status: ({ 1: 3, 2: 4, 3: 1 } as any)[o.status] ?? 2, status_value: o.statusValue || null,
   giao_dia_chi: o.invoiceDelivery?.address || null, giao_khu_vuc: o.invoiceDelivery?.locationName || null,
   items: (o.invoiceDetails || []).map((h: any) => ({ code: h.productCode, name: h.productName, qty: h.quantity, price: h.discount && h.quantity ? Math.round(h.subTotal / h.quantity) : h.price })),
   modified_date: kvGio(o.modifiedDate) || kvGio(o.purchaseDate), created_date: kvGio(o.createdDate), synced_at: luc }; };
 // Mọi đơn + hoá đơn đổi từ mốc lần trước (lùi 3 phút cho chắc, tối đa 1 ngày). Hoá đơn có đơn đặt hàng thì bỏ: đã theo dõi bằng mã DH.
-async function dongBoDon() {
+// Mỗi lượt cất nguyên bản vào vh_kiot_goc cho app MKT + Kế toán dùng chung (29/12). luiGio: chỉ để nạp lại, tối đa 24.
+let kvKenh: Record<string, string> = {}, kvKenhLuc = 0;   // tên kênh bán: nhớ 6 giờ
+async function dongBoDon(luiGio = 0) {
   const luc = new Date().toISOString(), moc: string | null = await rpc('vh__ko_moc_sv', {});
-  const tu = Math.max(moc ? Date.parse(moc) - 3 * 60e3 : 0, Date.now() - 864e5), tuVN = encodeURIComponent(new Date(tu + 7 * 3600e3).toISOString().slice(0, 19));
+  const tu = luiGio ? Date.now() - Math.min(luiGio, 24) * 3600e3 : Math.max(moc ? Date.parse(moc) - 3 * 60e3 : 0, Date.now() - 864e5), tuVN = encodeURIComponent(new Date(tu + 7 * 3600e3).toISOString().slice(0, 19));
   const lay = async (duong: string) => { const ds: any[] = []; for (let i = 0; i < 2000; i += 100) { const a = (await kvGet(`${duong}&pageSize=100&currentItem=${i}&orderBy=id&orderDirection=Asc&lastModifiedFrom=${tuVN}`)).data || []; ds.push(...a); if (a.length < 100) break; } return ds; };
   const [don, hd] = await Promise.all([lay('orders?includeOrderDelivery=true'), lay('invoices?includeInvoiceDelivery=true')]);
-  return await rpc('vh__ko_ghi_sv', { p_ds: don.filter(x => x.id && x.code).map(x => kvDon(x, luc)).concat(hd.filter(x => x.id && x.code && !x.orderCode).map(x => kvHd(x, luc)) as any), p_moc: luc }) as number;
+  const D = don.filter(x => x.id && x.code), H = hd.filter(x => x.id && x.code);
+  if ((D.length || H.length) && Date.now() - kvKenhLuc > 6 * 3600e3) { const m: Record<string, string> = { 0: 'Bán trực tiếp' }; for (const x of (await kvGet('salechannel?pageSize=100')).data || []) m[String(x.id)] = x.name; kvKenh = m; kvKenhLuc = Date.now(); }
+  // danh sách đơn có SaleChannelId (thử 29/12: khớp bản chi tiết 18/18 đơn), hoá đơn có saleChannelId; không có = 0 = Bán trực tiếp
+  const kenh = (x: any) => { const id = x.SaleChannelId ?? x.saleChannelId ?? 0; return { id, ten: x.SaleChannelName || x.saleChannelName || kvKenh[String(id)] || null }; };
+  const sua = (x: any) => kvGio(x.modifiedDate) || kvGio(x.createdDate) || kvGio(x.purchaseDate);
+  const n = await rpc('vh__ko_ghi_sv', { p_ds: D.map(x => kvDon(x, luc, kenh(x))).concat(H.filter(x => !x.orderCode).map(x => kvHd(x, luc, kenh(x))) as any) }) as number;
+  const goc = (loai: string, x: any) => { const d = { ...x }; for (const g of ['orderDelivery', 'invoiceDelivery']) if (d[g]) { d[g] = { ...d[g] }; delete d[g].contactNumber; }
+    const k = kenh(x); return { loai, id: x.id, ma: String(x.code), sua_kiot: sua(x), kenh_id: k.id, kenh_ten: k.ten, du_lieu: d, doc_luc: luc }; };
+  const G = D.map(x => goc('don', x)).concat(H.map(x => goc('hd', x)));
+  for (let i = 0; i < G.length; i += 200) await rpc('vh__kiot_goc_ghi_sv', { p_ds: G.slice(i, i + 200) });
+  await rpc('vh__ko_ghi_sv', { p_ds: [], p_moc: luc });   // mốc chỉ tiến khi cả hai chỗ đã ghi xong
+  return n;
 }
 // ma = hỏi đúng 1 mã (DH… hoặc HD…); không có = mọi thứ vừa đổi. Hoá đơn có đơn đặt hàng → lấy đơn đó, trả theo_don để trang tìm theo mã DH.
 async function donKiotMoi(ma: string) {
@@ -467,7 +480,7 @@ Deno.serve(async (req) => {
       const khoa = await rpc('vh__khoa_cron', {});
       if (!khoa || b.khoa !== khoa) return traJ({ loi: 'Sai khoá lịch chạy' }, 403);
       await kvDangNhap();
-      const [d, c] = await Promise.allSettled([dongBoDon(), dongBoChuyen()]), loi = [d, c].filter(x => x.status === 'rejected').map((x: any) => String(x.reason?.message || x.reason));
+      const [d, c] = await Promise.allSettled([dongBoDon(Number(b.lui_gio) || 0), dongBoChuyen()]), loi = [d, c].filter(x => x.status === 'rejected').map((x: any) => String(x.reason?.message || x.reason));
       return traJ({ don: d.status === 'fulfilled' ? d.value : null, da_ghi: c.status === 'fulfilled' ? c.value : null, ...(loi.length ? { loi: loi.join(' · ') } : {}) }, loi.length ? 500 : 200);
     }
     const v = await layVai(req, String(b.ma || ''), String(b.ten || ''));
