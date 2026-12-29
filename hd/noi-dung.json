@@ -83,7 +83,7 @@
    "luu": "Nhất Tín, GHN, Viettel Post: app tự theo dõi hàng đi tới đâu. Có mã vận đơn rồi thì phần hãng tự báo bị khoá, không sửa tay."},
   "b07": {"ten": "Bàn giao vận chuyển", "so": "07", "tom": "Giao xe, chụp ảnh", "vai": ["kho"], "phan": [
     {"ten": "Giao hàng cho xe", "anh": "giao", "y": ["In tem dán lên từng thùng", "Bỏ tick kiện chưa giao lần này", "Tên tài xế, bưu cục, số điện thoại", "Chụp ảnh lúc giao", "Bấm <b>Xác nhận đã bàn giao</b>"]}],
-   "luu": "Cần tài xế ký nhận: xem bài In bảng kê bàn giao."},
+   "luu": "Đơn gửi nhà xe, chành xe: đóng hàng xong làm luôn bước này, không qua bước 06. Điền nhà xe, số điện thoại, cước, giờ dự kiến nhận hàng. Cần tài xế ký nhận: xem bài In bảng kê bàn giao."},
   "b08": {"ten": "Khách nhận hàng", "so": "08", "tom": "Hỏi khách rồi xác nhận", "vai": ["kd", "kho"], "phan": [
     {"ten": "Khách nhận đủ", "anh": "nhankh", "y": ["Tick đủ các kiện", "Chọn <b>Đầy đủ – Nguyên vẹn</b>", "Ảnh tin nhắn khách xác nhận", "Bấm <b>Khách đã nhận đủ</b>"]},
     {"ten": "Khách nhận thiếu, hỏng", "anh": "nhanthieu", "y": ["Bỏ tick kiện thiếu hoặc hỏng", "Chọn đúng tình trạng", "Bấm <b>Lưu, giữ đơn mở</b>"]},

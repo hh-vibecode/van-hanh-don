@@ -408,6 +408,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- **Kho gửi nhà xe (29/12, Nguyễn Tấn Hào):** chưa có đơn thật nào bấm xong bước 07 kiểu mới (đơn đầu: DH003341), chưa thử điện thoại thật. PDF hướng dẫn A5 chưa in lại.
 - **Kho chung Kiot, chưa kiểm được:** đơn có địa chỉ giao hàng (orderDelivery) và đơn cũ đổi kênh bán mà Kiot không đổi ngày sửa; gặp đơn thật thì so lại.
 - **Mục 3z (29/12)**: chưa thử điện thoại thật; chưa có đơn HOÁ ĐƠN thật nào đi hết 01→08. Vận đơn hãng đẩy về CHƯA tự ghép theo hoá đơn, mã vận đơn trong ghi chú hoá đơn bán lẻ cũng chưa tự kéo (mới làm cho hoá đơn có DH): gắn tay ở bước 06.
 - Khi chạy `supabase-schema-vh-bao-dung-nguoi-2812.sql` (mục 3y): hàm mới `vh__dung_nguoi` phải dùng `vh__cung_ten` / `vh__cung_nick`, không thì "Việc của tôi" mất phần làm chung Nguyên + Oanh.
@@ -446,6 +447,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **29/12 Nguyễn Tấn Hào (anh gửi ảnh DH003341):** đơn kho đóng, xe nhà đi gửi nhà xe / chành xe → bỏ bước 06 Đặt vận chuyển; bước 07 không hỏi bưu cục, ghi Nhà xe, SĐT nhà xe, Cước vận chuyển, Giờ dự kiến nhận hàng. Áp khi hãng = Nhà xe / chành xe (yêu cầu xuất chọn, hoặc đã đặt). Bắt buộc: tên nhà xe; cửa hàng trả cước thì phải có số cước (em tự đặt). Hàm `vh__nx`, `supabase-schema-vh-nha-xe-2912.sql`; số liệu cất ở `ct.dat_vc`. Muốn đổi sang hãng khác: người đề xuất đổi hãng ở bước 01 trước khi gửi.
 - **29/12 anh: app này + MKT xài chung 1 lượt hỏi Kiot; Kế toán TỰ TÚC** ("vì nó phức tạp") → Kế toán vẫn tự hỏi Kiot như cũ, giữ né phút `vh__kiot_ne`. App MKT đọc `vh_kiot_goc` từ 14:20 ngày 29/12 (mkt-sale-app dfbfbba). Đổi tên cột / nghĩa `doc_luc`, `doi_luc`, 2 mốc `vh_kiot_moc` phải báo app MKT trước.
 - **29/12 anh: Kiot "có dùng trùng với bên nào không thì gộp vào, tránh 2 bên đều hỏi 1 lúc"** → né phút của MKT + Kế toán (mục 3z). **"Oanh vs Nguyên… không note vào update à"** → bản update để copy ghi cả việc anh giao bằng chữ mà nhân sự cần biết, không chỉ ý trong ảnh.
 - **29/12 anh: "nối các thao tác của account nguyên và oanh vs nhau nhé, 2 người có thể sửa của nhau luôn"** · **"mở range cả hóa đơn nữa thay vì chỉ đơn hàng"** · **"muốn phản hồi nhanh nhất có thể, tránh đợi 15p mới có đơn update từ kiot sang"** → mục 3z.
@@ -532,6 +534,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **29/12/2026 15:00** — Đơn kho gửi nhà xe: bỏ bước 06, bước 07 đổi sang 4 ô nhà xe.
 - **29/12/2026 14:15** — Dựng kho chung đơn + hoá đơn Kiot `vh_kiot_goc`, so 24 giờ: 18 đơn + 42 hoá đơn khớp bảng app MKT và Kế toán. Nhắn hai phiên kia chuyển sang đọc kho chung.
 - **29/12/2026 14:10** — Hỏi Kiot né phút của app Kế toán và MKT.
 - **29/12/2026 ~14:00** — 5 việc (mục 3z): Nguyên + Oanh làm chung · lý do khoá bước 05 (Hào) · thời gian cần lấy hàng điều chuyển, đề xuất bằng hoá đơn (Đỗ Hoàng) · Kiot 30 giây / lần, trang tự cập nhật 10 giây. Thử CSDL trong giao dịch huỷ, giao diện 1440 / 390 dữ liệu giả.
