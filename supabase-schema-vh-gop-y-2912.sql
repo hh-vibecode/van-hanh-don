@@ -212,3 +212,11 @@ select cron.schedule('vh-ko-dong-bo', '* * * * *', $$select public.vh__ko_dong_b
 -- bảng tạm 28/12 không ai đọc nữa (vh_ko thay)
 drop function if exists vh__kiot_don_ghi_sv(jsonb);
 drop table if exists vh_kiot_don;
+
+-- 29/12 anh: "tránh 2 bên đều hỏi 1 lúc". Kế toán hỏi Kiot ở phút 02, 17, 32, 47; MKT ở phút 05, 20, 35, 50 → app này nghỉ đúng phút đó (đơn MKT vừa lấy thì vh-ko-dong-bo chép sang). Gõ mã / mở hộp đề xuất vẫn hỏi ngay.
+create or replace function vh__kiot_ne(p_gio_vn timestamp) returns boolean language sql immutable set search_path to 'public' as $$ select extract(minute from p_gio_vn)::int % 15 in (2, 5) $$;
+revoke all on function vh__kiot_ne(timestamp) from public, anon, authenticated;
+do $do$ begin
+  perform pg_temp.va('vh__goi_kiot()', 'vh__kiot_ne', array[[$q$  select net.http_post($q$, $q$  if vh__kiot_ne(gio_vn) then return null; end if;
+  select net.http_post($q$]]);
+end $do$;

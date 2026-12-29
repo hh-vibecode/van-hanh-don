@@ -376,6 +376,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **Điều chuyển nội bộ: thời gian cần lấy hàng** `ct.yc.can_lay`: chọn lúc đề xuất hoặc sửa ở bước 01 (người đề xuất, Quản lý). Hiện ở bước 01, 02, phiếu in. Chưa có "Dự kiến hoàn thành" thì lấy làm hạn soạn; cũng là hạn bàn giao chuyển đi.
 - **Đề xuất bằng hoá đơn HD…**: chỉ hoá đơn không có đơn đặt hàng, 90 ngày gần đây; hoá đơn có DH thì ra đơn DH đó. Sửa hoá đơn trên Kiot = huỷ mã cũ + sinh mã .01 .02 → app giữ mã GỐC, nội dung theo bản mới nhất (`vh_ko.ma_kiot`).
 - **Nhanh**: `vh_ko` = bản sao có chỉ mục của đơn + hoá đơn Kiot, mọi hàm đọc qua `vh__ko()`. Edge `kiot_cron` hỏi thẳng Kiot 30 giây / lần (6h–22h VN, đêm 15 phút): đơn + hoá đơn + phiếu chuyển. Dự phòng: `vh-ko-dong-bo` chép từ bảng app khác mỗi phút. Bản đọc từ Kiot sau thắng (`synced_at`).
+  3 app cùng hỏi Kiot về đơn + hoá đơn: Kế toán phút 02, 17, 32, 47; MKT phút 05, 20, 35, 50 (mỗi bên 15 phút / lần) → app này nghỉ đúng 2 phút đó (`vh__kiot_ne`), lúc ấy đơn về chậm nhất khoảng 1,5 phút; gõ đủ mã vẫn ra ngay. Phiếu chuyển hàng chỉ app này hỏi. KHÔNG gộp hẳn: hai app kia cần thêm SĐT, thanh toán, hoá đơn điện tử; phần trùng chỉ khoảng 16 lượt / giờ.
   Trang hỏi `vh_nhip` 10 giây / lần, có đổi mới tải lại; đang gõ / mở hộp / tải ảnh / xem video thì để yên. Mở đơn: phiếu hiện trước, ảnh điền sau.
   Muốn tức thì hơn nữa: webhook Kiot, nhưng phải GHI 1 đăng ký sang Kiot → cần anh cho phép.
 
@@ -441,6 +442,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **29/12 anh: Kiot "có dùng trùng với bên nào không thì gộp vào, tránh 2 bên đều hỏi 1 lúc"** → né phút của MKT + Kế toán (mục 3z). **"Oanh vs Nguyên… không note vào update à"** → bản update để copy ghi cả việc anh giao bằng chữ mà nhân sự cần biết, không chỉ ý trong ảnh.
 - **29/12 anh: "nối các thao tác của account nguyên và oanh vs nhau nhé, 2 người có thể sửa của nhau luôn"** · **"mở range cả hóa đơn nữa thay vì chỉ đơn hàng"** · **"muốn phản hồi nhanh nhất có thể, tránh đợi 15p mới có đơn update từ kiot sang"** → mục 3z.
 - **28/12 anh: "xóa hết data đi nhé, bắt đầu chạy từ bây giờ… clear hết các dữ liệu người nhập vào app, t cho mn làm từ bây giờ"** → từ 28/12 chiều là dữ liệu THẬT, không xoá / không thử trên đơn thật nữa.
 - **28/12 anh: "báo cáo vấn đề cho về chỗ cũ đi, thêm bước gặp vấn đề, để chọn các bước trong cái đơn đấy"** → thay ý 14 trong 25 góp ý (nút ở từng bước).
@@ -525,6 +527,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **29/12/2026 14:10** — Hỏi Kiot né phút của app Kế toán và MKT.
 - **29/12/2026 ~14:00** — 5 việc (mục 3z): Nguyên + Oanh làm chung · lý do khoá bước 05 (Hào) · thời gian cần lấy hàng điều chuyển, đề xuất bằng hoá đơn (Đỗ Hoàng) · Kiot 30 giây / lần, trang tự cập nhật 10 giây. Thử CSDL trong giao dịch huỷ, giao diện 1440 / 390 dữ liệu giả.
 - **28/12/2026 16:55** — Menu trái ở Vận đơn, Giao vận, Lịch, Báo cáo, Hướng dẫn: rê chuột mở ra thì trang lùi sang phải, không che (lần trước em mới sửa trang Đơn hàng). Đo 1024 / 1366 / 1900.
 - **28/12/2026 ~16:50** — Xoá dữ liệu mọi người nhập (`supabase-schema-vh-chay-that-2812.sql`): 20 đơn / phiếu + nhật ký, kiện, bàn giao, ảnh, thông báo, cảnh báo, sổ sửa. Giữ đơn mẫu DH003212, 81 vận đơn hãng đẩy về, 17 tài khoản, nhân sự, máy đã bật thông báo. Sao lưu ở `vh_*_bk_2812`.
