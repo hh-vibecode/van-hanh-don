@@ -268,7 +268,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 
 ## 3p. Cài lên màn hình chính — PWA (22/12/2026 — `manifest.json`, `sw.js`, `icon-*.png`, `index.html`)
 - Lưu vào màn hình chính thì mở toàn màn hình, đúng logo THT. Nút "Thêm vào màn hình chính" là của trình duyệt; từ 28/12 có thêm thanh "Cài app" (`caiBar`) + nút trong mục Tài khoản: chỉ trình duyệt điện thoại, đã đăng nhập, chưa mở từ app đã cài. Android mở hộp cài của Chrome; iPhone / trình duyệt trong Zalo, Facebook hiện cách làm. Bấm ✕ thì thanh ẩn hẳn trên máy đó.
-- `sw.js` chỉ lưu khung app (trang, icon, logo); không lưu dữ liệu đơn / khách / ảnh. Có mạng luôn lấy bản mới; mất mạng hoặc quá 6 giây mới dùng bản đã lưu.
+- `sw.js` chỉ lưu khung app (trang, icon, logo); không lưu dữ liệu đơn / khách / ảnh. Có mạng luôn lấy bản mới; mất mạng, quá 6 giây máy chủ chưa trả lời, hoặc quá 15 giây chưa tải xong mới dùng bản đã lưu.
 - Đổi danh sách tệp lưu trong `sw.js` thì tăng số ở `KHO` (`vh-khung-1` → `-2`). Tiền tố bắt buộc `vh-khung-` vì tên miền dùng chung với app khác.
 - Chưa làm: xem đơn khi mất mạng. Thông báo đẩy: mục 3t.
 
@@ -540,7 +540,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **29/12/2026 14:10** — Hỏi Kiot né phút của app Kế toán và MKT.
 - **29/12/2026 ~14:00** — 5 việc (mục 3z): Nguyên + Oanh làm chung · lý do khoá bước 05 (Hào) · thời gian cần lấy hàng điều chuyển, đề xuất bằng hoá đơn (Đỗ Hoàng) · Kiot 30 giây / lần, trang tự cập nhật 10 giây. Thử CSDL trong giao dịch huỷ, giao diện 1440 / 390 dữ liệu giả.
 - **29/12/2026** — Đỗ Hoàng (ảnh 15:43): bước 07 bắt buộc có ẢNH mới xác nhận được (`supabase-schema-vh-anh-ban-giao-2912.sql`, `index.html`); trước chỉ hỏi "Vẫn xác nhận?". Áp đơn gửi khách qua hãng, nội bộ giao, nhà xe; video không thay ảnh; giao tiếp kiện còn lại phải có ảnh mới; dán mã Nhất Tín kèm mã DH cũng phải có ảnh trước. Thử trong giao dịch huỷ 3 kiểu gửi + TRF, giao diện 390 / 1280: đạt.
-- **29/12/2026** — Anh: viết hướng dẫn làm app điện thoại giống app này cho bên Kế toán tham khảo → `Desktop\Huong dan lam app dien thoai - App Ke toan.md` (ngoài repo, không ghi vào repo Kế toán). Đoạn `sw.js` mẫu đã thử 8 tình huống bằng Chrome giả; phát hiện `sw.js` của app mình đợi tải xong cả trang mới tính là có mạng (hàm `trang`), 4G yếu có thể mở bản cũ: CHƯA sửa.
+- **29/12/2026** — Anh: viết hướng dẫn làm app điện thoại giống app này cho bên Kế toán tham khảo → `Desktop\Huong dan lam app dien thoai - App Ke toan.md` (ngoài repo, không ghi vào repo Kế toán). Đoạn `sw.js` mẫu đã thử 8 tình huống bằng Chrome giả; phát hiện `sw.js` của app mình đợi tải xong cả trang mới tính là có mạng (hàm `trang`), 4G yếu có thể mở bản cũ: đã sửa cùng ngày (máy chủ đã trả lời thì đợi thêm tới 15 giây; thử mạng tốt, chậm, đứt giữa chừng, mất mạng, lên từ `sw.js` cũ: đạt; chưa thử điện thoại thật).
 - **28/12/2026 16:55** — Menu trái ở Vận đơn, Giao vận, Lịch, Báo cáo, Hướng dẫn: rê chuột mở ra thì trang lùi sang phải, không che (lần trước em mới sửa trang Đơn hàng). Đo 1024 / 1366 / 1900.
 - **28/12/2026 ~16:50** — Xoá dữ liệu mọi người nhập (`supabase-schema-vh-chay-that-2812.sql`): 20 đơn / phiếu + nhật ký, kiện, bàn giao, ảnh, thông báo, cảnh báo, sổ sửa. Giữ đơn mẫu DH003212, 81 vận đơn hãng đẩy về, 17 tài khoản, nhân sự, máy đã bật thông báo. Sao lưu ở `vh_*_bk_2812`.
 - **28/12/2026 16:40** — Báo vấn đề về lại 1 nút cuối đơn, thêm ô "Bước gặp vấn đề" (mục 3x). Thử 360 / 390 / 1440 dữ liệu giả; chụp lại ảnh Hướng dẫn.

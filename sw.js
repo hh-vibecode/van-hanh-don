@@ -1,6 +1,6 @@
 // Service worker app Vận hành đơn (PWA, anh 22/12/2026). Monsieur Claude
 // CHỈ lưu khung app (trang + icon + logo) để mở nhanh / mở được khi mất mạng. KHÔNG đụng tới gọi Supabase, ảnh / video, link ký: dữ liệu đơn + khách không nằm lại trên máy.
-// Trang: hỏi mạng trước (luôn là bản mới nhất), mất mạng hoặc quá 6 giây mới dùng bản đã lưu.
+// Trang: hỏi mạng trước (luôn là bản mới nhất), mất mạng, quá 6 giây chưa trả lời hoặc quá 15 giây chưa tải xong mới dùng bản đã lưu.
 // Tên miền hh-vibecode.github.io dùng chung nhiều app → chỉ xoá cache tên bắt đầu bằng "vh-khung-".
 const KHO = 'vh-khung-1';
 const GOC = new URL('./', self.location).href;
@@ -17,20 +17,29 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-async function trang() {
-  const c = await caches.open(KHO);
-  const mang = fetch(GOC, { cache: 'no-cache' }).then(async r => { if (r.ok) await c.put(GOC, r.clone()); return r; });
-  mang.catch(() => {});
-  const cham = new Promise(r => setTimeout(r, 6000, null));
-  const r = await Promise.race([mang, cham]).catch(() => null);
-  if (r && r.ok) return r;
-  return (await c.match(GOC)) || r || mang;
+// 29/12: máy chủ đã trả lời mà trang chưa tải xong (4G yếu) thì đợi thêm tới 15 giây, trước đây cứ quá 6 giây là mở bản cũ. Bản mới vẫn tải nốt ở nền để lần mở sau dùng.
+const doi = ms => new Promise(r => setTimeout(r, ms));
+function trang(e) {
+  let daTraLoi = false;
+  const mang = fetch(GOC, { cache: 'no-cache' }).then(async r => {
+    daTraLoi = true; if (!r.ok) return r;
+    const luu = r.clone(); await r.clone().arrayBuffer();   // đứt giữa chừng thì lỗi ở đây → dùng bản đã lưu, không đưa trang tải dở
+    await caches.open(KHO).then(c => c.put(GOC, luu)).catch(() => {});   // máy đầy bộ nhớ: không lưu được vẫn mở trang
+    return r;
+  });
+  e.waitUntil(mang.catch(() => {}));
+  return (async () => {
+    const het = doi(6000).then(() => daTraLoi ? doi(9000) : 0).then(() => null);
+    const r = await Promise.race([mang, het]).catch(() => null);
+    if (r && r.ok) return r;
+    return (await caches.match(GOC, { cacheName: KHO })) || r || mang;
+  })();
 }
 
 self.addEventListener('fetch', e => {
   const q = e.request, u = q.url.split(/[?#]/)[0];
   if (q.method !== 'GET') return;
-  if (q.mode === 'navigate' && (u === GOC || u === GOC + 'index.html')) return e.respondWith(trang());
+  if (q.mode === 'navigate' && (u === GOC || u === GOC + 'index.html')) return e.respondWith(trang(e));
   if (TINH.includes(u)) e.respondWith((async () => {
     const c = await caches.open(KHO);
     try { const r = await fetch(q); if (r.ok) await c.put(u, r.clone()); return r; } catch (loi) { const l = await c.match(u); if (l) return l; throw loi; }
