@@ -369,6 +369,16 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Ai được báo: 01→ kho của đơn (Tiếp nhận) · 02→ người đóng được phân công, chưa phân công thì cả kho; cần điều chuyển thì báo "Lập phiếu" cho kho, người đóng CHỜ hàng về mới được báo · 03→ người xử lý + cửa hàng ở ô Bên nhận ("Chuẩn bị hàng điều chuyển") · 04→ người đóng · 05→ Kế toán + Quản lý kho · 06→ kho / người được giao đi giao · 07→ không ai (hãng tự theo dõi, sự cố mới báo Kế toán) · hãng báo giao xong→ người đề xuất.
 - Nhắc trước hạn 30 phút; quá hạn báo 1 lần cho người đang giữ việc + Quản lý. Bài thử: đi hết 8 bước cho 6 loại đơn, so người được báo với "Việc của tôi" ở từng bước.
 
+## 3z. 5 việc 29/12 (`supabase-schema-vh-gop-y-2912.sql` chạy SAU gop-y-2812, Edge `vh-api`, `index.html`)
+- **Nguyên + Oanh làm chung** (`vh_tk.nhom` = 'sales-si'): cùng nhóm + cùng vai thì làm được việc của nhau (`vh__cung_ten`, `vh__cung_nick`). Nhật ký vẫn ghi đúng tên người bấm. Thông báo vẫn gửi người đề xuất. XOÁ phiếu vẫn chỉ người tạo / Quản trị. Thêm cặp khác: đặt cùng `nhom`.
+- **Bước bị khoá** ghi rõ "Đơn này giao cho …" (`vh_don_them` trả `duoc_ly`). DH003341: 28/12 chỉ phân công Duy nên nhân viên khác bị khoá; 11:59 Hào thêm Uân, 13:46 Uân đóng xong. Luật giữ nguyên: đã giao đích danh thì chỉ người đó hoặc Quản lý.
+- Người ở mỗi bước (`lanBuoc`): bỏ qua dòng sửa thông tin bước khác (trước: Oanh sửa bước 01 lúc đơn ở 02 thì phiếu ghi "Tiếp nhận: Oanh").
+- **Điều chuyển nội bộ: thời gian cần lấy hàng** `ct.yc.can_lay`: chọn lúc đề xuất hoặc sửa ở bước 01 (người đề xuất, Quản lý). Hiện ở bước 01, 02, phiếu in. Chưa có "Dự kiến hoàn thành" thì lấy làm hạn soạn; cũng là hạn bàn giao chuyển đi.
+- **Đề xuất bằng hoá đơn HD…**: chỉ hoá đơn không có đơn đặt hàng, 90 ngày gần đây; hoá đơn có DH thì ra đơn DH đó. Sửa hoá đơn trên Kiot = huỷ mã cũ + sinh mã .01 .02 → app giữ mã GỐC, nội dung theo bản mới nhất (`vh_ko.ma_kiot`).
+- **Nhanh**: `vh_ko` = bản sao có chỉ mục của đơn + hoá đơn Kiot, mọi hàm đọc qua `vh__ko()`. Edge `kiot_cron` hỏi thẳng Kiot 30 giây / lần (6h–22h VN, đêm 15 phút): đơn + hoá đơn + phiếu chuyển. Dự phòng: `vh-ko-dong-bo` chép từ bảng app khác mỗi phút. Bản đọc từ Kiot sau thắng (`synced_at`).
+  Trang hỏi `vh_nhip` 10 giây / lần, có đổi mới tải lại; đang gõ / mở hộp / tải ảnh / xem video thì để yên. Mở đơn: phiếu hiện trước, ảnh điền sau.
+  Muốn tức thì hơn nữa: webhook Kiot, nhưng phải GHI 1 đăng ký sang Kiot → cần anh cho phép.
+
 ## 4. ĐANG CHỜ ANH
 - **Ẩn hẳn tiền / COD / đơn cơ sở khác với nhân viên** khi bấm "Tất cả đơn": chưa làm, chờ anh.
 - **Máy chủ Supabase dùng chung quá tải (28/12)**: đang ở gói Micro (1 GB) cho mọi app; 10:16 sập 1 lần. Chờ anh: (a) nhờ phiên Kế toán giảm số báo cáo gọi cùng lúc; (b) có nâng gói máy chủ không (tốn thêm tiền hằng tháng, mọi app gián đoạn ngắn lúc nâng).
@@ -394,11 +404,14 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- **Mục 3z (29/12)**: chưa thử điện thoại thật; chưa có đơn HOÁ ĐƠN thật nào đi hết 01→08. Vận đơn hãng đẩy về CHƯA tự ghép theo hoá đơn, mã vận đơn trong ghi chú hoá đơn bán lẻ cũng chưa tự kéo (mới làm cho hoá đơn có DH): gắn tay ở bước 06.
+- Khi chạy `supabase-schema-vh-bao-dung-nguoi-2812.sql` (mục 3y): hàm mới `vh__dung_nguoi` phải dùng `vh__cung_ten` / `vh__cung_nick`, không thì "Việc của tôi" mất phần làm chung Nguyên + Oanh.
+- Khoá lịch của app Kế toán (`x-kt-cron`) đang ghi thẳng trong `cron.job`, 29/12 bị in ra phiên làm việc này lúc em xem lịch → phiên Kế toán đổi khoá, cất vào Vault. Xem lịch thì chỉ đọc `jobname`, `schedule`, không đọc `command`.
+- Đăng ký vào quy ước Supabase (29/12): bảng `vh_ko`, cột `vh_tk.nhom`, hàm `vh_nhip`, `vh__ko_ghi_sv`, `vh__ko_dong_bo`, lịch `vh-ko-dong-bo`; đã bỏ bảng `vh_kiot_don`. App đọc thêm `kiot_invoices`.
 - Dọn bản sao lưu lúc xoá dữ liệu 28/12 khi chạy ổn ~2 tuần (sau 11/01/2027, hỏi anh trước): 13 bảng `vh_*_bk_2812` + 7 ảnh / video cũ (14 MB) trong kho `vh-don`.
 - **Thông báo + "Việc của tôi" đúng người (mục 3y)**: `supabase-schema-vh-bao-dung-nguoi-2812.sql` đã viết, thử đạt trong giao dịch huỷ, **CHƯA chạy lên CSDL thật**. Chạy xong thì thêm vào bài Hướng dẫn b03 câu "cửa hàng ở ô Bên nhận được báo ngay".
-- Lấy đơn mới thẳng từ Kiot (`kiot_moi`, mục 3x): đã lên máy chủ, CHƯA thử được với đơn thật (cần 1 tài khoản đang đăng nhập mở hộp Đề xuất). Kiểm: `vh_kiot_don` có dòng, so với `kiot_orders` khi app MKT đồng bộ về.
 - Chưa kiểm (mục 3x): nén video + chọn ảnh hồ sơ trên iPhone / Android thật; đơn thật được hãng báo giao xong rồi tự hoàn thành.
-- Đăng ký vào quy ước Supabase (28/12): bảng `vh_kiot_don`, `vh_tk_anh`, `vh_tb_an`; hàm `vh_ho_so`, `vh_tb_xong`, `vh__ko`, `vh__kiot_don_ghi_sv`.
+- Đăng ký vào quy ước Supabase (28/12): bảng `vh_tk_anh`, `vh_tb_an`; hàm `vh_ho_so`, `vh_tb_xong`, `vh__ko`.
 - **Thông báo đẩy (mục 3t)**: iPhone thật ĐÃ nhận được (28/12), CHƯA thử Android thật. Cần 1 Android bật rồi bấm "Gửi thử"; xem Quản lý nhân sự → "Chưa bật báo" tới khi về 0. iPhone anh Hải: đăng ký 11:56 28/12, gửi thử và anh xác nhận ĐÃ HIỆN trên máy. Còn thiếu Android thật.
 - Đăng ký vào quy ước Supabase (28/12): bảng `vh_day`, `vh_day_tt`, `vh_tb`, `vh_tb_moc`, lịch `vh-tb-quet`, secret `VH_VAPID`.
 - Giao diện điện thoại mới + nút Cài app (28/12): chưa thử iPhone / Android thật.
@@ -428,6 +441,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **29/12 anh: "nối các thao tác của account nguyên và oanh vs nhau nhé, 2 người có thể sửa của nhau luôn"** · **"mở range cả hóa đơn nữa thay vì chỉ đơn hàng"** · **"muốn phản hồi nhanh nhất có thể, tránh đợi 15p mới có đơn update từ kiot sang"** → mục 3z.
 - **28/12 anh: "xóa hết data đi nhé, bắt đầu chạy từ bây giờ… clear hết các dữ liệu người nhập vào app, t cho mn làm từ bây giờ"** → từ 28/12 chiều là dữ liệu THẬT, không xoá / không thử trên đơn thật nữa.
 - **28/12 anh: "báo cáo vấn đề cho về chỗ cũ đi, thêm bước gặp vấn đề, để chọn các bước trong cái đơn đấy"** → thay ý 14 trong 25 góp ý (nút ở từng bước).
 - **28/12 anh: thẻ chuông "Việc của tôi" và "Cảnh báo" ok, bên trong "dễ nhìn dễ nắm thông tin, k cho các thông tin k cần thiết vào"** → chỉ hiện việc còn phải làm, mỗi đơn 1 dòng.
@@ -511,6 +525,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **29/12/2026 ~14:00** — 5 việc (mục 3z): Nguyên + Oanh làm chung · lý do khoá bước 05 (Hào) · thời gian cần lấy hàng điều chuyển, đề xuất bằng hoá đơn (Đỗ Hoàng) · Kiot 30 giây / lần, trang tự cập nhật 10 giây. Thử CSDL trong giao dịch huỷ, giao diện 1440 / 390 dữ liệu giả.
 - **28/12/2026 16:55** — Menu trái ở Vận đơn, Giao vận, Lịch, Báo cáo, Hướng dẫn: rê chuột mở ra thì trang lùi sang phải, không che (lần trước em mới sửa trang Đơn hàng). Đo 1024 / 1366 / 1900.
 - **28/12/2026 ~16:50** — Xoá dữ liệu mọi người nhập (`supabase-schema-vh-chay-that-2812.sql`): 20 đơn / phiếu + nhật ký, kiện, bàn giao, ảnh, thông báo, cảnh báo, sổ sửa. Giữ đơn mẫu DH003212, 81 vận đơn hãng đẩy về, 17 tài khoản, nhân sự, máy đã bật thông báo. Sao lưu ở `vh_*_bk_2812`.
 - **28/12/2026 16:40** — Báo vấn đề về lại 1 nút cuối đơn, thêm ô "Bước gặp vấn đề" (mục 3x). Thử 360 / 390 / 1440 dữ liệu giả; chụp lại ảnh Hướng dẫn.

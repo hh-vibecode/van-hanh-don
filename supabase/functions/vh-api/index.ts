@@ -8,7 +8,7 @@
 //   vc_cron : lịch mỗi giờ (khoá Vault) · webhook Nhất Tín (bill_no + status_id, header Authorization = VH_NT_WEBHOOK) — 14/12/2026
 //   17/12/2026: + GHN (tra theo mã, secret VH_GHN_TOKEN) · + webhook Viettel Post ({DATA, TOKEN}, TOKEN = VH_VTP_WEBHOOK)
 //   21/12/2026: + kiot_cron (lịch 15 phút) / kiot_chuyen (nút trên trang): đọc phiếu chuyển hàng Kiot — CHỈ ĐỌC (anh cho phép 21/12), secret VH_KIOT_*
-//   28/12/2026: + kiot_moi: đơn đặt hàng Kiot vừa tạo / sửa, khỏi đợi lượt 15 phút của app MKT (CHỈ ĐỌC Kiot; giữ tạm ở vh_kiot_don, không lưu SĐT)
+//   29/12/2026: kiot_cron chạy 30 giây / lần: đơn đặt hàng + HOÁ ĐƠN + phiếu chuyển vừa tạo / sửa → vh_ko (CHỈ ĐỌC Kiot, không lưu SĐT). kiot_moi: hỏi ngay lúc mở hộp đề xuất / gõ mã DH, HD
 //   21/12/2026: + kiot_don: đọc ghi chú 1 đơn đặt hàng Kiot để in phiếu yêu cầu xuất kho (CHỈ ĐỌC)
 // Sai mã đếm theo IP (vh__vai_ip): 10 lần / 15 phút → khoá. verify_jwt = false (khách không có JWT).
 const SB = Deno.env.get('SUPABASE_URL')!, SK = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -283,7 +283,7 @@ async function hangCua(ds: string[]): Promise<Map<string, any>> {
 const MA_DH = /^[A-Z0-9_.-]{2,40}$/;
 // ── Kiot API (CHỈ ĐỌC — không bao giờ gọi POST/PUT/DELETE sang Kiot). Monsieur Claude 21/12/2026 ──
 let kvThe = '', kvHan = 0;
-async function kvGet(duong: string) {
+async function kvDangNhap() {
   if (!kvThe || Date.now() > kvHan) {
     const id = Deno.env.get('VH_KIOT_CLIENT_ID'), sec = Deno.env.get('VH_KIOT_CLIENT_SECRET');
     if (!id || !sec) throw new Error('Chưa cài khoá API Kiot');
@@ -293,39 +293,57 @@ async function kvGet(duong: string) {
     if (!r.ok || !j.access_token) throw new Error('Đăng nhập API Kiot lỗi ' + r.status);
     kvThe = j.access_token; kvHan = Date.now() + (Number(j.expires_in) || 3600) * 900;
   }
+}
+async function kvGet(duong: string) {
+  await kvDangNhap();
   const r = await fetch('https://public.kiotapi.com/' + duong, { method: 'GET', headers: { Retailer: Deno.env.get('VH_KIOT_RETAILER') || '', Authorization: 'Bearer ' + kvThe },
     signal: AbortSignal.timeout(30000) });
   if (!r.ok) throw new Error('API Kiot ' + duong.split('?')[0] + ' lỗi ' + r.status);
   return await r.json();
 }
 // giờ Kiot "2026-12-20T13:30:00.0030000" (giờ VN, không múi) → ISO
-const kvGio = (s: unknown) => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})/); return m ? `${m[1]}T${m[2]}+07:00` : null; };
-// Đơn đặt hàng Kiot → đúng tên cột kiot_orders (cùng cách chép với app MKT, bỏ SĐT)
-const kvDon = (o: any) => ({ id: o.id, code: String(o.code || '').toUpperCase(), purchase_date: kvGio(o.purchaseDate), branch_name: o.branchName || null, sold_by_name: o.soldByName || null,
+const kvGio = (s: unknown) => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?)/); return m ? `${m[1]}T${m[2]}+07:00` : null; };
+// Đơn đặt hàng / hoá đơn Kiot → đúng tên cột vh_ko (bỏ SĐT). synced_at = lúc đọc: bản đọc sau thắng (vh__ko_ghi_sv)
+const kvDon = (o: any, luc: string) => ({ code: String(o.code || '').toUpperCase(), nguon: 'don', ma_kiot: String(o.code || '').toUpperCase(), id: o.id, purchase_date: kvGio(o.purchaseDate), branch_name: o.branchName || null, sold_by_name: o.soldByName || null,
   customer_code: o.customerCode || null, customer_name: o.customerName || null, total: o.total ?? null, total_payment: o.totalPayment ?? null, status: o.status ?? null, status_value: o.statusValue || null,
   giao_dia_chi: o.orderDelivery?.address || null, giao_khu_vuc: o.orderDelivery?.locationName || null, items: (o.orderDetails || []).map((h: any) => ({ code: h.productCode, name: h.productName, qty: h.quantity, price: h.price })),
-  modified_date: kvGio(o.modifiedDate), created_date: kvGio(o.createdDate), synced_at: new Date().toISOString() });
-let kvDonLuc = 0;
-// ma = tìm đúng 1 mã đơn; không có = các đơn vừa tạo / sửa 40 phút gần đây (cách nhau ≥ 15 giây)
-async function donKiotMoi(ma: string) {
-  let ds: any[] = [];
-  if (ma) { const o = await kvGet('orders/code/' + encodeURIComponent(ma) + '?includeOrderDelivery=true'); if (o?.id) ds = [o]; }
-  else {
-    if (Date.now() - kvDonLuc < 15e3) return -1;
-    kvDonLuc = Date.now();
-    const tu = new Date(Date.now() + 7 * 3600e3 - 40 * 60e3).toISOString().slice(0, 19);
-    try { ds = (await kvGet('orders?pageSize=100&currentItem=0&orderBy=modifiedDate&orderDirection=Desc&includeOrderDelivery=true&lastModifiedFrom=' + encodeURIComponent(tu))).data || []; } catch (e) { kvDonLuc = 0; throw e; }
-  }
-  return await rpc('vh__kiot_don_ghi_sv', { p_ds: ds.filter(x => x.id && x.code).map(kvDon) }) as number;
+  modified_date: kvGio(o.modifiedDate), created_date: kvGio(o.createdDate), synced_at: luc });
+// Hoá đơn: sửa trên Kiot = huỷ mã cũ, sinh mã .01 .02 → code là mã GỐC. Trạng thái quy về cách ghi của đơn (cùng cách với vh__ko_dong_bo): 1 xong → 3 · 2 huỷ → 4 · 3 đang xử lý → 1 · 5 không giao được → 2
+const kvHd = (o: any, luc: string) => { const ma = String(o.code || '').toUpperCase(); return { code: ma.split('.')[0], nguon: 'hd', ma_kiot: ma, id: o.id, purchase_date: kvGio(o.purchaseDate), branch_name: o.branchName || null, sold_by_name: o.soldByName || null,
+  customer_code: o.customerCode || null, customer_name: o.customerName || null, total: o.total ?? null, total_payment: o.totalPayment ?? null, status: ({ 1: 3, 2: 4, 3: 1 } as any)[o.status] ?? 2, status_value: o.statusValue || null,
+  giao_dia_chi: o.invoiceDelivery?.address || null, giao_khu_vuc: o.invoiceDelivery?.locationName || null,
+  items: (o.invoiceDetails || []).map((h: any) => ({ code: h.productCode, name: h.productName, qty: h.quantity, price: h.discount && h.quantity ? Math.round(h.subTotal / h.quantity) : h.price })),
+  modified_date: kvGio(o.modifiedDate) || kvGio(o.purchaseDate), created_date: kvGio(o.createdDate), synced_at: luc }; };
+// Mọi đơn + hoá đơn đổi từ mốc lần trước (lùi 3 phút cho chắc, tối đa 1 ngày). Hoá đơn có đơn đặt hàng thì bỏ: đã theo dõi bằng mã DH.
+async function dongBoDon() {
+  const luc = new Date().toISOString(), moc: string | null = await rpc('vh__ko_moc_sv', {});
+  const tu = Math.max(moc ? Date.parse(moc) - 3 * 60e3 : 0, Date.now() - 864e5), tuVN = encodeURIComponent(new Date(tu + 7 * 3600e3).toISOString().slice(0, 19));
+  const lay = async (duong: string) => { const ds: any[] = []; for (let i = 0; i < 2000; i += 100) { const a = (await kvGet(`${duong}&pageSize=100&currentItem=${i}&orderBy=id&orderDirection=Asc&lastModifiedFrom=${tuVN}`)).data || []; ds.push(...a); if (a.length < 100) break; } return ds; };
+  const [don, hd] = await Promise.all([lay('orders?includeOrderDelivery=true'), lay('invoices?includeInvoiceDelivery=true')]);
+  return await rpc('vh__ko_ghi_sv', { p_ds: don.filter(x => x.id && x.code).map(x => kvDon(x, luc)).concat(hd.filter(x => x.id && x.code && !x.orderCode).map(x => kvHd(x, luc)) as any), p_moc: luc }) as number;
 }
+// ma = hỏi đúng 1 mã (DH… hoặc HD…); không có = mọi thứ vừa đổi. Hoá đơn có đơn đặt hàng → lấy đơn đó, trả theo_don để trang tìm theo mã DH.
+async function donKiotMoi(ma: string) {
+  if (!ma) { const moc: string | null = await rpc('vh__ko_moc_sv', {}); return moc && Date.now() - Date.parse(moc) < 5e3 ? { moi: 0, bo_qua: true } : { moi: await dongBoDon() }; }
+  const luc = new Date().toISOString();
+  let don = ma, theo: string | undefined;
+  if (ma.startsWith('HD')) {
+    const o = await kvGet('invoices/code/' + encodeURIComponent(ma)); if (!o?.id) return { moi: 0 };
+    if (!o.orderCode) return { moi: await rpc('vh__ko_ghi_sv', { p_ds: [kvHd(o, luc)] }) as number };
+    don = theo = String(o.orderCode).toUpperCase();
+  }
+  const o = await kvGet('orders/code/' + encodeURIComponent(don) + '?includeOrderDelivery=true');
+  return { moi: o?.id ? await rpc('vh__ko_ghi_sv', { p_ds: [kvDon(o, luc)] }) as number : 0, theo_don: theo };
+}
+let kvCn: Record<string, string> = {}, kvCnLuc = 0;   // tên chi nhánh: nhớ 6 giờ
 // Đồng bộ phiếu chuyển hàng đổi từ mốc lần trước (lùi 15 phút cho chắc); lần đầu lấy 60 ngày.
 async function dongBoChuyen() {
   const batDau = new Date().toISOString();
   const moc: string | null = await rpc('vh__kiot_moc_sv', {});
   const tu = moc ? Date.parse(moc) - 15 * 60e3 : Date.now() - 60 * 864e5;
   const tuVN = new Date(tu + 7 * 3600e3).toISOString().slice(0, 19);
-  const cn: Record<string, string> = {};
-  for (const x of (await kvGet('branches?pageSize=100')).data || []) cn[String(x.id)] = x.branchName;
+  if (Date.now() - kvCnLuc > 6 * 3600e3) { const m: Record<string, string> = {}; for (const x of (await kvGet('branches?pageSize=100')).data || []) m[String(x.id)] = x.branchName; kvCn = m; kvCnLuc = Date.now(); }
+  const cn = kvCn;
   let n = 0;
   for (let i = 0; i < 5000; i += 100) {
     const j = await kvGet(`transfers?pageSize=100&currentItem=${i}&lastModifiedFrom=${encodeURIComponent(tuVN)}&orderBy=id&orderDirection=Asc`);
@@ -444,37 +462,41 @@ Deno.serve(async (req) => {
       if (!khoa || b.khoa !== khoa) return traJ({ loi: 'Sai khoá lịch chạy' }, 403);
       return traJ(await guiDay());
     }
-    // Lịch pg_cron 'vh-kiot-chuyen' (15 phút): đọc phiếu chuyển hàng Kiot.
+    // Lịch pg_cron 'vh-kiot-chuyen' (30 giây, 6h–22h giờ VN): đơn, hoá đơn, phiếu chuyển hàng vừa đổi trên Kiot. Phần này hỏng không kéo phần kia hỏng.
     if (b.viec === 'kiot_cron') {
       const khoa = await rpc('vh__khoa_cron', {});
       if (!khoa || b.khoa !== khoa) return traJ({ loi: 'Sai khoá lịch chạy' }, 403);
-      return traJ({ da_ghi: await dongBoChuyen() });
+      await kvDangNhap();
+      const [d, c] = await Promise.allSettled([dongBoDon(), dongBoChuyen()]), loi = [d, c].filter(x => x.status === 'rejected').map((x: any) => String(x.reason?.message || x.reason));
+      return traJ({ don: d.status === 'fulfilled' ? d.value : null, da_ghi: c.status === 'fulfilled' ? c.value : null, ...(loi.length ? { loi: loi.join(' · ') } : {}) }, loi.length ? 500 : 200);
     }
     const v = await layVai(req, String(b.ma || ''), String(b.ten || ''));
     if (typeof v === 'string') return traJ({ loi: v, can_ma: true }, 403);
     const ghi = v.vai === 'kho' || v.vai === 'nv';
-    // Nút "Tải lại từ Kiot" ở hộp đề xuất phiếu điều chuyển: lần gần nhất < 1 phút thì thôi.
+    // Nút "Tải lại từ Kiot" ở hộp đề xuất phiếu điều chuyển: lần gần nhất < 10 giây thì thôi.
     if (b.viec === 'kiot_chuyen') {
       if (!ghi) return traJ({ loi: 'Không có quyền' }, 403);
       const moc: string | null = await rpc('vh__kiot_moc_sv', {});
-      if (moc && Date.now() - Date.parse(moc) < 60e3) return traJ({ bo_qua: true });
+      if (moc && Date.now() - Date.parse(moc) < 10e3) return traJ({ bo_qua: true });
       return traJ({ da_ghi: await dongBoChuyen() });
     }
     // Mở hộp đề xuất / tìm mã chưa thấy: lấy thẳng đơn vừa tạo trên Kiot (CHỈ ĐỌC). Chỉ trả số đơn mới, trang tự tìm lại qua vh_tim_kiot.
     if (b.viec === 'kiot_moi') {
       if (!ghi) return traJ({ loi: 'Không có quyền' }, 403);
       const ma = String(b.ma_dh || '').trim().toUpperCase();
-      if (ma && !/^DH[A-Z]{0,4}_?[A-Z0-9.]{3,24}$/.test(ma)) return traJ({ loi: 'Mã đơn không hợp lệ' }, 400);
-      try { const n = await donKiotMoi(ma); return traJ({ moi: Math.max(n, 0), bo_qua: n < 0 }); }
+      if (ma && !/^(DH|HD)[A-Z]{0,4}_?[A-Z0-9._]{3,24}$/.test(ma)) return traJ({ loi: 'Mã đơn không hợp lệ' }, 400);
+      try { return traJ(await donKiotMoi(ma)); }
       catch (e) { const m = String((e as Error).message || e); return ma && /lỗi (404|420|400)/.test(m) ? traJ({ moi: 0 }) : traJ({ loi: m }); }
     }
     // In phiếu yêu cầu xuất kho (mẫu Kiot, 21/12): đọc GHI CHÚ đơn đặt hàng trên Kiot (CHỈ ĐỌC). Chỉ trả ghi chú + kênh bán, không trả SĐT / địa chỉ.
     if (b.viec === 'kiot_don') {
       if (!ghi) return traJ({ loi: 'Không có quyền' }, 403);
       const ma = String(b.ma_dh || '').trim().toUpperCase();
-      if (!/^DH\d{3,12}$/.test(ma)) return traJ({ loi: 'Mã đơn không hợp lệ' }, 400);
+      if (!/^(DH\d{3,12}|HD[A-Z_]{0,6}\d{3,14}(_\d+)?)$/.test(ma)) return traJ({ loi: 'Mã đơn không hợp lệ' }, 400);
       try {
-        const o = await kvGet('orders/code/' + encodeURIComponent(ma));
+        let duong = 'orders/code/' + encodeURIComponent(ma);
+        if (ma.startsWith('HD')) { const k = await (await fetch(`${SB}/rest/v1/vh_ko?select=ma_kiot&code=eq.${encodeURIComponent(ma)}`, { headers: hSK })).json(); duong = 'invoices/code/' + encodeURIComponent(k?.[0]?.ma_kiot || ma); }
+        const o = await kvGet(duong);
         return traJ({ ghi_chu: String(o?.description || '').trim(), kenh: o?.saleChannelName || null });
       } catch (e) { return traJ({ loi: String((e as Error).message || e) }); }
     }

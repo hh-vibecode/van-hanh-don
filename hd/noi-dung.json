@@ -62,9 +62,9 @@
     ["Đăng xuất rồi có nhận không?", "Không. Đăng nhập lại trên điện thoại là nhận tiếp."],
     ["Máy tính có nhận không?", "Không. Máy tính chỉ có chuông ở góc trên trang."]]},
   "b01": {"ten": "Yêu cầu xuất", "so": "01", "tom": "Đưa đơn vào app", "vai": ["kd", "kho"], "phan": [
-    {"ten": "Bấm + Đề xuất", "anh": "dx1", "y": ["Chọn cơ sở xuất hàng", "Kho đóng hay cửa hàng tự đóng", "Điền ngày khách cần nhận", "Gõ mã đơn Kiot hoặc tên khách", "Bấm <b>Chọn</b> là gửi luôn cho kho"]},
+    {"ten": "Bấm + Đề xuất", "anh": "dx1", "y": ["Chọn cơ sở xuất hàng", "Kho đóng hay cửa hàng tự đóng", "Điền ngày khách cần nhận", "Gõ mã đơn, mã hoá đơn Kiot hoặc tên khách", "Bấm <b>Chọn</b> là gửi luôn cho kho"]},
     {"ten": "Mở đơn, bấm Sửa ở bước 01", "anh": "dx2", "y": ["Chọn hãng vận chuyển", "Ai trả cước", "Tiền thu hộ, không có thì để trống", "Dặn kho: đóng gỗ, hàng dễ vỡ…", "Bấm <b>Lưu</b>"]}],
-   "luu": "Đơn vừa tạo trên Kiot: gõ đủ mã đơn, app tự lấy về ngay."},
+   "luu": "Đơn, hoá đơn vừa tạo trên Kiot: gõ đủ mã, app tự lấy về ngay. Điều chuyển nội bộ: chọn thêm thời gian cần lấy hàng rồi mới chọn phiếu."},
   "b02": {"ten": "Tiếp nhận", "so": "02", "tom": "Nhận đơn, chọn người đóng", "vai": ["kho"], "phan": [
     {"ten": "Tiếp nhận đơn", "anh": "nhan", "y": ["Quản lý kho/cửa hàng", "Chọn người đóng, được nhiều người. Người được chọn có thông báo ngay", "Giờ dự kiến đóng xong", "<b>Thiếu hàng mới tick</b>, ghi mã hàng thiếu ở ô dưới", "Bấm <b>Xác nhận tiếp nhận</b>"]}],
    "luu": "Đủ hàng thì không tick số 4, đơn đi thẳng sang bước 05 Đóng hàng."},
@@ -119,7 +119,7 @@
     {"ten": "Hồ sơ của tôi", "anh": "hoso", "y": ["Đổi ảnh của mình", "Sửa họ tên", "Đổi mật khẩu", "Bấm <b>Lưu</b>"]}]},
   "hoi": {"ten": "Hỏi nhanh", "tom": "Câu hay gặp", "vai": ["all"], "hoi": [
     ["Không thấy nút xác nhận?", "Bước có hình ổ khoá là việc của bộ phận khác, cơ sở khác hoặc đã giao cho người khác."],
-    ["Tìm không ra đơn?", "Gõ đủ mã đơn Kiot, app tự lấy về ngay. Vẫn không thấy thì kiểm tra lại mã đơn."],
+    ["Tìm không ra đơn?", "Gõ đủ mã đơn hoặc mã hoá đơn Kiot, app tự lấy về ngay. Vẫn không thấy thì kiểm tra lại mã và cơ sở đang chọn."],
     ["Bấm xác nhận nhầm?", "Nhờ Quản lý đưa đơn về bước 01 rồi làm lại."],
     ["Điền sai số ở bước đã xong?", "Mở bước đó, bấm Sửa, sửa xong bấm Lưu."],
     ["Chụp nhầm ảnh?", "Gỡ được trong 30 phút sau khi tải lên."],
