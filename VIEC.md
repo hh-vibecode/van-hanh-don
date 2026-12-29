@@ -267,9 +267,10 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
   App Kế toán vẫn đang tính theo ghi chú Kiot — **phiên Kế toán phải tự đổi sang đọc view này** (repo khác, em không sửa).
 
 ## 3p. Cài lên màn hình chính — PWA (22/12/2026 — `manifest.json`, `sw.js`, `icon-*.png`, `index.html`)
-- Lưu vào màn hình chính thì mở toàn màn hình, đúng logo THT. Nút "Thêm vào màn hình chính" là của trình duyệt; từ 28/12 có thêm thanh "Cài app" (`caiBar`) + nút trong mục Tài khoản: chỉ trình duyệt điện thoại, đã đăng nhập, chưa mở từ app đã cài. Android mở hộp cài của Chrome; iPhone / trình duyệt trong Zalo, Facebook hiện cách làm. Bấm ✕ thì thanh ẩn hẳn trên máy đó.
+- Lưu vào màn hình chính thì mở toàn màn hình. Nút "Thêm vào màn hình chính" là của trình duyệt; từ 28/12 có thêm thanh "Cài app" (`caiBar`) + nút trong mục Tài khoản: chỉ trình duyệt điện thoại, đã đăng nhập, chưa mở từ app đã cài. Android mở hộp cài của Chrome; iPhone / trình duyệt trong Zalo, Facebook hiện cách làm. Bấm ✕ thì thanh ẩn hẳn trên máy đó.
 - `sw.js` chỉ lưu khung app (trang, icon, logo); không lưu dữ liệu đơn / khách / ảnh. Có mạng luôn lấy bản mới; mất mạng, quá 6 giây máy chủ chưa trả lời, hoặc quá 15 giây chưa tải xong mới dùng bản đã lưu.
-- Đổi danh sách tệp lưu trong `sw.js` thì tăng số ở `KHO` (`vh-khung-1` → `-2`). Tiền tố bắt buộc `vh-khung-` vì tên miền dùng chung với app khác.
+- Đổi danh sách tệp lưu trong `sw.js` thì tăng số ở `KHO` (đang là `vh-khung-2`). Tiền tố bắt buộc `vh-khung-` vì tên miền dùng chung với app khác.
+- **Icon điện thoại = hình hộp đơn hàng** (29/12, bản vẽ gốc `icon-hop.svg`, xuất ra `icon-hop-180/192/512.png` + `favicon-hop.svg` cho tab trình duyệt). Logo THT trong app (đăng nhập, đầu trang, menu) GIỮ nguyên. Đổi icon lần sau: đặt TÊN TỆP MỚI thì máy Android đã cài mới nhận ra; iPhone phải xoá app khỏi màn hình chính rồi thêm lại. Icon cũ (`icon-180/192/512.png`, `icon-maskable-512.png`, `favicon.svg`) còn để đó cho máy chưa cập nhật, xoá được sau 01/2027.
 - Dùng khi mất mạng: mục 3aa. Thông báo đẩy: mục 3t.
 
 ## 3q. Bảng 12 cột, khoá bước 03–04, Báo cáo cuối ngày (23/12/2026 — `supabase-schema-vh-12cot.sql`, `index.html`)
@@ -415,6 +416,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- **Icon hình hộp (29/12)**: chưa thấy trên điện thoại thật; chưa kiểm được máy Android đã cài tự đổi icon sau bao lâu.
 - **Kho gửi nhà xe (29/12, Nguyễn Tấn Hào):** chưa có đơn thật nào bấm xong bước 07 kiểu mới (đơn đầu: DH003341), chưa thử điện thoại thật.
 - **Ảnh bàn giao bắt buộc (29/12, Đỗ Hoàng)**: CHỜ ANH QUYẾT có áp cho phiếu điều chuyển nội bộ (TRF, bước Bàn giao chuyển đi) không; hiện chưa áp. Hãng tự báo đã lấy hàng thì bước 07 vẫn tự xong không cần ảnh. Luồng cửa hàng tự giao (`xuat_phat`, chưa có đơn thật) vẫn chỉ hỏi lại. DH003327 bàn giao 15:35 29/12 trước khi có luật, chưa có ảnh. Chưa thử điện thoại thật.
 - **Dùng khi mất mạng (mục 3aa, 29/12)**: chưa thử điện thoại thật (tắt mạng thật, tắt app rồi mở lại, iPhone), chưa có việc thật nào gửi lại qua `vh_gui`. Android cũng chỉ tự gửi khi app đang mở (chưa làm gửi nền).
@@ -456,6 +458,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **29/12 anh: icon app trên điện thoại đổi thành hình hộp đơn hàng, màu vẫn theo logo công ty; chọn mẫu 1** (hộp nắp vàng, mặt xanh lá + xanh dương, băng dính, nền xanh lá đậm).
 - **29/12 bước 07 đổi ô theo hãng chọn ở bước 06** (Nguyễn Tấn Hào báo DH003341; anh chốt: "bước 7 nó linh hoạt theo option chọn của b6"). GIỮ bước 06 để chọn Nhà xe / chành xe. Chọn Nhà xe / chành xe → bước 07 ghi Nhà xe, SĐT nhà xe, Cước vận chuyển, Giờ dự kiến nhận hàng; hãng khác → tài xế, bưu cục, SĐT; Nội bộ giao → người đi giao. Bắt buộc: tên nhà xe; cửa hàng trả cước thì phải có số cước (em tự đặt). Hàm `vh__nx`, `supabase-schema-vh-nha-xe-2912.sql`; số liệu cất ở `ct.dat_vc`.
 - **29/12 anh: app này + MKT xài chung 1 lượt hỏi Kiot; Kế toán TỰ TÚC** ("vì nó phức tạp") → Kế toán vẫn tự hỏi Kiot như cũ, giữ né phút `vh__kiot_ne`. App MKT đọc `vh_kiot_goc` từ 14:20 ngày 29/12 (mkt-sale-app dfbfbba). Đổi tên cột / nghĩa `doc_luc`, `doi_luc`, 2 mốc `vh_kiot_moc` phải báo app MKT trước.
 - **29/12 anh: Kiot "có dùng trùng với bên nào không thì gộp vào, tránh 2 bên đều hỏi 1 lúc"** → né phút của MKT + Kế toán (mục 3z). **"Oanh vs Nguyên… không note vào update à"** → bản update để copy ghi cả việc anh giao bằng chữ mà nhân sự cần biết, không chỉ ý trong ảnh.
@@ -543,6 +546,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **29/12/2026 16:58** — Đổi icon app sang hình hộp đơn hàng (mục 3p) + 3 ảnh Hướng dẫn có icon. Thử Chrome trên máy: nâng từ bản cũ lên bản mới đạt, cài được, không thiếu tệp.
 - **29/12/2026 15:00** — Bước 06 chọn Nhà xe / chành xe → bước 07 đổi sang 4 ô nhà xe. (Bản 14:53 em hiểu sai, bỏ luôn bước 06; đã trả lại.)
 - **29/12/2026 14:15** — Dựng kho chung đơn + hoá đơn Kiot `vh_kiot_goc`, so 24 giờ: 18 đơn + 42 hoá đơn khớp bảng app MKT và Kế toán. Nhắn hai phiên kia chuyển sang đọc kho chung.
 - **29/12/2026 14:10** — Hỏi Kiot né phút của app Kế toán và MKT.

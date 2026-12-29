@@ -1,6 +1,6 @@
 // Làm bản in A5 từ hd/noi-dung.json + hd/anh (cùng nguồn với trang Hướng dẫn trong app). Chạy: in-a5.js <thư mục ra>. Ra 2 PDF + 3 PNG; ve-anh: in-a5.js --anh → vẽ lại hình minh hoạ hd/anh/{ip,ad}*.webp, tbkhoa.webp. Monsieur Claude 28/12/2026
 const fs=require('fs'),path=require('path'),os=require('os'),{spawn}=require('child_process');const G=path.join(__dirname,'../..'),H=JSON.parse(fs.readFileSync(G+'/hd/noi-dung.json','utf8')),T=require('./tong.js'),B=H.bai;
-const ic='data:image/png;base64,'+fs.readFileSync(G+'/icon-192.png').toString('base64'),U='file:///'+G.replace(/\\/g,'/')+'/hd/anh/';
+const ic='data:image/png;base64,'+fs.readFileSync(G+'/icon-hop-192.png').toString('base64'),U='file:///'+G.replace(/\\/g,'/')+'/hd/anh/';
 const M={kd:['Kinh doanh','#b45309','#fef3c7'],kho:['Kho','#1d4ed8','#dbeafe'],kt:['Kế toán','#15803d','#dcfce7'],ql:['Quản lý','#7c3aed','#ede9fe'],all:['Mọi người','#374151','#e5e7eb']};
 const cot=p=>`<div class="cot"><h2>${p.ten}</h2><div class="dt"><img src="${U}${p.anh}.webp"></div><ol>${p.y.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
 const pc=p=>`<div class="pc"><h2>${p.ten}</h2><div class="kh"><img src="${U}${p.anh}.webp"></div><ol>${p.y.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;

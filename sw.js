@@ -2,9 +2,9 @@
 // CHỈ lưu khung app (trang + icon + logo) để mở nhanh / mở được khi mất mạng. KHÔNG đụng tới gọi Supabase, ảnh / video, link ký: dữ liệu đơn + khách không nằm lại trên máy.
 // Trang: hỏi mạng trước (luôn là bản mới nhất), mất mạng, quá 6 giây chưa trả lời hoặc quá 15 giây chưa tải xong mới dùng bản đã lưu.
 // Tên miền hh-vibecode.github.io dùng chung nhiều app → chỉ xoá cache tên bắt đầu bằng "vh-khung-".
-const KHO = 'vh-khung-1';
+const KHO = 'vh-khung-2';
 const GOC = new URL('./', self.location).href;
-const TINH = ['manifest.json', 'favicon.svg', 'logo-shidai.png', 'icon-192.png', 'icon-512.png', 'icon-180.png'].map(x => GOC + x);
+const TINH = ['manifest.json', 'favicon-hop.svg', 'logo-shidai.png', 'icon-hop-192.png', 'icon-hop-512.png', 'icon-hop-180.png'].map(x => GOC + x);
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(KHO);
@@ -49,7 +49,7 @@ self.addEventListener('fetch', e => {
 // ── Thông báo đẩy (28/12/2026) ── nội dung chỉ có mã đơn + việc + hạn, không có thông tin khách.
 self.addEventListener('push', e => e.waitUntil((async () => {
   let d = {}; try { d = e.data.json(); } catch (_) { /* gói rỗng */ }
-  await self.registration.showNotification(d.td || 'Vận hành đơn', { body: d.nd || '', tag: d.khoa || 'vh', icon: GOC + 'icon-192.png', data: { ma: d.ma || '' } });
+  await self.registration.showNotification(d.td || 'Vận hành đơn', { body: d.nd || '', tag: d.khoa || 'vh', icon: GOC + 'icon-hop-192.png', data: { ma: d.ma || '' } });
   if (self.navigator.setAppBadge && d.chua) await self.navigator.setAppBadge(d.chua).catch(() => {});
   for (const c of await self.clients.matchAll({ type: 'window' })) c.postMessage({ vh: 'tb' });
 })()));

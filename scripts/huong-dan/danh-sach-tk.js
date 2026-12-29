@@ -1,7 +1,7 @@
 // Tờ "Danh sách tài khoản nhân sự" A5 (PDF + PNG), lấy thẳng từ CSDL, KHÔNG có mật khẩu. Chạy: danh-sach-tk.js <thư mục>
 // Kết quả có tên nhân sự → chỉ để máy anh (Desktop\Danh sach tai khoan app Van hanh don), KHÔNG đưa vào repo. Monsieur Claude 28/12/2026
 const fs=require('fs'),os=require('os'),path=require('path'),{spawn}=require('child_process'),{sql}=require('../sql.js'),T=require('./tong.js');
-const O=path.resolve(process.argv[2]||'.'),ic='data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'../../icon-192.png')).toString('base64'),e=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const O=path.resolve(process.argv[2]||'.'),ic='data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'../../icon-hop-192.png')).toString('base64'),e=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const VAI={nv:'Quản lý',kho:'Nhân viên',kd:'Kinh doanh',kt:'Kế toán'},MAU=['#1d4ed8','#0f766e','#7c3aed','#b45309','#15803d','#374151'];
 (async()=>{const ds=await sql("select t.ten, t.nick, t.vai, n.don_vi dv, n.chuc_danh cd from vh_tk t join vh_nhan_su n on n.ten = t.ten where n.dang_lam and not t.khoa order by n.thu_tu, t.ten");
 const nhom=[...new Set(ds.map(x=>x.dv))];let i=0;

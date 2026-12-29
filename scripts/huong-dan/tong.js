@@ -1,5 +1,5 @@
 // Tờ tổng quan A5 (3 trang: cài app · Ban quản lý · bật thông báo). Hình vẽ minh hoạ, không phải ảnh chụp. Không chứa tên / tài khoản nhân sự. Monsieur Claude 28/12/2026
-const fs=require('fs'),ic='data:image/png;base64,'+fs.readFileSync(require('path').join(__dirname,'../../icon-192.png')).toString('base64');
+const fs=require('fs'),ic='data:image/png;base64,'+fs.readFileSync(require('path').join(__dirname,'../../icon-hop-192.png')).toString('base64');
 const LINK='hh-vibecode.github.io/van-hanh-don';
 const share=(c='#1d5fd6',s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>`;
 const cong=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
