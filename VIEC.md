@@ -377,8 +377,8 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **Đề xuất bằng hoá đơn HD…**: chỉ hoá đơn không có đơn đặt hàng, 90 ngày gần đây; hoá đơn có DH thì ra đơn DH đó. Sửa hoá đơn trên Kiot = huỷ mã cũ + sinh mã .01 .02 → app giữ mã GỐC, nội dung theo bản mới nhất (`vh_ko.ma_kiot`).
 - **Nhanh**: `vh_ko` = bản sao có chỉ mục của đơn + hoá đơn Kiot, mọi hàm đọc qua `vh__ko()`. Edge `kiot_cron` hỏi thẳng Kiot 30 giây / lần (6h–22h VN, đêm 15 phút): đơn + hoá đơn + phiếu chuyển. Dự phòng: `vh-ko-dong-bo` chép từ bảng app khác mỗi phút. Bản đọc từ Kiot sau thắng (`synced_at`).
   3 app cùng hỏi Kiot về đơn + hoá đơn: Kế toán phút 02, 17, 32, 47; MKT phút 05, 20, 35, 50 (mỗi bên 15 phút / lần) → app này nghỉ đúng 2 phút đó (`vh__kiot_ne`), lúc ấy đơn về chậm nhất khoảng 1,5 phút; gõ đủ mã vẫn ra ngay. Phiếu chuyển hàng chỉ app này hỏi.
-  **Kho chung 3 app (anh 29/12: "xài chung đi"):** bảng `vh_kiot_goc` (khoá `loai` 'don' / 'hd' + `id`): `du_lieu` = nguyên bản Kiot trả (bỏ SĐT người nhận), `sua_kiot`, `kenh_id`, `kenh_ten`, `doc_luc` (lúc đọc), `doi_luc` (lúc nội dung đổi). Giữ 7 ngày. Chỉ service_role đọc.
-  Bên đọc: lấy `doi_luc >= mốc lần trước − 10 phút`; `vh_kiot_moc` k='don' cũ hơn 20 phút, hoặc mốc lần trước cũ hơn k='goc_tu' (kho đủ từ lúc này) / 6 ngày → tự hỏi Kiot như cũ. Mốc 'don' chỉ nhích khi đọc hết + ghi xong cả đơn lẫn hoá đơn. Xoá / dựng lại kho thì đặt lại 'goc_tu'. App MKT + Kế toán vẫn tự hỏi khách, sổ quỹ, hàng, phiếu trả, hoá đơn điện tử, đối chiếu đêm / quét toàn bộ.
+  **Kho chung với app MKT (anh 29/12: "xài chung đi"; Kế toán tự túc, không đọc kho này):** bảng `vh_kiot_goc` (khoá `loai` 'don' / 'hd' + `id`): `du_lieu` = nguyên bản Kiot trả (bỏ SĐT người nhận), `sua_kiot`, `kenh_id`, `kenh_ten`, `doc_luc` (lúc đọc), `doi_luc` (lúc nội dung đổi). Giữ 7 ngày. Chỉ service_role đọc.
+  Bên đọc: lấy `doi_luc >= mốc lần trước − 10 phút`; `vh_kiot_moc` k='don' cũ hơn 20 phút, hoặc mốc lần trước cũ hơn k='goc_tu' (kho đủ từ lúc này) / 6 ngày → tự hỏi Kiot như cũ. Mốc 'don' chỉ nhích khi đọc hết + ghi xong cả đơn lẫn hoá đơn. Xoá / dựng lại kho thì đặt lại 'goc_tu'. App MKT vẫn tự hỏi khách, danh mục hàng, quét toàn bộ 7h + 22h, so khớp.
   `vh__ko_dong_bo` không chép ngược mã app này vừa đọc trong 1 giờ. Nạp lại: gọi `kiot_cron` kèm `lui_gio` (tối đa 24).
   Trang hỏi `vh_nhip` 10 giây / lần, có đổi mới tải lại; đang gõ / mở hộp / tải ảnh / xem video thì để yên. Mở đơn: phiếu hiện trước, ảnh điền sau.
   Muốn tức thì hơn nữa: webhook Kiot, nhưng phải GHI 1 đăng ký sang Kiot → cần anh cho phép.
@@ -408,7 +408,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- **29/12 kho chung Kiot:** phần app này xong. App MKT đã đọc `vh_kiot_goc` từ 14:20 ngày 29/12 (mkt-sale-app dfbfbba). Còn app Kế toán: chờ anh chốt ở phiên Kế toán (mục 3z). Đổi tên cột / nghĩa `doc_luc`, `doi_luc`, 2 mốc `vh_kiot_moc` phải báo app MKT trước. Cả hai chuyển xong thì xem lại có cần né phút `vh__kiot_ne` nữa không.
+- **Kho chung Kiot, chưa kiểm được:** đơn có địa chỉ giao hàng (orderDelivery) và đơn cũ đổi kênh bán mà Kiot không đổi ngày sửa; gặp đơn thật thì so lại.
 - **Mục 3z (29/12)**: chưa thử điện thoại thật; chưa có đơn HOÁ ĐƠN thật nào đi hết 01→08. Vận đơn hãng đẩy về CHƯA tự ghép theo hoá đơn, mã vận đơn trong ghi chú hoá đơn bán lẻ cũng chưa tự kéo (mới làm cho hoá đơn có DH): gắn tay ở bước 06.
 - Khi chạy `supabase-schema-vh-bao-dung-nguoi-2812.sql` (mục 3y): hàm mới `vh__dung_nguoi` phải dùng `vh__cung_ten` / `vh__cung_nick`, không thì "Việc của tôi" mất phần làm chung Nguyên + Oanh.
 - Khoá lịch của app Kế toán (`x-kt-cron`) đang ghi thẳng trong `cron.job`, 29/12 bị in ra phiên làm việc này lúc em xem lịch → phiên Kế toán đổi khoá, cất vào Vault. Xem lịch thì chỉ đọc `jobname`, `schedule`, không đọc `command`.
@@ -446,7 +446,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
-- **29/12 anh: 3 app xài chung 1 lượt hỏi Kiot** (app này hỏi, app MKT + Kế toán đọc `vh_kiot_goc`); anh mở phiên MKT + Kế toán, phiên này nhắn sang, mỗi phiên tự sửa repo của mình.
+- **29/12 anh: app này + MKT xài chung 1 lượt hỏi Kiot; Kế toán TỰ TÚC** ("vì nó phức tạp") → Kế toán vẫn tự hỏi Kiot như cũ, giữ né phút `vh__kiot_ne`. App MKT đọc `vh_kiot_goc` từ 14:20 ngày 29/12 (mkt-sale-app dfbfbba). Đổi tên cột / nghĩa `doc_luc`, `doi_luc`, 2 mốc `vh_kiot_moc` phải báo app MKT trước.
 - **29/12 anh: Kiot "có dùng trùng với bên nào không thì gộp vào, tránh 2 bên đều hỏi 1 lúc"** → né phút của MKT + Kế toán (mục 3z). **"Oanh vs Nguyên… không note vào update à"** → bản update để copy ghi cả việc anh giao bằng chữ mà nhân sự cần biết, không chỉ ý trong ảnh.
 - **29/12 anh: "nối các thao tác của account nguyên và oanh vs nhau nhé, 2 người có thể sửa của nhau luôn"** · **"mở range cả hóa đơn nữa thay vì chỉ đơn hàng"** · **"muốn phản hồi nhanh nhất có thể, tránh đợi 15p mới có đơn update từ kiot sang"** → mục 3z.
 - **28/12 anh: "xóa hết data đi nhé, bắt đầu chạy từ bây giờ… clear hết các dữ liệu người nhập vào app, t cho mn làm từ bây giờ"** → từ 28/12 chiều là dữ liệu THẬT, không xoá / không thử trên đơn thật nữa.
