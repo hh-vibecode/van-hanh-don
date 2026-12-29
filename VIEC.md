@@ -270,7 +270,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 - Lưu vào màn hình chính thì mở toàn màn hình, đúng logo THT. Nút "Thêm vào màn hình chính" là của trình duyệt; từ 28/12 có thêm thanh "Cài app" (`caiBar`) + nút trong mục Tài khoản: chỉ trình duyệt điện thoại, đã đăng nhập, chưa mở từ app đã cài. Android mở hộp cài của Chrome; iPhone / trình duyệt trong Zalo, Facebook hiện cách làm. Bấm ✕ thì thanh ẩn hẳn trên máy đó.
 - `sw.js` chỉ lưu khung app (trang, icon, logo); không lưu dữ liệu đơn / khách / ảnh. Có mạng luôn lấy bản mới; mất mạng, quá 6 giây máy chủ chưa trả lời, hoặc quá 15 giây chưa tải xong mới dùng bản đã lưu.
 - Đổi danh sách tệp lưu trong `sw.js` thì tăng số ở `KHO` (`vh-khung-1` → `-2`). Tiền tố bắt buộc `vh-khung-` vì tên miền dùng chung với app khác.
-- Chưa làm: xem đơn khi mất mạng. Thông báo đẩy: mục 3t.
+- Dùng khi mất mạng: mục 3aa. Thông báo đẩy: mục 3t.
 
 ## 3q. Bảng 12 cột, khoá bước 03–04, Báo cáo cuối ngày (23/12/2026 — `supabase-schema-vh-12cot.sql`, `index.html`)
 - **Bảng Quản lý đơn hàng = đúng 12 cột ảnh anh gửi**: Mã đơn · Mã vận đơn + hãng · Ngày bàn giao · Khách + SĐT · Phường/Xã – Tỉnh · NVKD – cơ sở · Kiện + kg · Trạng thái + vị trí gần nhất · Thời gian VC · Cước + bên chịu · COD + đối soát · Thao tác (Xem, Tra cứu, In, Báo lỗi).
@@ -327,6 +327,13 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Chuông 2 thẻ: "Việc của tôi" (đọc / chưa đọc theo tài khoản, mở đơn = đã đọc) và "Cảnh báo" (chung). Ai đã bật: xem ở Quản lý nhân sự (mục 3v). iPhone: phải cài app ra màn hình chính (iOS 16.4 trở lên) mới bật được. Đăng xuất thì máy thôi nhận.
 
 - **Máy nào chưa bật được thì tự báo lý do** (28/12): RPC `vh_day_bao` → bảng `vh_day_tt`, mỗi tài khoản 1 dòng: `cai` (chưa cài app / mở bằng Safari, Zalo), `chan` (đã bấm chặn), `chua`, `loi` (kèm lỗi). Hiện ở Quản lý nhân sự. iPhone mở bằng Safari: hộp hỏi có nút "Cách làm".
+
+## 3aa. Dùng khi mất mạng (29/12/2026 — `supabase-schema-vh-ngoai-tuyen-2912.sql`, `index.html` khối "Dùng khi mất mạng", Edge `gan`)
+- **Yêu cầu anh 29/12**: "xài bộ nhớ máy và hoạt động tạm thời offline… báo là đang ngoại tuyến nhưng vẫn cho thao tác, khi kết nối lại thì tự đẩy dữ liệu thay vì nhập lại".
+- Làm được khi mất mạng: mở danh sách + đơn đã tải lúc còn mạng (điện thoại tự tải sẵn 12 đơn đầu danh sách), tìm trong đó, ảnh / video mọi bước, xác nhận 02, 05, 07 (kể cả giao tiếp kiện còn lại), 08. Việc khác cần mạng.
+- Máy: IndexedDB `vh-ngoai` (`nho` bản lưu, `cho` việc chờ, `tep` ruột ảnh). Anh chốt 29/12: GIỮ SĐT + địa chỉ khách trong bản lưu ("cứ để ngta xem bt"). Bản lưu tách theo tài khoản, đăng xuất là xoá, quá 7 ngày tự xoá; việc chờ gửi thì giữ lại tới khi đúng tài khoản đó đăng nhập.
+- Máy chủ: mọi lần bấm 02 / 05 / 07 / 08 (cả lúc có mạng) đi qua `vh_gui_cho`, mỗi lần bấm 1 mã (`vh_gui`, giữ 60 ngày) nên gửi lại không ghi trùng. Đơn đã đổi bước → `xung_dot`, không ghi đè, app báo đỏ. Hãng tự báo tiến độ (07 → đang giao) không tính là xung đột. Giờ ghi = giờ máy chủ trừ số giây đã chờ (không tin đồng hồ máy), nhật ký có dòng "Bấm lúc mất mạng, gửi lên …".
+- Máy chủ bận (502–504, quá giờ) cũng dùng bản lưu + hàng chờ, nghỉ 1 phút mới tải lại để không dồn thêm.
 
 ## 3u. Hướng dẫn sử dụng (28/12/2026)
 - **Trong app**: trang `#/hd` (điện thoại: bấm tên mình → Hướng dẫn; máy tính: menu trái, nhóm Tài khoản, anh chốt 28/12). 26 bài chia 6 nhóm, tự lọc theo bộ phận đang đăng nhập, có ô tìm. KHÔNG có danh sách tài khoản (anh chốt 28/12).
@@ -410,7 +417,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 ## 5. ĐANG NỢ
 - **Kho gửi nhà xe (29/12, Nguyễn Tấn Hào):** chưa có đơn thật nào bấm xong bước 07 kiểu mới (đơn đầu: DH003341), chưa thử điện thoại thật.
 - **Ảnh bàn giao bắt buộc (29/12, Đỗ Hoàng)**: CHỜ ANH QUYẾT có áp cho phiếu điều chuyển nội bộ (TRF, bước Bàn giao chuyển đi) không; hiện chưa áp. Hãng tự báo đã lấy hàng thì bước 07 vẫn tự xong không cần ảnh. Luồng cửa hàng tự giao (`xuat_phat`, chưa có đơn thật) vẫn chỉ hỏi lại. DH003327 bàn giao 15:35 29/12 trước khi có luật, chưa có ảnh. Chưa thử điện thoại thật.
-- **Dùng khi mất mạng (anh 29/12: "xài bộ nhớ máy và hoạt động tạm thời offline… báo là đang ngoại tuyến nhưng vẫn cho thao tác, khi kết nối lại thì tự đẩy dữ liệu thay vì nhập lại")**: mới xem khả thi, CHƯA làm, chờ anh gật. Hướng đề xuất: hàng chờ trong IndexedDB (bước + ảnh), mỗi thao tác 1 mã riêng để máy chủ chống ghi trùng, đơn đã bị người khác đổi thì giữ lại báo đỏ, không ghi đè; làm cho bước 02, 05, 07, 08; không lưu SĐT / địa chỉ khách trên máy, xoá khi đăng xuất. iPhone chỉ tự gửi khi app đang mở.
+- **Dùng khi mất mạng (mục 3aa, 29/12)**: chưa thử điện thoại thật (tắt mạng thật, tắt app rồi mở lại, iPhone), chưa có việc thật nào gửi lại qua `vh_gui`. Android cũng chỉ tự gửi khi app đang mở (chưa làm gửi nền).
 - **Kho chung Kiot, chưa kiểm được:** đơn có địa chỉ giao hàng (orderDelivery) và đơn cũ đổi kênh bán mà Kiot không đổi ngày sửa; gặp đơn thật thì so lại.
 - **Mục 3z (29/12)**: chưa thử điện thoại thật; chưa có đơn HOÁ ĐƠN thật nào đi hết 01→08. Vận đơn hãng đẩy về CHƯA tự ghép theo hoá đơn, mã vận đơn trong ghi chú hoá đơn bán lẻ cũng chưa tự kéo (mới làm cho hoá đơn có DH): gắn tay ở bước 06.
 - Khi chạy `supabase-schema-vh-bao-dung-nguoi-2812.sql` (mục 3y): hàm mới `vh__dung_nguoi` phải dùng `vh__cung_ten` / `vh__cung_nick`, không thì "Việc của tôi" mất phần làm chung Nguyên + Oanh.
@@ -540,6 +547,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **29/12/2026 14:15** — Dựng kho chung đơn + hoá đơn Kiot `vh_kiot_goc`, so 24 giờ: 18 đơn + 42 hoá đơn khớp bảng app MKT và Kế toán. Nhắn hai phiên kia chuyển sang đọc kho chung.
 - **29/12/2026 14:10** — Hỏi Kiot né phút của app Kế toán và MKT.
 - **29/12/2026 ~14:00** — 5 việc (mục 3z): Nguyên + Oanh làm chung · lý do khoá bước 05 (Hào) · thời gian cần lấy hàng điều chuyển, đề xuất bằng hoá đơn (Đỗ Hoàng) · Kiot 30 giây / lần, trang tự cập nhật 10 giây. Thử CSDL trong giao dịch huỷ, giao diện 1440 / 390 dữ liệu giả.
+- **29/12/2026** — Làm phần dùng khi mất mạng (mục 3aa) + bài Hướng dẫn "Khi mất mạng". Thử máy chủ trong giao dịch huỷ (gửi lại không trùng, đổi bước không ghi đè, giờ đúng lúc bấm); thử app dữ liệu giả 390 / 1280: mất mạng, tải lại trang, có mạng lại, mất câu trả lời giữa chừng, trùng việc, máy chủ bận, đăng xuất: đạt. Tự sửa khi thử: mở phiếu lúc mất mạng chậm 6 giây; phiếu không tự làm mới vì lớp màu `.cam` trùng tên khung camera (`#cam`).
 - **29/12/2026** — Đỗ Hoàng (ảnh 15:43): bước 07 bắt buộc có ẢNH mới xác nhận được (`supabase-schema-vh-anh-ban-giao-2912.sql`, `index.html`); trước chỉ hỏi "Vẫn xác nhận?". Áp đơn gửi khách qua hãng, nội bộ giao, nhà xe; video không thay ảnh; giao tiếp kiện còn lại phải có ảnh mới; dán mã Nhất Tín kèm mã DH cũng phải có ảnh trước. Thử trong giao dịch huỷ 3 kiểu gửi + TRF, giao diện 390 / 1280: đạt.
 - **29/12/2026** — Anh: viết hướng dẫn làm app điện thoại giống app này cho bên Kế toán tham khảo → `Desktop\Huong dan lam app dien thoai - App Ke toan.md` (ngoài repo, không ghi vào repo Kế toán). Đoạn `sw.js` mẫu đã thử 8 tình huống bằng Chrome giả; phát hiện `sw.js` của app mình đợi tải xong cả trang mới tính là có mạng (hàm `trang`), 4G yếu có thể mở bản cũ: đã sửa cùng ngày (máy chủ đã trả lời thì đợi thêm tới 15 giây; thử mạng tốt, chậm, đứt giữa chừng, mất mạng, lên từ `sw.js` cũ: đạt; chưa thử điện thoại thật).
 - **28/12/2026 16:55** — Menu trái ở Vận đơn, Giao vận, Lịch, Báo cáo, Hướng dẫn: rê chuột mở ra thì trang lùi sang phải, không che (lần trước em mới sửa trang Đơn hàng). Đo 1024 / 1366 / 1900.

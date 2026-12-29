@@ -585,7 +585,8 @@ Deno.serve(async (req) => {
         p_nguoi: v.ten, p_nguoi_id: v.id,
         // định vị lúc chụp (nếu máy cho phép) — SQL kiểm khoảng hợp lệ
         p_vi_do: Number.isFinite(Number(b.vi_do)) && b.vi_do !== null ? Number(b.vi_do) : null,
-        p_kinh_do: Number.isFinite(Number(b.kinh_do)) && b.kinh_do !== null ? Number(b.kinh_do) : null });
+        p_kinh_do: Number.isFinite(Number(b.kinh_do)) && b.kinh_do !== null ? Number(b.kinh_do) : null,
+        p_tre: Number(b.tre) > 0 ? Math.round(Number(b.tre)) : 0 });   // giây đã chờ trong máy lúc mất mạng → ghi đúng giờ chụp
       return traJ({ id });
     }
     if (b.viec === 'xoa') {

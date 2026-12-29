@@ -1,7 +1,7 @@
 {
  "ghi_chu": "Nội dung hướng dẫn, dùng chung cho trang Hướng dẫn trong app (index.html) và bản in A5 (scripts/huong-dan/in-a5.js). Sửa chữ ở đây là cả hai cùng đổi. Ảnh: hd/anh/<tên>.webp. KHÔNG ghi tên, tài khoản nhân sự (repo công khai).",
  "nhom": [
-  {"ten": "Bắt đầu", "bai": ["cai", "vao", "quyen", "don", "may"]},
+  {"ten": "Bắt đầu", "bai": ["cai", "vao", "quyen", "don", "may", "matmang"]},
   {"ten": "Thông báo", "bai": ["tb-bat", "tb-nhan", "tb-loi"]},
   {"ten": "8 bước của một đơn", "bai": ["b01", "b02", "b03", "b04", "b05", "b06", "b07", "b08"]},
   {"ten": "Theo dõi", "bai": ["vandon", "giaovan", "lich", "cuoc"]},
@@ -61,6 +61,12 @@
     ["Bấm Gửi thử mà không thấy gì?", "Tắt chế độ Không làm phiền hoặc Tập trung, xem lại mạng rồi thử lại."],
     ["Đăng xuất rồi có nhận không?", "Không. Đăng nhập lại trên điện thoại là nhận tiếp."],
     ["Máy tính có nhận không?", "Không. Máy tính chỉ có chuông ở góc trên trang."]]},
+  "matmang": {"ten": "Khi mất mạng", "tom": "Vẫn làm được, có mạng app tự gửi", "vai": ["all"], "hoi": [
+    ["Mất mạng thì làm được gì?", "Mở đơn đã xem lúc còn mạng, chụp ảnh, bấm xác nhận bước 02, 05, 07, 08. Việc khác cần có mạng."],
+    ["Làm sao biết đã gửi chưa?", "Thanh vàng cuối màn hình ghi số việc chờ gửi, bấm Xem để coi từng việc. Hết thanh là đã gửi xong."],
+    ["Có mạng lại thì phải làm gì?", "Mở app lên là tự gửi, không phải nhập lại. Đừng tắt app khi còn chữ Đang gửi."],
+    ["Thanh đỏ, chưa gửi được là sao?", "Thường là người khác đã làm bước đó rồi. Bấm Xem để đọc lý do, không cần nữa thì bấm Bỏ."],
+    ["Lưu ý gì?", "Còn việc chờ gửi thì đừng xoá app và đừng xoá dữ liệu trình duyệt, xoá là mất."]]},
   "b01": {"ten": "Yêu cầu xuất", "so": "01", "tom": "Đưa đơn vào app", "vai": ["kd", "kho"], "phan": [
     {"ten": "Bấm + Đề xuất", "anh": "dx1", "y": ["Chọn cơ sở xuất hàng", "Kho đóng hay cửa hàng tự đóng", "Điền ngày khách cần nhận", "Gõ mã đơn, mã hoá đơn Kiot hoặc tên khách", "Bấm <b>Chọn</b> là gửi luôn cho kho"]},
     {"ten": "Mở đơn, bấm Sửa ở bước 01", "anh": "dx2", "y": ["Chọn hãng vận chuyển", "Ai trả cước", "Tiền thu hộ, không có thì để trống", "Dặn kho: đóng gỗ, hàng dễ vỡ…", "Bấm <b>Lưu</b>"]}],
