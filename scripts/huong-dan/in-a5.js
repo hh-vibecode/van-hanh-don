@@ -21,7 +21,7 @@ const TR=[
  ['Bước 07: Bàn giao vận chuyển',['kho'],['b07','bangke'],hai(P('b07'),P('bangke'))+luu(B.bangke.luu)],
  ['Bước 08: Khách nhận hàng',['kd'],['b08'],hai(P('b08'),P('b08',1))+luu(B.b08.luu)],
  ['Khi đơn có vấn đề',['all'],['vande'],hai(P('vande'),P('vande',1))+luu(B.vande.luu)],
- ['Cước và tiền thu hộ',['kt'],['cuoc'],hai(P('cuoc'),P('cuoc',1))+luu(B.cuoc.luu)],
+ ['Cước và tiền thu hộ',['kho','kt'],['cuoc'],hai(P('cuoc'),P('cuoc',1))+luu(B.cuoc.luu)],
  ['Vận đơn, Giao vận',['ql','kho','kt'],['vandon','giaovan'],hai(P('vandon'),P('giaovan'))],
  ['Lịch, menu cá nhân',['all'],['lich','menu'],hai(P('lich'),P('menu'))],
  ['Quản lý: xử lý đơn trễ',['ql'],['tre'],hai(P('tre'),P('tre',1))+luu(B.tre.luu)],

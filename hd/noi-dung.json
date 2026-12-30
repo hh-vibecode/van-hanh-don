@@ -36,7 +36,7 @@
     ["Nhân viên kho, cửa hàng", "Bước 02 đến 07 của đơn cơ sở mình giữ hàng."],
     ["Người được phân công", "Được giao việc nào thì làm được việc đó."],
     ["Giao vận", "Bước 05, 07 của đơn cơ sở mình giữ hàng, và đơn được giao đi."],
-    ["Đặt vận chuyển (06)", "Nhân viên kho, cửa hàng giữ hàng, hoặc Kế toán. Đơn có người phụ trách kho thì người đó làm."],
+    ["Đặt vận chuyển (06)", "Nhân viên kho, cửa hàng giữ hàng, hoặc Kế toán. Làm luôn cước, huỷ vận đơn, tiền thu hộ. Đơn có người phụ trách kho thì người đó làm."],
     ["Kế toán", "Bước 04, 06, cước và tiền thu hộ."]],
    "luu": "Người được giao nghỉ thì Quản lý bấm <b>Phân công</b> để giao cho người khác."},
   "don": {"ten": "Đọc một đơn", "tom": "Việc tiếp theo là gì, ai làm, hạn mấy giờ", "vai": ["all"], "phan": [
@@ -101,7 +101,7 @@
     {"ten": "Giao vận: mình tự giao", "anh": "gv", "y": ["Chọn khoảng ngày", "Bấm ô để xem theo tình trạng", "Giờ hẹn, người giao, tiền thu hộ"]}]},
   "lich": {"ten": "Lịch chạy đơn", "tom": "Ngày nào phải xong đơn nào", "vai": ["all"], "phan": [
     {"ten": "Lịch chạy đơn", "anh": "lich", "y": ["Đổi tháng, về hôm nay", "Bấm ngày để xem đơn ngày đó", "Bấm đơn để mở"]}]},
-  "cuoc": {"ten": "Cước và tiền thu hộ", "tom": "Lệch cước, đối soát COD", "vai": ["kt"], "phan": [
+  "cuoc": {"ten": "Cước và tiền thu hộ", "tom": "Lệch cước, đối soát COD", "vai": ["kho", "kt"], "phan": [
     {"ten": "Xem vận đơn trong đơn", "anh": "cuoc", "y": ["Sửa cước, COD", "Hãng thu khác giá đặt: ghi lý do", "Hãng trả tiền: bấm <b>Đối soát COD</b>"]},
     {"ten": "Đối soát COD", "anh": "ds", "y": ["Số tiền hãng đã thu", "Phần hãng trừ lại", "Số tiền thực nhận", "Mã giao dịch ngân hàng", "Bấm <b>Lưu đối soát</b>"]}],
    "luu": "Đã thu trừ khấu trừ phải bằng thực nhận. Lệch thì chọn người xử lý và thời hạn."},

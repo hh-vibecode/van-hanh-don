@@ -356,7 +356,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **30/12 — mở quyền theo VỊ TRÍ** (`supabase-schema-vh-mo-quyen-3012.sql`, chạy sau mọi file 29/12; thay câu bước 06 chốt 28/12):
   - **Bước 06**: nhân viên kho / cửa hàng ở nơi giữ hàng + Kế toán + Quản lý. Gồm thêm / sửa / thay mã vận đơn, ảnh vận đơn. Đơn có người phụ trách kho (`nhan.ql`, `pt.kho`) là nhân viên thì chỉ người đó; người đóng hàng ghi ở bước 02 không khoá bước 06.
   - **Bước 05**: thêm giao vận ở nơi giữ hàng (Cường, Duy). Giao vận vẫn không làm 02, 03, 04, 06 trừ khi được giao tên.
-  - Vẫn chỉ Kế toán + Quản lý: cước thực tế, huỷ vận đơn, xác nhận lệch cước, đối soát COD. Thông báo đẩy bước 06 vẫn chỉ gửi Kế toán + Quản lý nơi giữ hàng; đơn hiện trong "Việc của tôi" của người làm được.
+  - **Ai làm được bước 06 thì làm trọn phần tiền** (`supabase-schema-vh-mo-tien-3012.sql`, anh chốt cùng ngày): cước thực tế, huỷ vận đơn, lệch cước, đối soát COD, 2 cảnh báo lệch. Thông báo đẩy bước 06 vẫn chỉ gửi Kế toán + Quản lý nơi giữ hàng; đơn hiện trong "Việc của tôi" của người làm được.
 - **Sự cố**: ai cũng báo được; bấm xong / ghi đè chỉ người được giao xử lý hoặc Quản lý.
 - **Trang Đơn hàng của nhân viên** mở ra là "Việc của tôi" (mọi ngày tạo, trễ nhất lên đầu, không bày số đếm / bộ lọc); "Tất cả đơn" xem hết. Gõ tìm thì tìm trong mọi đơn. Thẻ Cảnh báo ở chuông: nhân viên chỉ thấy cái mình phải xử lý.
 - XEM thì chưa khoá: bấm "Tất cả đơn" vẫn thấy mọi cơ sở, tiền, COD (anh chốt 15/12).
@@ -463,6 +463,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **30/12 anh: huỷ vận đơn, cước thực tế, đối soát COD "cho nhân sự được phép xử lý luôn phần này nhé, chứ ai lại unlock 1 phần"** → mở quyền 1 bước thì mở trọn mọi thao tác của bước đó.
 - **30/12 anh (kèm tin Hào, Đỗ Hoàng, Út Phạm xin mở quyền Trang, Cường, Diệp): "vị trí nào tương tự open ra để tránh xử lý từng case 1"** → xin quyền cho 1 người thì mở cho cả vị trí tương tự, không gắn theo tên (mục 3w).
 - **29/12 anh: icon app trên điện thoại đổi thành hình hộp đơn hàng, màu vẫn theo logo công ty; chọn mẫu 1** (hộp nắp vàng, mặt xanh lá + xanh dương, băng dính, nền xanh lá đậm).
 - **29/12 bước 07 đổi ô theo hãng chọn ở bước 06** (Nguyễn Tấn Hào báo DH003341; anh chốt: "bước 7 nó linh hoạt theo option chọn của b6"). GIỮ bước 06 để chọn Nhà xe / chành xe. Chọn Nhà xe / chành xe → bước 07 ghi Nhà xe, SĐT nhà xe, Cước vận chuyển, Giờ dự kiến nhận hàng; hãng khác → tài xế, bưu cục, SĐT; Nội bộ giao → người đi giao. Bắt buộc: tên nhà xe; cửa hàng trả cước thì phải có số cước (em tự đặt). Hàm `vh__nx`, `supabase-schema-vh-nha-xe-2912.sql`; số liệu cất ở `ct.dat_vc`.
@@ -552,6 +553,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **30/12/2026** — Mở trọn phần tiền của vận đơn cho người làm bước 06 (mục 3w). Bấm ghi thử 13 ca trong giao dịch huỷ: đạt; giao diện 390 / 1440 dữ liệu giả: đạt.
 - **30/12/2026** — Mở quyền bước 06 cho nhân viên kho / cửa hàng, bước 05 cho giao vận (mục 3w), sửa bài Hướng dẫn. So quyền trước / sau của mọi nhân viên trên mọi đơn thật: không ai mất quyền; bấm ghi thử 17 ca trong giao dịch huỷ: đạt; giao diện 390 / 1440 dữ liệu giả: đạt.
 - **29/12/2026 16:58** — Đổi icon app sang hình hộp đơn hàng (mục 3p) + 3 ảnh Hướng dẫn có icon. Thử Chrome trên máy: nâng từ bản cũ lên bản mới đạt, cài được, không thiếu tệp.
 - **29/12/2026 15:00** — Bước 06 chọn Nhà xe / chành xe → bước 07 đổi sang 4 ô nhà xe. (Bản 14:53 em hiểu sai, bỏ luôn bước 06; đã trả lại.)
