@@ -2,6 +2,22 @@
 
 Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 
+## 0. ANH ĐỌC Ở MÁY MAC (30/12/2026 tối, việc Hào báo video tải lâu) — anh phản hồi xong thì xoá mục này
+**Đã lên web.** Chọn ảnh / video xong là làm tiếp được ngay, app nén và gửi ngầm. Kho phải đóng app mở lại 1 lần mới có bản mới.
+- Vì sao lâu (đơn DH003278): video gửi gần như bản gốc, tới 50 MB; mạng kho khoảng 1 Mbit/s nên 1 video mất 7 phút; rớt mạng là gửi lại từ đầu (1 video 27 MB từ 15:47 tới 17:12); ảnh nhẹ phải xếp sau video.
+- CHƯA chắc vì sao điện thoại kho trước đây không nén được video. Cách nén mới chưa thử trên máy thật; máy nào không nén được thì vẫn gửi bản gốc.
+- CHƯA thử gửi từng khúc với kho ảnh thật (chỉ thử bằng máy chủ giả lập). Kho thật từ chối thì app tự quay về cách gửi cũ.
+- Tắt màn hình hoặc thoát app là việc gửi dừng, mở lại app thì gửi tiếp.
+- **Nhờ anh hỏi lại Hào / Uân sáng 31/12**: video DH003278 còn kẹt đã lên hết chưa, thanh vàng dưới đáy có hiện "nén video …%" không.
+
+Tin gửi Nguyễn Tấn Hào:
+```
+1. Video hơn 1 phút tải lâu: đã sửa. App tự nén video nhẹ đi rồi mới gửi, rớt mạng thì gửi tiếp chứ không gửi lại từ đầu, ảnh được gửi trước video.
+2. Chọn ảnh, video xong là làm tiếp và xác nhận bước được luôn, không phải đợi video gửi xong. Thanh vàng dưới đáy báo đang gửi tới bao nhiêu %.
+3. Đóng hẳn app rồi mở lại 1 lần để nhận bản mới. Các video đang chờ của đơn DH003278 sẽ tự gửi tiếp, không cần quay lại.
+4. Giữ app mở tới khi thanh vàng biến mất. Tắt màn hình hoặc thoát app thì tạm dừng, mở lại app sẽ gửi tiếp.
+```
+
 ## 1. Yêu cầu gốc (tin nhắn gửi anh Hải, 09/12/2026)
 - "Làm 1 luồng vận hành từ khâu sales lên đơn → kho đóng hàng → gửi vận chuyển → đến tay khách. Kiểu theo dõi tình trạng từng đơn."
 - "Nối với mã đơn đặt hàng trên Kiot."
@@ -336,6 +352,9 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Máy chủ: mọi lần bấm 02 / 05 / 07 / 08 (cả lúc có mạng) đi qua `vh_gui_cho`, mỗi lần bấm 1 mã (`vh_gui`, giữ 60 ngày) nên gửi lại không ghi trùng. Đơn đã đổi bước → `xung_dot`, không ghi đè, app báo đỏ. Hãng tự báo tiến độ (07 → đang giao) không tính là xung đột. Giờ ghi = giờ máy chủ trừ số giây đã chờ (không tin đồng hồ máy), nhật ký có dòng "Bấm lúc mất mạng, gửi lên …".
 - Máy chủ bận (502–504, quá giờ) cũng dùng bản lưu + hàng chờ, nghỉ 1 phút mới tải lại để không dồn thêm.
 
+- **Gửi ảnh / video ngầm (30/12, anh: "up lên nhanh nhất, hiển thị sau, tránh gián đoạn bước thao tác")**: có mạng thì ảnh / video cũng vào hàng chờ này rồi gửi ngầm, 2 làn: ảnh + xác nhận bước (3 tệp 1 lúc) đi trước, video đi sau. Bước không đợi video, trừ khi đơn chỉ có video mà máy chủ đòi ảnh / video (`sauVideo`).
+  Nén video bằng bộ mã hoá của máy (`thu-vien/mediabunny-1.66.8.min.mjs`, giấy phép MPL-2.0, ghim phiên bản, đã đối chiếu mã băm npm): 720p, 25 hình / giây, ~1,2 Mbit/s, giữ tiếng; không được thì dùng cách phát lại cũ, vẫn không được thì gửi bản gốc. Gửi từng khúc 6 MB (TUS, link ký `/upload/resumable/sign`), kho không nhận thì gửi 1 lượt như cũ.
+
 ## 3u. Hướng dẫn sử dụng (28/12/2026)
 - **Trong app**: trang `#/hd` (điện thoại: bấm tên mình → Hướng dẫn; máy tính: menu trái, nhóm Tài khoản, anh chốt 28/12). 26 bài chia 6 nhóm, tự lọc theo bộ phận đang đăng nhập, có ô tìm. KHÔNG có danh sách tài khoản (anh chốt 28/12).
 - **Một nguồn chữ duy nhất**: `hd/noi-dung.json` + ảnh `hd/anh/*.webp`, dùng cho cả trang trong app lẫn bộ in A5. Đổi chức năng → sửa chữ ở đây, chụp lại ảnh, in lại.
@@ -420,6 +439,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- **Gửi video ngầm (30/12, Nguyễn Tấn Hào)**: chưa thử điện thoại thật, chưa thử gửi từng khúc với kho ảnh thật. Soát ngày 31/12: `vh_tep` có video mới không, cỡ ~10 MB / phút không, DH003278 đủ chưa.
 - **Mở quyền 30/12**: chưa có Trang / Diệp / Cường bấm thật; bản in A5 (`Huong dan app Van hanh don`, in 28/12) còn ghi quyền cũ ở bài "Ai thấy gì" và bước 06, chưa xuất lại.
 - **Icon hình hộp (29/12)**: chưa thấy trên điện thoại thật; chưa kiểm được máy Android đã cài tự đổi icon sau bao lâu.
 - **Kho gửi nhà xe (29/12, Nguyễn Tấn Hào):** chưa có đơn thật nào bấm xong bước 07 kiểu mới (đơn đầu: DH003341), chưa thử điện thoại thật.
@@ -553,6 +573,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **30/12/2026 tối** — Nguyễn Tấn Hào (ảnh 17:35): video hơn 1 phút tải mãi không lên. Làm gửi ngầm, nén nhanh, gửi tiếp chỗ dở, ảnh đi trước (mục 3aa, `index.html`, `sw.js`, `thu-vien/`). Thử Chrome + máy chủ giả lập 6 tình huống (nén, kho từ chối gửi khúc, máy không nén được + rớt mạng, tắt trang giữa chừng, bước cần video + bỏ video đang gửi, việc kiểu cũ đang kẹt): đạt; 23 MB → 3,4 MB trong 2 giây trên máy tính.
 - **30/12/2026** — Mở trọn phần tiền của vận đơn cho người làm bước 06 (mục 3w). Bấm ghi thử 13 ca trong giao dịch huỷ: đạt; giao diện 390 / 1440 dữ liệu giả: đạt.
 - **30/12/2026** — Mở quyền bước 06 cho nhân viên kho / cửa hàng, bước 05 cho giao vận (mục 3w), sửa bài Hướng dẫn. So quyền trước / sau của mọi nhân viên trên mọi đơn thật: không ai mất quyền; bấm ghi thử 17 ca trong giao dịch huỷ: đạt; giao diện 390 / 1440 dữ liệu giả: đạt.
 - **29/12/2026 16:58** — Đổi icon app sang hình hộp đơn hàng (mục 3p) + 3 ảnh Hướng dẫn có icon. Thử Chrome trên máy: nâng từ bản cũ lên bản mới đạt, cài được, không thiếu tệp.

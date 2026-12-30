@@ -40,6 +40,10 @@ self.addEventListener('fetch', e => {
   const q = e.request, u = q.url.split(/[?#]/)[0];
   if (q.method !== 'GET') return;
   if (q.mode === 'navigate' && (u === GOC || u === GOC + 'index.html')) return e.respondWith(trang(e));
+  if (u.startsWith(GOC + 'thu-vien/')) return e.respondWith((async () => {   // thư viện nén video (30/12): tên tệp có số phiên bản, tải 1 lần rồi dùng bản đã lưu
+    const c = await caches.open(KHO), l = await c.match(u); if (l) return l;
+    const r = await fetch(q); if (r.ok) await c.put(u, r.clone()).catch(() => {}); return r;
+  })());
   if (TINH.includes(u)) e.respondWith((async () => {
     const c = await caches.open(KHO);
     try { const r = await fetch(q); if (r.ok) await c.put(u, r.clone()); return r; } catch (loi) { const l = await c.match(u); if (l) return l; throw loi; }

@@ -1383,13 +1383,15 @@ function canTen() {
 }
 async function capNhat(ds) {
   await canTen();
-  if (ds.some(x => choCua(x.ma).length)) throw new Error('Đơn này còn việc chờ gửi, đợi gửi xong rồi làm tiếp');   // phiếu đang đắp việc chờ, gửi thẳng sẽ nhảy bước
+  for (const x of ds) await doiAnh(x.ma, 20e3);
+  if (ds.some(x => choCua(x.ma).some(y => !laVid(y)))) throw new Error('Đơn này còn việc chờ gửi, đợi gửi xong rồi làm tiếp');   // phiếu đang đắp việc chờ, gửi thẳng sẽ nhảy bước
   const r = await rpc('vh_cap_nhat', { p_ma: maTC, p_ten: tenKho, p_ds: ds });
   if (r && r.loi) throw new Error(r.loi);
   return r;
 }
 // ══ Dùng khi mất mạng (anh 29/12: "vẫn cho thao tác, khi kết nối lại thì tự đẩy dữ liệu thay vì nhập lại") ══
 // IndexedDB vh-ngoai: 'nho' = bản lưu của các lệnh đọc (theo từng tài khoản, đăng xuất là xoá, quá 7 ngày tự xoá); 'cho' = việc chờ gửi; 'tep' = ruột ảnh / video chờ gửi.
+// 30/12: có mạng thì ảnh / video cũng qua hàng chờ này, gửi ngầm (anh: "up lên nhanh nhất, hiển thị sau, tránh gián đoạn thao tác").
 // Gửi được khi mất mạng: xác nhận bước 02, 05, 07 (kể cả giao tiếp kiện còn lại), 08 + ảnh / video của mọi bước. Việc khác cần mạng. Máy chủ: vh_gui_cho (chống trùng theo mã, đơn đã đổi bước thì không ghi đè).
 const NHO_DOC = new Set(['vh_bang', 'vh_don_ct', 'vh_don_them', 'vh_ns_ds', 'vh_tvc', 'vh_giao_lich', 'vh_lich', 'vh_tvc_lich']), CHO_BUOC = new Set(['da_nhan', 'da_dong', 'da_gui', 'khach_nhan']);
 let ngMat = '', ngLuc = 0, ngBan = 0, viecCho = [], dangDay = false, ngDb = null;   // ngMat: '' có mạng · 'mang' mất mạng · 'ban' máy chủ bận
@@ -1417,17 +1419,35 @@ const nhoXoa = (nick, cu) => ngLam('nho', 'readwrite', t => { const o = t.object
   const q = o.openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return; if (c.value.luc < cu) c.delete(); c.continue(); }; }).catch(() => {});
 const cuaMay = () => laTK() ? viecCho.filter(x => x.nick === tk.nick) : [];
 const choCua = ma => cuaMay().filter(x => x.ma === ma);
-const docCho = async () => { viecCho = ((await ngLam('cho', 'readonly', t => t.objectStore('cho').getAll()).catch(() => null)) || viecCho).sort((a, b) => a.so - b.so); };
-const luuCho = x => ngLam('cho', 'readwrite', t => t.objectStore('cho').put(x)).catch(() => {});
+// Đọc lại từ máy mà không làm mất việc vừa thêm / vừa bỏ trong lúc đang đọc, không đè lên việc đang gửi dở.
+const docCho = async () => { const truoc = new Set(viecCho.map(x => x.id)), ds = await ngLam('cho', 'readonly', t => t.objectStore('cho').getAll()).catch(() => null); if (!ds) return;
+  const nay = new Map(viecCho.map(x => [x.id, x])), co = new Set(ds.map(x => x.id));
+  viecCho = [...ds.filter(x => nay.has(x.id) || !truoc.has(x.id)).map(x => { const c = nay.get(x.id); return !c ? x : dangLam.has(x.id) ? c : Object.assign(c, x); }), ...viecCho.filter(x => !co.has(x.id) && (!truoc.has(x.id) || dangLam.has(x.id)))].sort((a, b) => a.so - b.so); };
+const luuCho = async x => { if (viecCho.some(y => y.id === x.id)) await ngLam('cho', 'readwrite', t => t.objectStore('cho').put(x)).catch(() => {}); };   // việc đã bỏ thì không ghi lại
+const dangLam = new Set(), phuCho = new Map(), vtCho = new Map(), ttCho = {}; let dangVid = null, soCuoi = 0;   // phuCho: nút dừng của việc đang gửi · vtCho: định vị đang xin · ttCho: chữ tiến độ
+const phu = x => { if (!phuCho.has(x.id)) phuCho.set(x.id, {}); return phuCho.get(x.id); };
+const laVid = x => x.kieu === 'tep' && x.loai === 'video', nghi = ms => new Promise(r => setTimeout(r, ms));
+async function goCho(x) {   // người dùng bấm bỏ 1 việc, kể cả đang gửi dở
+  const p = phu(x); if (dangLam.has(x.id) && (x.kieu === 'buoc' || p.dangGan)) throw new Error('Việc này đang gửi lên, đợi vài giây');
+  p.huy = true; if (p.dung) try { p.dung(); } catch (_) { /* đã dừng */ } await boCho(x);
+}
 async function boCho(x) {
+  delete ttCho[x.id]; vtCho.delete(x.id);
   viecCho = viecCho.filter(y => y.id !== x.id); if (urlCho[x.id]) { URL.revokeObjectURL(urlCho[x.id]); delete urlCho[x.id]; delete urlKy['cho/' + x.id]; }
   await ngLam(['cho', 'tep'], 'readwrite', t => { t.objectStore('tep').delete(x.id); return t.objectStore('cho').delete(x.id); });
 }
 const maMoi = () => crypto.randomUUID ? crypto.randomUUID() : ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+// Cất việc + ruột tệp. Android / máy tính cất thẳng Blob (không phải nạp cả video vào bộ nhớ); Safari cũ hỏng khi cất Blob nên iPhone cất ArrayBuffer.
+async function catRuot(v, blob) {
+  const cat = b => ngLam(['cho', 'tep'], 'readwrite', t => { if (b) t.objectStore('tep').put({ b, k: blob.type }, v.id); return t.objectStore('cho').put(v); });
+  if (!blob) return cat(null);
+  if (/Chrome|Firefox/.test(navigator.userAgent)) try { return await cat(blob); } catch (e) { if (/hết chỗ/.test(e.message)) throw e; }
+  return cat(await blob.arrayBuffer());
+}
 async function themCho(x, blob) {
   if (!laTK()) throw new Error('Đang mất mạng, cần đăng nhập tài khoản riêng mới lưu tạm được');
-  const v = { luc: Date.now(), ...x, id: x.id || maMoi(), nick: tk.nick, so: Math.max(Date.now(), ...viecCho.map(y => y.so + 1)) }, ruot = blob ? { b: await blob.arrayBuffer(), k: blob.type } : null;   // cất dạng ArrayBuffer: Safari cũ hỏng khi cất Blob
-  await ngLam(['cho', 'tep'], 'readwrite', t => { if (ruot) t.objectStore('tep').put(ruot, v.id); return t.objectStore('cho').put(v); });
+  const v = { luc: Date.now(), ...x, id: x.id || maMoi(), nick: tk.nick, so: soCuoi = Math.max(Date.now(), soCuoi + 1, ...viecCho.map(y => y.so + 1)) };
+  await catRuot(v, blob);
   viecCho.push(v); if (blob) urlCho[v.id] = URL.createObjectURL(blob);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   veNgoai(); return v;
@@ -1449,7 +1469,7 @@ const tenViec = x => x.kieu === 'tep' ? (x.loai === 'video' ? 'Video ' : 'Ảnh 
   : x.e.giao && x.e.buoc === x.tu ? 'Giao tiếp ' + (x.e.giao.so || []).length + ' kiện' : { da_nhan: 'Tiếp nhận', da_dong: 'Đóng hàng', da_gui: 'Bàn giao', khach_nhan: 'Khách nhận đủ' }[x.e.buoc] || BUOC[x.e.buoc];
 function veNgoai() {
   const b = $('ngoaiBar'), ds = cuaMay(), loi = ds.filter(x => x.loi).length, n = ds.length - loi, gio2 = t => gio(new Date(t).toISOString());
-  const chu = ngMat ? (ngMat === 'mang' ? 'Đang ngoại tuyến' : 'Máy chủ đang bận') + (n ? ` · ${n} việc chờ gửi` : ngLuc ? ' · dữ liệu lúc ' + gio2(ngLuc) : '') : loi ? `${loi} việc chưa gửi được` : dangDay && n ? `Đang gửi ${n} việc…` : n ? `${n} việc chờ gửi` : '';
+  const dv = dangVid && ttCho[dangVid.id], chu = ngMat ? (ngMat === 'mang' ? 'Đang ngoại tuyến' : 'Máy chủ đang bận') + (n ? ` · ${n} việc chờ gửi` : ngLuc ? ' · dữ liệu lúc ' + gio2(ngLuc) : '') : loi ? `${loi} việc chưa gửi được` : (dangDay || dangVid) && n ? `Đang gửi ${n} việc${dv ? ' · ' + dv.toLowerCase() : '…'}` : n ? `${n} việc chờ gửi` : '';
   b.classList.toggle('an', !chu || !vaiHT); b.classList.toggle('loi', !!loi && !ngMat); b.querySelector('span').textContent = chu; b.querySelector('b').classList.toggle('an', !ds.length);
   document.body.classList.toggle('co-ngoai', !b.classList.contains('an'));
   document.querySelectorAll('#ds tr.d').forEach(r => { const co = choCua(r.dataset.ma), o = r.querySelector('.x3'), c = o && o.querySelector('.cho-tag'); if (!o) return;
@@ -1457,36 +1477,75 @@ function veNgoai() {
 }
 function moCho() {
   const ds = cuaMay(); if (!ds.length) { bao(ngMat ? 'Thao tác bước 02, 05, 07, 08 và chụp ảnh vẫn dùng được, có mạng app tự gửi' : 'Không còn việc chờ gửi'); return; }
-  hop(`<h2>Việc chờ gửi</h2><div class="cho-ds">${ds.map(x => `<div class="cho-o${x.loi ? ' loi' : ''}"><div><b>${esc(x.ma)}</b> ${esc(tenViec(x))}<div class="mo">${gio(new Date(x.luc).toISOString())}${x.loi ? '' : ngMat ? ' · đợi có mạng' : ' · sắp gửi'}</div>${x.loi ? `<div class="cho-ly">${esc(x.loi)}</div>` : ''}</div>
+  hop(`<h2>Việc chờ gửi</h2><div class="cho-ds">${ds.map(x => `<div class="cho-o${x.loi ? ' loi' : ''}"><div><b>${esc(x.ma)}</b> ${esc(tenViec(x))}<div class="mo">${gio(new Date(x.luc).toISOString())}${x.loi ? '' : ' · ' + (ngMat ? 'đợi có mạng' : (ttCho[x.id] || 'sắp gửi').toLowerCase())}</div>${x.loi ? `<div class="cho-ly">${esc(x.loi)}</div>` : ''}</div>
       <div class="cho-nut">${x.loi ? `<button type="button" class="nut nho" data-lai="${x.id}">Gửi lại</button>` : ''}<button type="button" class="nut nho" data-bo="${x.id}">Bỏ</button></div></div>`).join('')}</div>
-    <div class="hang-nut"><button class="nut" onclick="dongHop()">Đóng</button>${ngMat || ds.every(x => x.loi) ? '' : '<button class="nut dam to" id="choGui">Gửi ngay</button>'}</div>`);
+    <div class="hang-nut"><button class="nut" onclick="dongHop()">Đóng</button>${ngMat || dangVid || ds.every(x => x.loi) ? '' : '<button class="nut dam to" id="choGui">Gửi ngay</button>'}</div>`);
   const tim = id => viecCho.find(x => x.id === id);
   document.querySelectorAll('[data-bo]').forEach(n => n.onclick = async () => { const x = tim(n.dataset.bo); if (!x) return moCho();
     if (!await hoi(`Bỏ "${tenViec(x)}" của ${x.ma}? Việc này sẽ không được gửi lên.`, 'Bỏ')) return moCho();
-    if (dangDay && !x.loi) { bao('Đang gửi, đợi xong đã', true); return; }
-    await boCho(x); veNgoai(); if (ctMa === x.ma) veChiTiet(x.ma, true); if (cuaMay().length) moCho(); });
+    try { await goCho(x); } catch (e) { bao(e.message, true); return; } veNgoai(); if (ctMa === x.ma) veChiTiet(x.ma, true); if (cuaMay().length) moCho(); });
   document.querySelectorAll('[data-lai]').forEach(n => n.onclick = async () => { const x = tim(n.dataset.lai); if (x) { for (const y of choCua(x.ma)) if (y.loi) { y.loi = ''; await luuCho(y); } } dongHop(); dayCho(true); });
   if ($('choGui')) $('choGui').onclick = () => { dongHop(); dayCho(true); };
 }
-// Đẩy việc chờ: đúng thứ tự đã bấm, từng việc một. Mất mạng giữa chừng thì dừng, lượt sau làm tiếp; máy chủ từ chối (đơn đã đổi, thiếu quyền…) thì giữ lại báo đỏ và dừng riêng đơn đó.
-async function dayCho(tay) {
-  if (dangDay || dangTai || !laTK() || !vaiHT) return;
-  const lam = async () => {
-    if (dangDay) return; dangDay = true; const nick = tk.nick, xong = new Set(); let n = 0, hong = 0;
-    try {
-      await docCho(); const chan = new Set(cuaMay().filter(x => x.loi).map(x => x.ma)); veNgoai();
-      for (const x of cuaMay()) {
-        if (chan.has(x.ma) || !laTK() || tk.nick !== nick) continue;
-        try { if (x.kieu === 'tep') await guiTepCho(x); else await guiBuoc(x); await boCho(x); xong.add(x.ma); n++; veNgoai(); }
-        catch (e) { if (e.ban) { if (tay) bao(e.message, true); break; } if (e.canMa) { veNhapMa(e.message); break; } x.loi = e.message || String(e); await luuCho(x); chan.add(x.ma); hong++; }
-      }
-    } finally { dangDay = false; veNgoai(); }
-    if (n) bao(`Đã gửi ${n} việc lưu lúc mất mạng`); if (hong) bao('Có việc chưa gửi được, bấm thanh đỏ để xem', true);
-    if (xong.has(ctMa) && dangRanh()) veChiTiet(ctMa, 'nhip');
-    if (n && $('b9') && traiVe === 'don' && !dangGo('#lo3, .toi-o')) taiDanhSach(true);
-  };
-  if (!cuaMay().some(x => !x.loi)) return;
-  return navigator.locks ? navigator.locks.request('vh-day-cho', { ifAvailable: true }, k => k && lam()) : lam();   // mở 2 cửa sổ thì chỉ 1 cửa sổ gửi
+// Đẩy việc chờ, 2 làn chạy song song: làn nhẹ (ảnh 3 tệp 1 lúc + xác nhận bước) và làn video. Video nhường làn nhẹ.
+// Trong 1 đơn: bước đợi ảnh chụp trước nó, KHÔNG đợi video (trừ khi máy chủ đòi: sauVideo); ảnh / video chụp sau 1 bước thì đợi bước đó.
+// Mất mạng giữa chừng thì dừng, lượt sau làm tiếp; máy chủ từ chối thì giữ lại báo đỏ và dừng riêng đơn đó (video hỏng không chặn đơn).
+function denLuot(x, ds) {
+  if (x.loi || dangLam.has(x.id)) return false; const cung = ds.filter(y => y.ma === x.ma && y !== x);
+  if (cung.some(y => y.loi && !laVid(y))) return false; const tr = cung.filter(y => y.so < x.so);
+  return x.kieu === 'tep' ? !tr.some(y => y.kieu === 'buoc' && !y.sauVideo) : !tr.some(y => !laVid(y) || (x.sauVideo && !y.loi));
+}
+const canVideo = (x, m) => /ảnh/i.test(m) && !/chưa có ảnh/i.test(m) && cuaMay().some(y => laVid(y) && !y.loi && y.ma === x.ma && y.so < x.so);   // bước cần ảnh / video mà chỉ có video, video chưa lên tới
+async function lamCho(x, tay, kq) {   // trả true = dừng cả làn
+  dangLam.add(x.id);
+  try { if (x.kieu === 'tep') await guiTepCho(x); else await guiBuoc(x); await boCho(x); kq.n++; kq.xong.add(x.ma); }
+  catch (e) {
+    if (phu(x).huy) return false;
+    if (e.ban) { if (tay) bao(e.message, true); return true; }
+    if (e.canMa) { veNhapMa(e.message); return true; }
+    if (x.kieu === 'buoc' && !x.sauVideo && canVideo(x, e.message || '')) { x.sauVideo = true; await luuCho(x); return false; }
+    x.loi = e.message || String(e); delete ttCho[x.id]; await luuCho(x); kq.hong++;
+  } finally { dangLam.delete(x.id); if (!viecCho.some(y => y.id === x.id)) phuCho.delete(x.id); veNgoai(); }
+  return false;
+}
+const khoaLan = (ten, f) => navigator.locks ? navigator.locks.request(ten, { ifAvailable: true }, k => k && f()) : f();   // mở 2 cửa sổ thì chỉ 1 cửa sổ gửi
+function dayCho(tay) {
+  if (!laTK() || !vaiHT || (ngMat === 'mang' && !tay) || !cuaMay().some(x => !x.loi)) return Promise.resolve();
+  return Promise.all([dayNhe(tay), dayVideo(tay)]);
+}
+async function dayNhe(tay) {
+  if (dangDay) return; dangDay = true; const kq = { n: 0, hong: 0, xong: new Set() };
+  try { await khoaLan('vh-day-cho', async () => { const nick = tk.nick; await docCho();
+    for (;;) { if (!laTK() || tk.nick !== nick) break; const ds = cuaMay(), lo = ds.filter(x => !laVid(x) && denLuot(x, ds)).slice(0, 3); if (!lo.length) break;
+      veNgoai(); if ((await Promise.all(lo.map(x => lamCho(x, tay, kq)))).some(Boolean)) break; } }); }
+  finally { dangDay = false; veNgoai(); }
+  xongLan(kq);
+}
+async function dayVideo(tay) {
+  if (dangVid) return; const coViec = () => { const ds = cuaMay(); return ds.find(x => laVid(x) && denLuot(x, ds)); }; if (!coViec()) return;
+  dangVid = {}; const kq = { n: 0, hong: 0, xong: new Set() };
+  try { await khoaLan('vh-day-video', async () => { const nick = tk.nick; await docCho(); giuSang(true);
+    for (;;) { const x = laTK() && tk.nick === nick && coViec(); if (!x) break; dangVid = x; veNgoai();
+      if (await lamCho(x, tay, kq)) break; if (cuaMay().some(y => y.sauVideo)) dayNhe(); } }); }
+  finally { dangVid = null; giuSang(false); veNgoai(); }
+  xongLan(kq);
+}
+function xongLan(kq) {
+  if (kq.hong) bao('Có việc chưa gửi được, bấm thanh đỏ để xem', true); else if (kq.n && !cuaMay().length) bao('Đã gửi xong hết');
+  if (kq.xong.has(ctMa) && dangRanh()) veChiTiet(ctMa, 'nhip');
+  if (kq.n && $('b9') && traiVe === 'don' && !dangGo('#lo3, .toi-o')) taiDanhSach(true);
+}
+// Điện thoại đang gửi video thì giữ màn hình sáng: màn hình tắt là máy ngắt việc gửi.
+let khoaMan = null;
+async function giuSang(bat) { try {
+  if (bat && laDT && !khoaMan && navigator.wakeLock && !document.hidden) { const k = khoaMan = await navigator.wakeLock.request('screen'); k.addEventListener('release', () => { if (khoaMan === k) khoaMan = null; }); if (!dangVid) giuSang(false); }
+  else if (!bat && khoaMan) { const k = khoaMan; khoaMan = null; await k.release(); } } catch (_) { khoaMan = null; } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (dangVid) giuSang(true); dayCho(); } });
+// Đợi ảnh của đơn lên xong (ảnh nhẹ, vài giây) trước khi bấm bước cần gửi thẳng; video thì không đợi.
+async function doiAnh(ma, ms) { const het = Date.now() + ms; if (choCua(ma).some(y => !laVid(y) && !y.loi)) dayCho();
+  while (Date.now() < het && ngMat !== 'mang' && choCua(ma).some(y => !laVid(y) && !y.loi)) await nghi(200); }
+function tienCho(x, chu) {   // chữ tiến độ trên ô ảnh + thanh dưới
+  if (ttCho[x.id] === chu) return; ttCho[x.id] = chu; const o = document.querySelector(`#ben .o-tep[data-id="${-x.so}"] .nhan`); if (o) o.textContent = chu; if (dangVid && dangVid.id === x.id) veNgoai();
 }
 async function guiBuoc(x) {
   const r = await rpc('vh_gui_cho', { p_ma: maTC, p_ten: tenKho, p_id: x.id, p_e: x.e, p_tu: x.tu, p_tre: Math.max(0, Math.round((Date.now() - x.luc) / 1000)) }, 25e3);
@@ -1496,28 +1555,80 @@ async function guiBuoc(x) {
   return r;
 }
 async function guiTepCho(x) {
-  const o = await ngLam('tep', 'readonly', t => t.objectStore('tep').get(x.id)); if (!o) throw new Error('Mất tệp trên máy, chụp lại');
-  if (!x.daPut) {
-    if (!x.url || Date.now() - x.capLuc > 90 * 60e3) { const c = await edge('tai', { ma_dh: x.ma, giai_doan: x.giai_doan, duoi: x.duoi }); Object.assign(x, { path: c.path, url: c.url, capLuc: Date.now() }); await luuCho(x); }
-    await guiTep(x.url, new Blob([o.b], { type: x.kieuND }), x.kieuND, () => {}); x.daPut = true; await luuCho(x);
+  const p = phu(x), con = () => { if (p.huy) throw new Error('Đã bỏ'); }, giu = f => { p.dung = f; };
+  if (laVid(x)) { await nenCho(x); con(); const ds = cuaMay(), sau = ds.find(y => y !== x && laVid(y) && !y.loi); if (sau) nenCho(sau).catch(() => {}); }   // trong lúc gửi video này thì nén sẵn video kế
+  for (let lan = 0; !x.daPut; lan++) {
+    const o = await ngLam('tep', 'readonly', t => t.objectStore('tep').get(x.id)); if (!o) throw new Error('Mất tệp trên máy, chụp lại');
+    if (!x.url || Date.now() - x.capLuc > (x.tus ? 115 : 90) * 60e3) { const c = await edge('tai', { ma_dh: x.ma, giai_doan: x.giai_doan, duoi: x.duoi }); Object.assign(x, { path: c.path, url: c.url, capLuc: Date.now(), tus: '' }); await luuCho(x); }
+    con(); const blob = new Blob([o.b], { type: x.kieuND }), tien = q => tienCho(x, laVid(x) ? `Video ${Math.round(q * 100)}%` : 'Đang gửi');
+    try { if (laVid(x) && !x.putThuong && blob.size > 3e6) await guiTus(x, blob, p, tien); else await guiTep(x.url, blob, x.kieuND, tien, giu); x.daPut = true; await luuCho(x); }
+    catch (e) { con(); if (!e.lamLai || lan > 2) throw e; }
   }
-  await edge('gan', { ma_dh: x.ma, giai_doan: x.giai_doan, kieu: x.loai, path: x.path, kich_thuoc: x.size, vi_do: x.vi_do, kinh_do: x.kinh_do, tre: Math.max(0, Math.round((Date.now() - x.luc) / 1000)) });
+  const v = vtCho.get(x.id) && await vtCho.get(x.id); con(); p.dangGan = true;
+  try { await edge('gan', { ma_dh: x.ma, giai_doan: x.giai_doan, kieu: x.loai, path: x.path, kich_thuoc: x.size, vi_do: v ? v.latitude : x.vi_do, kinh_do: v ? v.longitude : x.kinh_do, tre: Math.max(0, Math.round((Date.now() - x.luc) / 1000)) }); }
+  finally { p.dangGan = false; }
+}
+// Gửi video từng khúc 6 MB (giao thức TUS của kho ảnh Supabase, cỡ khúc do họ quy định): rớt mạng / tắt màn hình thì hỏi máy chủ đã nhận tới đâu rồi gửi tiếp, không gửi lại từ đầu.
+// Máy chủ không nhận kiểu này thì tự quay về cách gửi 1 lượt như cũ (putThuong).
+const TUS = SUPABASE_URL.replace('.supabase.co', '.storage.supabase.co') + '/storage/v1/upload/resumable/sign', KHUC = 6 * 1024 * 1024;
+async function guiTus(x, blob, p, tien) {
+  const dau = { 'Tus-Resumable': '1.0.0', 'x-signature': new URL(x.url).searchParams.get('token') || '' }, giu = f => { p.dung = f; }, b64 = t => btoa(unescape(encodeURIComponent(t)));
+  const lai = async them => { Object.assign(x, { url: '', tus: '' }, them); await luuCho(x); throw Object.assign(new Error('Gửi lại'), { lamLai: true }); };
+  const ban = r => { if (r.ma >= 500 || r.ma === 429) throw Object.assign(new Error('Máy chủ đang bận, thử lại sau ít phút'), { ban: true }); };
+  const hoi1 = async () => { const r = await guiXHR('HEAD', x.tus, dau, null, null, giu); ban(r); if (r.ma >= 300) return lai(); return +r.lay('Upload-Offset') || 0; };
+  let toi = 0;
+  if (x.tus) toi = await hoi1();
+  else {
+    let r; try { r = await guiXHR('POST', TUS, { ...dau, 'Upload-Length': String(blob.size), 'Upload-Metadata': Object.entries({ bucketName: BUCKET, objectName: x.path, contentType: x.kieuND, cacheControl: '3600' }).map(([k, v]) => k + ' ' + b64(v)).join(',') }, null, null, giu); }
+    catch (e) { if (!p.huy && (x.tusHong = (x.tusHong || 0) + 1) >= 3) return lai({ putThuong: true }); await luuCho(x); throw e; }
+    ban(r); const noi = r.lay('Location'); if (r.ma !== 201 || !noi) return lai({ putThuong: true });
+    x.tus = new URL(noi, TUS).href; await luuCho(x);
+  }
+  for (let hong = 0; toi < blob.size;) {
+    while (dangDay && !p.huy) await nghi(300);   // ảnh + xác nhận bước đi trước
+    if (p.huy) throw new Error('Đã bỏ'); tien(toi / blob.size);
+    const khuc = blob.slice(toi, toi + KHUC); let r = null, loi = null;
+    try { r = await guiXHR('PATCH', x.tus, { ...dau, 'Upload-Offset': String(toi), 'Content-Type': 'application/offset+octet-stream' }, khuc, q => tien((toi + q * khuc.size) / blob.size), giu); } catch (e) { loi = e; }
+    if (r && r.ma < 300) { const moi = +r.lay('Upload-Offset'); toi = moi > toi ? moi : toi + khuc.size; hong = 0; continue; }
+    if (p.huy) throw new Error('Đã bỏ');
+    if (r && r.ma < 500 && ![409, 423, 429].includes(r.ma)) return lai([404, 410].includes(r.ma) ? null : { putThuong: true });
+    if (++hong > 3) throw loi || Object.assign(new Error('Máy chủ đang bận, thử lại sau ít phút'), { ban: true });
+    await nghi(1500 * hong); const nay = await hoi1(); if (nay > toi) hong = 0; toi = nay;
+  }
+}
+// Nén 1 video trong hàng chờ rồi thay bản nhẹ vào. Nén lần lượt từng video; thử 2 lần không xong (app bị tắt giữa chừng) thì gửi bản gốc.
+let nenHang = Promise.resolve(); const nenDang = new Map();
+function nenCho(x) {
+  if (x.daNen || x.daPut || x.tus) return Promise.resolve();
+  if (!nenDang.has(x.id)) { const v = nenHang.then(() => lamNen(x)); nenHang = v.catch(() => {}); nenDang.set(x.id, v); v.catch(() => {}).then(() => nenDang.delete(x.id)); }
+  return nenDang.get(x.id);
+}
+async function lamNen(x) {
+  const p = phu(x), o = await ngLam('tep', 'readonly', t => t.objectStore('tep').get(x.id)); if (!o || p.huy) return;
+  const f = new Blob([o.b], { type: x.kieuND || o.k || 'video/mp4' }); let b = f;
+  if (f.size >= 6e6 && (x.nenLan || 0) < 2) { x.nenLan = (x.nenLan || 0) + 1; await luuCho(x); b = await nenVideo(f, q => tienCho(x, `Nén video ${Math.round(q * 100)}%`), p); }
+  if (p.huy) return; tienCho(x, 'Chờ gửi');
+  if (b.size > MAX_TEP) throw new Error(`Video nặng ${coDung(b.size)}, quá 50 MB. Quay ngắn lại rồi gửi`);
+  x.daNen = 1; if (b === f) return luuCho(x);
+  Object.assign(x, { size: b.size, kieuND: b.type, duoi: /mp4/.test(b.type) ? 'mp4' : 'webm', path: '', url: '' }); if (viecCho.some(y => y.id === x.id)) await catRuot(x, b);
 }
 // Xác nhận bước: có mạng thì gửi luôn, mất mạng / máy chủ bận thì cất vào máy (cùng mã nên lỡ máy chủ đã nhận rồi cũng không ghi 2 lần).
 async function ghiBuoc(e, tu) {
   await canTen(); const x = { id: maMoi(), kieu: 'buoc', ma: e.ma, e, tu, luc: Date.now() };
   if (!laTK()) return capNhat([e]);
-  if (choCua(e.ma).some(y => y.loi)) throw new Error('Đơn này còn việc chưa gửi được. Bấm thanh đỏ để xử lý trước');
-  if (ngMat !== 'mang' && !choCua(e.ma).length) try { return await guiBuoc(x); } catch (l) { if (!l.ban) { if (l.xungDot) setTimeout(() => ctMa === e.ma && veChiTiet(e.ma, true), 400); throw l; } }
-  await themCho(x); return { da_ghi: 1, cho: true };
+  if (choCua(e.ma).some(y => y.loi && !laVid(y))) throw new Error('Đơn này còn việc chưa gửi được. Bấm thanh đỏ để xử lý trước');
+  await doiAnh(e.ma, 8e3);
+  if (ngMat !== 'mang' && !choCua(e.ma).some(y => !laVid(y))) try { return await guiBuoc(x); } catch (l) { if (!l.ban && canVideo({ ma: e.ma, so: Infinity }, l.message || '') && !l.xungDot) x.sauVideo = true; else if (!l.ban) { if (l.xungDot) setTimeout(() => ctMa === e.ma && veChiTiet(e.ma, true), 400); throw l; } }
+  await themCho(x); if (!ngMat) dayCho(); return { da_ghi: 1, cho: true };
 }
 const baoCho = () => bao(ngMat ? 'Đã lưu trong máy, có mạng app tự gửi' : 'Đã lưu, đang chờ gửi');
+const tepCho = x => { urlKy['cho/' + x.id] = urlCho[x.id] || ''; return { id: -x.so, giai_doan: x.giai_doan, kieu: x.loai, duong_dan: 'cho/' + x.id, kich_thuoc: x.size, nguoi: x.loi ? 'Chưa gửi được' : ttCho[x.id] || 'Chờ gửi', luc: new Date(x.luc).toISOString(), vi_do: x.vi_do, kinh_do: x.kinh_do, xoa_duoc: true }; };
 // Phiếu đang mở: đắp việc chờ lên dữ liệu máy chủ để làm tiếp bước sau được.
 function dapCho(r, ma) {
   const ds = choCua(ma); if (!ds.length || !r.don || r.don.chua_len) return r; const d = r.don;
   for (const x of ds) {
     const luc = new Date(x.luc).toISOString();
-    if (x.kieu === 'tep') { urlKy['cho/' + x.id] = urlCho[x.id] || ''; r.tep.push({ id: -x.so, giai_doan: x.giai_doan, kieu: x.loai, duong_dan: 'cho/' + x.id, kich_thuoc: x.size, nguoi: x.loi ? 'Chưa gửi được' : 'Chờ gửi', luc, vi_do: x.vi_do, kinh_do: x.kinh_do, xoa_duoc: true }); continue; }
+    if (x.kieu === 'tep') { r.tep.push(tepCho(x)); continue; }
     if (x.loi) continue;
     const e = x.e, ct = JSON.parse(JSON.stringify(e.ct || {})), bg = ct.ban_giao, them = r.them || {};
     if (bg && nxKho(d)) { ct.dat_vc = { ...((d.ct || {}).dat_vc || {}) }; for (const k of ['nha_xe', 'sdt_xe', 'cuoc', 'du_kien_nhan', 'tra_cuoc']) if (k in bg) { ct.dat_vc[k] = bg[k]; delete bg[k]; } }
@@ -3171,7 +3282,7 @@ function ganTvc(r) {
       if (dl.thu_kieu === 'truoc') delete dl.hen_ck; if (dl.kq === 'du') { delete dl.ly_do; delete dl.hen_lai; }
     }
     ['cuoc', 'cod', 'can_thu', 'thuc_thu', 'so_kien'].forEach(x => { if (dl[x] !== undefined) dl[x] = String(dl[x]); });
-    const k = await rpc('vh_tvc_viec', { p_ma: maTC, p_viec: viec, p_dl: { ...dl, ma_dh: ma } }); if (k && k.loi) throw new Error(k.loi);
+    await doiAnh(ma, 20e3); const k = await rpc('vh_tvc_viec', { p_ma: maTC, p_viec: viec, p_dl: { ...dl, ma_dh: ma } }); if (k && k.loi) throw new Error(k.loi);
     delete nhapTvc[ma + '|' + viec]; moSua.clear();
     bao({ gui_nhaxe: 'Đã xác nhận gửi nhà xe · mã ' + (k.ma_van_don || ''), phan_cong: 'Đã phân công ' + (dl.nguoi_giao || ''), xuat_phat: 'Đã xác nhận xuất phát', ket_qua: 'Đã xác nhận kết quả giao hàng' }[viec]);
     if (ctMa === ma) veChiTiet(ma, true);
@@ -3721,7 +3832,7 @@ async function xoaTep(id, nut) {
   await khoa(nut, async () => {
     if (!await hoi('Gỡ tệp này khỏi đơn?', 'Gỡ')) return;
     const c = id < 0 && viecCho.find(x => x.so === -id);   // tệp còn chờ gửi: chỉ có trong máy
-    if (c) { if (dangDay) throw new Error('Đang gửi, đợi xong đã'); await boCho(c); veNgoai(); bao('Đã gỡ tệp'); veChiTiet(ctMa, true); return; }
+    if (c) { await goCho(c); veNgoai(); bao('Đã gỡ tệp'); veChiTiet(ctMa, true); return; }
     if (id < 0) { veChiTiet(ctMa, true); return; }
     await edge('xoa', { id });
     bao('Đã gỡ tệp'); veChiTiet(ctMa, true);
@@ -3745,8 +3856,37 @@ function moKhoaNen() {   // gọi ngay lúc bấm nút chọn tệp: trình duy�
   try { if (!nenV) { nenV = document.createElement('video'); nenV.playsInline = true; nenV.preload = 'auto'; } if (!nenV.src) nenV.play().catch(() => null);
     const A = window.AudioContext || window.webkitAudioContext; if (A && !nenAm) { nenAm = new A(); nenAm.nguon = nenAm.createMediaElementSource(nenV); } if (nenAm && nenAm.state === 'suspended') nenAm.resume().catch(() => null); } catch (_) { nenAm = null; }
 }
-async function nenVideo(f, tienDo) {
-  if (f.size < 6e6 || !window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return f;
+// 30/12: nén bằng bộ mã hoá có sẵn của máy (WebCodecs, thư viện mediabunny trong thu-vien/): nhanh hơn thời lượng video, không phải phát lại, giữ tiếng, chạy ngầm được. Máy cũ không có thì dùng cách phát lại (nenPhat).
+const nenLuong = dai => Math.min(1.2e6, 44e6 * 8 / dai - 1e5);
+async function nenVideo(f, tienDo, p) {
+  if (f.size < 6e6) return f;
+  if (window.VideoEncoder && window.VideoDecoder) try { return await nenNhanh(f, tienDo, p || {}); } catch (e) { console.warn('nén nhanh không được', e); if (p && p.huy) return f; }
+  return nenPhat(f, tienDo);
+}
+let thuVienNen = null;
+const napNen = () => thuVienNen ||= import('./thu-vien/mediabunny-1.66.8.min.mjs').catch(e => { thuVienNen = null; throw e; });
+async function nenNhanh(f, tienDo, p) {
+  const M = await napNen(), vao = new M.Input({ source: new M.BlobSource(f), formats: M.ALL_FORMATS });
+  try {
+    const v = await vao.getPrimaryVideoTrack(), dai = v ? await vao.computeDuration() : 0; if (!v || !(dai > 0)) throw new Error('không đọc được video');
+    if (f.size * 8 / dai < 2.2e6 && f.size <= MAX_TEP) return f;
+    const r = await v.getDisplayWidth(), c = await v.getDisplayHeight(), k = Math.min(1, 1280 / Math.max(r, c)), chan2 = n => Math.max(2, Math.round(n * k / 2) * 2), luong = nenLuong(dai); if (luong < 2e5) return f;
+    const am = await vao.getPrimaryAudioTrack(), nenAm2 = am && await M.canEncodeAudio('aac', { numberOfChannels: 1, sampleRate: 48000, bitrate: 96e3 }).catch(() => false);
+    const dich = new M.BufferTarget(), ra = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: dich });
+    const viec = await M.Conversion.init({ input: vao, output: ra, tracks: 'primary', showWarnings: false,
+      video: { width: chan2(r), height: chan2(c), fit: 'fill', frameRate: 25, codec: 'avc', bitrate: luong, forceTranscode: true },
+      ...(nenAm2 ? { audio: { codec: 'aac', numberOfChannels: 1, sampleRate: 48000, bitrate: 96e3 } } : {}) });
+    if (!viec.isValid || !viec.utilizedTracks.some(t => t.type === 'video')) throw new Error('máy không nén được loại video này');
+    if (am && !viec.utilizedTracks.some(t => t.type === 'audio') && f.size <= MAX_TEP) return f;   // mất tiếng thì gửi bản gốc, trừ khi bản gốc quá 50 MB
+    let q1 = 0, hen; viec.onProgress = q => { q1 = q; tienDo(Math.min(.99, q)); }; p.dung = () => viec.cancel();
+    await Promise.race([viec.execute(), new Promise((_, hong) => { let cu = -1, lan = 0;
+      hen = setInterval(() => { if (document.hidden || q1 !== cu) lan = 0; else if (++lan > 15) { viec.cancel().catch(() => {}); hong(new Error('nén bị đứng')); } cu = q1; }, 2000); })]).finally(() => clearInterval(hen));   // 30 giây không nhích thì bỏ
+    const b = new Blob([dich.buffer], { type: 'video/mp4' });
+    return b.size > dai * 8000 && b.size < f.size * .85 ? b : f;
+  } finally { p.dung = null; if (vao.dispose) vao.dispose(); }
+}
+async function nenPhat(f, tienDo) {
+  if ( !window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return f;
   const kieu = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(k => MediaRecorder.isTypeSupported(k)); if (!kieu) return f;
   moKhoaNen(); const v = nenV, url = URL.createObjectURL(f); let ghi = null, luong = null, dich = null, dung = false;
   try {
@@ -3770,20 +3910,20 @@ async function nenVideo(f, tienDo) {
     v.pause(); v.muted = false; v.onloadedmetadata = v.onerror = null; v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); }
 }
 // Tải lên bằng link ký 1 lần do vh-api cấp (người vào bằng mã không có thẻ phiên Supabase).
-function guiTep(url, blob, kieuND, tienDo) {
+function guiXHR(kieu, url, dau, ruot, tienDo, giu) {
   return new Promise((res, rej) => {
-    const x = new XMLHttpRequest();
-    x.open('PUT', url);
-    x.setRequestHeader('apikey', ANON);
-    x.setRequestHeader('Content-Type', kieuND); x.setRequestHeader('x-upsert', 'false'); x.setRequestHeader('cache-control', '3600');
-    x.upload.onprogress = e => { canh(); if (e.lengthComputable) tienDo(e.loaded / e.total); };
-    x.onload = () => x.status < 300 || (x.status < 500 && /Duplicate|already exists/i.test(x.responseText || '')) ? res()   // lần trước đã lên tới nơi, chỉ mất câu trả lời
-      : rej(Object.assign(new Error('Tải lên lỗi ' + x.status + ': ' + (x.responseText || '').slice(0, 160)), { ban: x.status >= 500 }));
-    const mat = () => rej(Object.assign(new Error('Mất mạng khi tải lên'), { ban: true, mang: true }));
+    const x = new XMLHttpRequest(); x.open(kieu, url); x.setRequestHeader('apikey', ANON); for (const [k, v] of Object.entries(dau)) x.setRequestHeader(k, v);
+    x.upload.onprogress = e => { canh(); if (tienDo && e.lengthComputable) tienDo(e.loaded / e.total); };
+    x.onload = () => res({ ma: x.status, chu: x.responseText || '', lay: k => x.getResponseHeader(k) });
     let hen; const canh = () => { clearTimeout(hen); hen = setTimeout(() => x.abort(), 45e3); };   // 45 giây không nhúc nhích = mất mạng
-    x.onerror = x.onabort = mat; x.onloadend = () => clearTimeout(hen);
-    canh(); x.send(blob);
+    x.onerror = x.onabort = () => rej(Object.assign(new Error('Mất mạng khi tải lên'), { ban: true, mang: true })); x.onloadend = () => { clearTimeout(hen); if (giu) giu(null); };
+    if (giu) giu(() => x.abort()); canh(); x.send(ruot);
   });
+}
+async function guiTep(url, blob, kieuND, tienDo, giu) {
+  const r = await guiXHR('PUT', url, { 'Content-Type': kieuND, 'x-upsert': 'false', 'cache-control': '3600' }, blob, tienDo, giu);
+  if (r.ma < 300 || (r.ma < 500 && /Duplicate|already exists/i.test(r.chu))) return;   // lần trước đã lên tới nơi, chỉ mất câu trả lời
+  throw Object.assign(new Error('Tải lên lỗi ' + r.ma + ': ' + r.chu.slice(0, 160)), { ban: r.ma >= 500 });
 }
 let dangTai = false;
 // Dán ảnh bằng Ctrl+V trên máy tính (28/12): vào khu ảnh đang trỏ chuột, không thì khu bấm gần nhất, không thì khu duy nhất đang mở.
@@ -3802,7 +3942,8 @@ async function taiLen(giaiDoan, files) {
   dangTai = true;
   const ma = ctMa, o = () => $('tai-' + giaiDoan);
   const nutTai = [...document.querySelectorAll('[data-tai^="' + giaiDoan + ':"]')]; nutTai.forEach(n => n.disabled = true);
-  let ok = 0, okCho = 0; const lucTai = Date.now();
+  let ok = 0, okCho = 0; const lucTai = Date.now(), laV = f => (f.type || '').startsWith('video') || /\.(mp4|mov|m4v|3gp|webm)$/i.test(f.name), dau = [];
+  files = [...files.filter(f => !laV(f)), ...files.filter(laV)];   // ảnh nhẹ đi trước
   const xem = files.map(f => ((f.type || '').startsWith('image') ? URL.createObjectURL(f) : ''));
   if (o()) o().innerHTML = `<div class="tai-ds">${files.map((f, i) => `<div class="tai-o" data-ti="${i}">${xem[i] ? `<img src="${xem[i]}" alt="">` : '<div class="vid">▶</div>'}<i style="width:0"></i><span></span></div>`).join('')}</div>`;
   const oTai = (i, tt, p) => { const x = o() && o().querySelector(`[data-ti="${i}"]`); if (!x) return; x.className = 'tai-o ' + tt;
@@ -3812,8 +3953,13 @@ async function taiLen(giaiDoan, files) {
     setTimeout(() => res(null), 9000); });
   try {
     for (let i = 0; i < files.length; i++) {
-      const f = files[i], laVideo = (f.type || '').startsWith('video') || /\.(mp4|mov|m4v|3gp|webm)$/i.test(f.name);
+      const f = files[i], laVideo = laV(f);
       oTai(i, 'nen');
+      if (laTK()) try {   // cất vào hàng chờ rồi gửi ngầm, trả màn hình về ngay
+        const b = laVideo ? f : await nenAnh(f), d0 = ((f.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '')) || (laVideo ? 'mp4' : 'jpg');
+        const v = await themCho({ kieu: 'tep', ma, giai_doan: giaiDoan, loai: laVideo ? 'video' : 'anh', duoi: b === f ? d0 : 'jpg', kieuND: b.type || (laVideo ? 'video/mp4' : 'image/jpeg'), size: b.size, luc: lucTai, vi_do: null, kinh_do: null }, b);
+        vtCho.set(v.id, viTri); dau.push(v); okCho++; oTai(i, 'xong', 1); dayCho(); continue;
+      } catch (_) { /* máy không cho lưu tạm / hết chỗ: gửi thẳng như trước */ }
       const blob = laVideo ? await nenVideo(f, p => oTai(i, 'nen', p)) : await nenAnh(f);
       if (blob.size > MAX_TEP) { oTai(i, 'loi'); bao(`${f.name}: ${coDung(blob.size)} — quá 50 MB. Quay ngắn lại (dưới ~1 phút) rồi tải lại.`, true); continue; }
       const duoi = laVideo && blob !== f ? (/mp4/.test(blob.type) ? 'mp4' : 'webm') : laVideo ? ((f.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4') : (blob === f ? ((f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg') : 'jpg');
@@ -3834,13 +3980,15 @@ async function taiLen(giaiDoan, files) {
       }
       oTai(i, 'xong', 1);
     }
-    if (okCho) baoCho(); else if (ok) bao(`Đã tải ${ok} tệp`);
+    if (okCho) { if (ngMat) baoCho(); else bao(`Đã nhận ${okCho} tệp, app tự gửi. Làm tiếp được ngay`); } else if (ok) bao(`Đã tải ${ok} tệp`);
   } catch (e) { bao(e.message || String(e), true); }
   finally {
     dangTai = false; nutTai.forEach(n => n.disabled = false);
     xem.forEach(u => u && URL.revokeObjectURL(u));
     if (o()) o().textContent = '';
-    if (ok + okCho && ctMa === ma) veChiTiet(ma, true);
+    if (dau.length) { viTri.then(v => { if (v) for (const x of dau) { x.vi_do = v.latitude; x.kinh_do = v.longitude; luuCho(x); } }); dayCho(); }
+    if (ctMa === ma && !ok && okCho && ctDuLieu && ctDuLieu.don && ctDuLieu.don.ma_dh === ma) { for (const x of dau) if (viecCho.some(y => y.id === x.id)) ctDuLieu.tep.push(tepCho(x)); vePhieu(ctDuLieu); veChoPhieu(ma); }   // hiện ngay từ máy, khỏi đợi mạng
+    else if (ok + okCho && ctMa === ma) veChiTiet(ma, true);
   }
 }
 
