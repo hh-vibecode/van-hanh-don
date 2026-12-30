@@ -33,10 +33,10 @@
     {"ten": "Mở app là thấy việc của mình", "anh": "toi", "y": ["<b>Việc của tôi</b>, trễ nhất nằm trên cùng", "Bấm <b>Tất cả đơn</b> khi cần xem đơn khác", "Bấm vào đơn để làm"]}],
    "hoi": [
     ["Người đề xuất đơn", "Bước 01, 08 của đơn mình đề xuất, là Kinh doanh hay nhân viên cửa hàng đều được. Đơn cửa hàng tự đóng thì làm được cả bước kho của đơn đó."],
-    ["Nhân viên kho, cửa hàng", "Bước 02, 03, 04, 05, 07 của đơn cơ sở mình giữ hàng."],
+    ["Nhân viên kho, cửa hàng", "Bước 02 đến 07 của đơn cơ sở mình giữ hàng."],
     ["Người được phân công", "Được giao việc nào thì làm được việc đó."],
-    ["Giao vận", "Bước 07 và đơn được giao đi."],
-    ["Đặt vận chuyển (06)", "Quản lý kho hoặc Kế toán."],
+    ["Giao vận", "Bước 05, 07 của đơn cơ sở mình giữ hàng, và đơn được giao đi."],
+    ["Đặt vận chuyển (06)", "Nhân viên kho, cửa hàng giữ hàng, hoặc Kế toán. Đơn có người phụ trách kho thì người đó làm."],
     ["Kế toán", "Bước 04, 06, cước và tiền thu hộ."]],
    "luu": "Người được giao nghỉ thì Quản lý bấm <b>Phân công</b> để giao cho người khác."},
   "don": {"ten": "Đọc một đơn", "tom": "Việc tiếp theo là gì, ai làm, hạn mấy giờ", "vai": ["all"], "phan": [
@@ -83,7 +83,7 @@
     {"ten": "Điền thông tin đóng hàng", "anh": "dong", "y": ["Chụp ảnh, quay video lúc đóng", "Tổng số kiện <b>(bắt buộc)</b>", "Người đóng, lấy sẵn từ bước 02", "Kích thước, cân nặng từng cỡ", "Bấm <b>Xác nhận đã đóng hàng</b>"]},
     {"ten": "Khi bấm Chụp ảnh", "anh": "cam", "y": ["Chọn Ảnh hoặc Video", "Bấm nút tròn, chụp liền nhiều tấm", "Bấm <b>Tải lên</b>"]}],
    "luu": "Đơn cửa hàng tự đóng phải điền đủ các ô có dấu * mới qua bước. Máy tính: chép ảnh rồi bấm Dán ảnh hoặc Ctrl+V. Chụp nhầm: gỡ được trong 30 phút."},
-  "b06": {"ten": "Đặt vận chuyển", "so": "06", "tom": "Quản lý kho hoặc Kế toán: nhập hãng, mã vận đơn, cước", "vai": ["ql", "kt"], "phan": [
+  "b06": {"ten": "Đặt vận chuyển", "so": "06", "tom": "Kho, cửa hàng hoặc Kế toán: nhập hãng, mã vận đơn, cước", "vai": ["ql", "kho", "kt"], "phan": [
     {"ten": "Gửi qua hãng", "anh": "dat", "y": ["Chọn hãng", "Dán mã vận đơn <b>(bắt buộc)</b>", "Cước đã báo", "Tiền thu hộ COD", "Bấm xác nhận"]},
     {"ten": "Người của mình đi giao", "anh": "datnb", "y": ["Chọn <b>Nội bộ giao</b>", "Chọn người đi giao", "Hẹn giờ giao", "Bấm xác nhận"]}],
    "luu": "Nhất Tín, GHN, Viettel Post: app tự theo dõi hàng đi tới đâu. Có mã vận đơn rồi thì phần hãng tự báo bị khoá, không sửa tay."},

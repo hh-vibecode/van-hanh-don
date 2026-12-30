@@ -353,7 +353,10 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - **1 luật chung** `vh__chan(nick, đơn, bộ phận, phần việc)` → null = làm được, có chữ = lý do. Mọi hàm ghi (`vh_cap_nhat`, `vh_viec`, `vh_tvc_viec`, `vh_vd_gan`, `vh_len_don`, `vh_len_nb`, tải ảnh) đều đi qua; thêm hàm ghi mới thì gọi `vh__can(...)`.
   Thứ tự: Quản lý làm hết → đúng bộ phận → đã giao đích danh nhân viên nào thì chỉ người đó → chưa giao thì cả bộ phận ở cơ sở của đơn. Kho theo NƠI GIỮ HÀNG, Kinh doanh theo cơ sở bán, Kế toán mọi cơ sở. Giao vận chỉ phần bàn giao / đi giao hoặc đơn được phân công.
 - ~~Người bán trên Kiot = chủ bước 01, 08~~ → từ 28/12 chiều là NGƯỜI ĐỀ XUẤT ĐƠN (mục 3x).
-- **Bước 06 Đặt vận chuyển: Quản lý kho hoặc Kế toán** (anh 28/12, chốt sau cùng). Thông báo gửi Kế toán + Quản lý nơi giữ hàng.
+- **30/12 — mở quyền theo VỊ TRÍ** (`supabase-schema-vh-mo-quyen-3012.sql`, chạy sau mọi file 29/12; thay câu bước 06 chốt 28/12):
+  - **Bước 06**: nhân viên kho / cửa hàng ở nơi giữ hàng + Kế toán + Quản lý. Gồm thêm / sửa / thay mã vận đơn, ảnh vận đơn. Đơn có người phụ trách kho (`nhan.ql`, `pt.kho`) là nhân viên thì chỉ người đó; người đóng hàng ghi ở bước 02 không khoá bước 06.
+  - **Bước 05**: thêm giao vận ở nơi giữ hàng (Cường, Duy). Giao vận vẫn không làm 02, 03, 04, 06 trừ khi được giao tên.
+  - Vẫn chỉ Kế toán + Quản lý: cước thực tế, huỷ vận đơn, xác nhận lệch cước, đối soát COD. Thông báo đẩy bước 06 vẫn chỉ gửi Kế toán + Quản lý nơi giữ hàng; đơn hiện trong "Việc của tôi" của người làm được.
 - **Sự cố**: ai cũng báo được; bấm xong / ghi đè chỉ người được giao xử lý hoặc Quản lý.
 - **Trang Đơn hàng của nhân viên** mở ra là "Việc của tôi" (mọi ngày tạo, trễ nhất lên đầu, không bày số đếm / bộ lọc); "Tất cả đơn" xem hết. Gõ tìm thì tìm trong mọi đơn. Thẻ Cảnh báo ở chuông: nhân viên chỉ thấy cái mình phải xử lý.
 - XEM thì chưa khoá: bấm "Tất cả đơn" vẫn thấy mọi cơ sở, tiền, COD (anh chốt 15/12).
@@ -392,6 +395,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   Muốn tức thì hơn nữa: webhook Kiot, nhưng phải GHI 1 đăng ký sang Kiot → cần anh cho phép.
 
 ## 4. ĐANG CHỜ ANH
+- **Thông báo bước 06 (30/12)**: có gửi thêm cho nhân viên kho / cửa hàng vừa được mở quyền không? Hiện chỉ Kế toán + Quản lý.
 - **Ẩn hẳn tiền / COD / đơn cơ sở khác với nhân viên** khi bấm "Tất cả đơn": chưa làm, chờ anh.
 - **Máy chủ Supabase dùng chung quá tải (28/12)**: đang ở gói Micro (1 GB) cho mọi app; 10:16 sập 1 lần. Chờ anh: (a) nhờ phiên Kế toán giảm số báo cáo gọi cùng lúc; (b) có nâng gói máy chủ không (tốn thêm tiền hằng tháng, mọi app gián đoạn ngắn lúc nâng).
 - **Góp ý Thinh Ho 25/12**: ảnh thứ 2 bị cắt cuối, dưới "Tiếp đến là mục Giao Trực tiếp cho khách" còn 1 tin chưa đọc được. BP Sales có bỏ khỏi ô chọn người đóng / đi giao không (mới bỏ Kế toán)?
@@ -416,6 +420,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
+- **Mở quyền 30/12**: chưa có Trang / Diệp / Cường bấm thật; bản in A5 (`Huong dan app Van hanh don`, in 28/12) còn ghi quyền cũ ở bài "Ai thấy gì" và bước 06, chưa xuất lại.
 - **Icon hình hộp (29/12)**: chưa thấy trên điện thoại thật; chưa kiểm được máy Android đã cài tự đổi icon sau bao lâu.
 - **Kho gửi nhà xe (29/12, Nguyễn Tấn Hào):** chưa có đơn thật nào bấm xong bước 07 kiểu mới (đơn đầu: DH003341), chưa thử điện thoại thật.
 - **Ảnh bàn giao bắt buộc (29/12, Đỗ Hoàng)**: CHỜ ANH QUYẾT có áp cho phiếu điều chuyển nội bộ (TRF, bước Bàn giao chuyển đi) không; hiện chưa áp. Hãng tự báo đã lấy hàng thì bước 07 vẫn tự xong không cần ảnh. Luồng cửa hàng tự giao (`xuat_phat`, chưa có đơn thật) vẫn chỉ hỏi lại. DH003327 bàn giao 15:35 29/12 trước khi có luật, chưa có ảnh. Chưa thử điện thoại thật.
@@ -458,6 +463,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
 - Luồng 8 bước CHƯA ai bấm thật trên đơn thật — đợi đơn thật đầu tiên đi hết 01→08 rồi soát nhật ký, định vị ảnh trên điện thoại thật (quyền vị trí trình duyệt).
 
 ## 6. ĐÃ CHỐT
+- **30/12 anh (kèm tin Hào, Đỗ Hoàng, Út Phạm xin mở quyền Trang, Cường, Diệp): "vị trí nào tương tự open ra để tránh xử lý từng case 1"** → xin quyền cho 1 người thì mở cho cả vị trí tương tự, không gắn theo tên (mục 3w).
 - **29/12 anh: icon app trên điện thoại đổi thành hình hộp đơn hàng, màu vẫn theo logo công ty; chọn mẫu 1** (hộp nắp vàng, mặt xanh lá + xanh dương, băng dính, nền xanh lá đậm).
 - **29/12 bước 07 đổi ô theo hãng chọn ở bước 06** (Nguyễn Tấn Hào báo DH003341; anh chốt: "bước 7 nó linh hoạt theo option chọn của b6"). GIỮ bước 06 để chọn Nhà xe / chành xe. Chọn Nhà xe / chành xe → bước 07 ghi Nhà xe, SĐT nhà xe, Cước vận chuyển, Giờ dự kiến nhận hàng; hãng khác → tài xế, bưu cục, SĐT; Nội bộ giao → người đi giao. Bắt buộc: tên nhà xe; cửa hàng trả cước thì phải có số cước (em tự đặt). Hàm `vh__nx`, `supabase-schema-vh-nha-xe-2912.sql`; số liệu cất ở `ct.dat_vc`.
 - **29/12 anh: app này + MKT xài chung 1 lượt hỏi Kiot; Kế toán TỰ TÚC** ("vì nó phức tạp") → Kế toán vẫn tự hỏi Kiot như cũ, giữ né phút `vh__kiot_ne`. App MKT đọc `vh_kiot_goc` từ 14:20 ngày 29/12 (mkt-sale-app dfbfbba). Đổi tên cột / nghĩa `doc_luc`, `doi_luc`, 2 mốc `vh_kiot_moc` phải báo app MKT trước.
@@ -546,6 +552,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
   việc `don_video`, khoá Vault `vh_cron_key`). Ảnh GIỮ (nhẹ). Đơn ghi nhật ký "Tự xoá N video quá 90 ngày" (vh_buoc.buoc = 'tep').
 
 ## 7. NHẬT KÝ
+- **30/12/2026** — Mở quyền bước 06 cho nhân viên kho / cửa hàng, bước 05 cho giao vận (mục 3w), sửa bài Hướng dẫn. So quyền trước / sau của mọi nhân viên trên mọi đơn thật: không ai mất quyền; bấm ghi thử 17 ca trong giao dịch huỷ: đạt; giao diện 390 / 1440 dữ liệu giả: đạt.
 - **29/12/2026 16:58** — Đổi icon app sang hình hộp đơn hàng (mục 3p) + 3 ảnh Hướng dẫn có icon. Thử Chrome trên máy: nâng từ bản cũ lên bản mới đạt, cài được, không thiếu tệp.
 - **29/12/2026 15:00** — Bước 06 chọn Nhà xe / chành xe → bước 07 đổi sang 4 ô nhà xe. (Bản 14:53 em hiểu sai, bỏ luôn bước 06; đã trả lại.)
 - **29/12/2026 14:15** — Dựng kho chung đơn + hoá đơn Kiot `vh_kiot_goc`, so 24 giờ: 18 đơn + 42 hoá đơn khớp bảng app MKT và Kế toán. Nhắn hai phiên kia chuyển sang đọc kho chung.
