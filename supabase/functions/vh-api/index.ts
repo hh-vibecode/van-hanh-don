@@ -155,7 +155,9 @@ const isoVN = (s: unknown) => { const t = Date.parse(String(s || '')); if (!s ||
   return new Date(t + 7 * 3600e3).toISOString().replace('T', ' ').slice(0, 19); };   // → "yyyy-mm-dd HH:mm:ss" giờ VN
 const sach = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, x]) => x !== null && x !== undefined && x !== ''));
 
-// GHN — API chính thức, Token API của TK Shidai (secret VH_GHN_TOKEN). POST /v2/shipping-order/detail {order_code}.
+// GHN — API chính thức. POST /v2/shipping-order/detail {order_code}. Token chỉ tra được vận đơn của ĐÚNG tài khoản tạo đơn
+// → thử lần lượt: TK Shidai (secret VH_GHN_TOKEN), TK Chánh Tâm (VH_GHN_CT_TOKEN, 31/12/2026). Thêm tài khoản: thêm secret vào GHN_KHOA.
+const GHN_KHOA = ['VH_GHN_TOKEN', 'VH_GHN_CT_TOKEN'];
 const GHN = 'https://online-gateway.ghn.vn/shiip/public-api';
 const GHN_TT: Record<string, [number, string]> = {
   ready_to_pick: [2, 'Chờ lấy hàng'], picking: [2, 'Đang lấy hàng'], money_collect_picking: [2, 'Đang tương tác với người gửi'],
@@ -166,10 +168,10 @@ const GHN_TT: Record<string, [number, string]> = {
   return_sorting: [9, 'Đang phân loại hàng trả'], returning: [9, 'Đang trả hàng'], return_fail: [11, 'Trả hàng thất bại'], returned: [10, 'Trả hàng thành công'],
   cancel: [6, 'Huỷ đơn'], exception: [11, 'Đơn hàng ngoại lệ'], damage: [11, 'Hàng bị hư hỏng'], lost: [11, 'Hàng bị thất lạc'] };
 const GHN_NOTE: Record<string, string> = { CHOTHUHANG: 'Cho thử hàng', CHOXEMHANGKHONGTHU: 'Cho xem hàng, không cho thử', KHONGCHOXEMHANG: 'Không cho xem hàng' };
-async function ghnGoi(duong: string, body: unknown, get = false) {
-  const t = Deno.env.get('VH_GHN_TOKEN'); if (!t) throw new Error('Chưa cài Token API GHN');
+async function ghnGoi(duong: string, body: unknown, get = false, khoa = 'VH_GHN_TOKEN') {
+  const t = Deno.env.get(khoa); if (!t) throw new Error('Chưa cài Token API GHN');
   const r = await fetch(GHN + duong, { method: get ? 'GET' : 'POST', body: get ? undefined : JSON.stringify(body || {}),
-    headers: { 'Content-Type': 'application/json', Token: t }, signal: AbortSignal.timeout(15000) });
+    headers: { 'Content-Type': 'application/json', Token: t }, signal: AbortSignal.timeout(8000) });
   return { http: r.status, ...(await r.json().catch(() => ({}))) } as any;
 }
 // Quận → tỉnh (GHN chỉ trả mã quận người nhận). Giữ trong bộ nhớ của lượt chạy Edge.
@@ -184,12 +186,28 @@ async function ghnNoi(id: unknown) {
   }
   return ghnQuan.get(Number(id)) || null;
 }
+// Tra 1 mã qua các tài khoản GHN; mỗi lượt gọi hết giờ / rớt mạng thì gọi lại 1 lần. Trả câu trả lời đầu tiên có vận đơn; không có thì ưu tiên lỗi "không thuộc tài khoản".
+async function ghnTra(mvd: string) {
+  let kq: any = null, hong: unknown = null;
+  for (const k of GHN_KHOA.filter(x => Deno.env.get(x))) {
+    try {
+      const goi = () => ghnGoi('/v2/shipping-order/detail', { order_code: mvd }, false, k), t0 = Date.now();
+      const j = await goi().catch(e => { console.error('GHN rớt', mvd, k, Date.now() - t0 + 'ms', e?.name, String(e?.message || e).slice(0, 200), String(e?.cause || '').slice(0, 200)); return goi(); });
+      if (j.code === 200 && j.data) return j;
+      if (!kq || /not belong/i.test(String(j.message || ''))) kq = j;
+    } catch (e) { hong = e; }
+  }
+  if (hong) throw hong;   // còn tài khoản chưa hỏi được thì chưa kết luận là không thấy
+  if (!kq) throw new Error('Chưa cài Token API GHN');
+  return kq;
+}
 async function ghnKeo(mvd: string, epGhep = false) {
   let loi: string | null = null, b: any = null;
   try {
-    const j = await ghnGoi('/v2/shipping-order/detail', { order_code: mvd });
+    const j = await ghnTra(mvd);
     if (j.code === 200 && j.data && String(j.data.order_code || '').toUpperCase() === mvd.toUpperCase()) b = j.data;
     else if (/không tồn tại|not found|not exist/i.test(String(j.message || ''))) loi = 'GHN chưa thấy mã vận đơn này';
+    else if (/not belong/i.test(String(j.message || ''))) loi = 'Vận đơn tạo bằng tài khoản GHN khác, app chưa nối tài khoản này';
     else loi = 'GHN trả lỗi ' + (j.code || j.http) + (j.message ? ': ' + String(j.message).slice(0, 120) : '');
   } catch (e) {
     const m = String((e as Error).message || e);
@@ -267,9 +285,23 @@ async function vtpNhan(D: any) {
   }
 }
 
+// GHN phải gọi từ vùng Seoul: vh-api chạy ở Singapore (vùng Nhất Tín bắt buộc) gọi GHN luôn hết giờ, Seoul thì được ngay
+// (đo 31/12/2026; chưa rõ vì sao, hàm khác ở Singapore vẫn gọi được). Đang ở vùng khác thì vh-api tự gọi lại chính nó ở Seoul, việc 'ghn_mot' + khoá Vault.
+const VUNG_GHN = 'ap-northeast-2';
+async function ghnVung(mvd: string, epGhep: boolean): Promise<any> {
+  if (Deno.env.get('SB_REGION') === VUNG_GHN) return ghnKeo(mvd, epGhep);
+  try {
+    const r = await fetch(`${SB}/functions/v1/vh-api`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-region': VUNG_GHN },
+      body: JSON.stringify({ viec: 'ghn_mot', khoa: await rpc('vh__khoa_cron', {}), ma_van_don: mvd, ep_ghep: epGhep }), signal: AbortSignal.timeout(60000) });
+    const j = await r.json();
+    if (r.ok) return j;
+    throw new Error(String(j?.loi || r.status));
+  } catch (e) { console.error('GHN chuyển vùng lỗi', mvd, String((e as Error).message || e).slice(0, 200)); return { ma_van_don: mvd, loi: 'Không kết nối được máy chủ GHN — sẽ thử lại lượt sau' }; }
+}
+
 // Hỏi hãng theo mã — chọn API theo hãng của vận đơn. Viettel Post không hỏi được (chỉ webhook).
 async function keo(mvd: string, hang: string, epGhep = false): Promise<any> {
-  if (hang === 'ghn') return ghnKeo(mvd, epGhep);
+  if (hang === 'ghn') return ghnVung(mvd, epGhep);
   if (hang === 'nhattin' || !hang) return ntKeo(mvd, epGhep);
   return { ma_van_don: mvd, loi: 'Viettel Post không có API tra theo mã — trạng thái tự về khi hãng đẩy sang' };
 }
@@ -468,6 +500,14 @@ Deno.serve(async (req) => {
       const kq: any[] = [];
       for (let i = 0; i < ds.length; i += 4) kq.push(...await Promise.all(ds.slice(i, i + 4).map(x => keo(x.ma_van_don, x.hang_vc))));
       return traJ({ da_keo: kq.length, loi: kq.filter(x => x.loi).length });
+    }
+    // Tra 1 vận đơn GHN ở vùng Seoul — chỉ ghnVung() gọi, không chuyển vùng lần nữa.
+    if (b.viec === 'ghn_mot') {
+      const khoa = await rpc('vh__khoa_cron', {});
+      if (!khoa || b.khoa !== khoa) return traJ({ loi: 'Sai khoá lịch chạy' }, 403);
+      const mvd = String(b.ma_van_don || '').toUpperCase().trim();
+      if (!/^[A-Z0-9-]{4,40}$/.test(mvd)) return traJ({ loi: 'Mã không hợp lệ' }, 400);
+      return traJ(await ghnKeo(mvd, b.ep_ghep === true));
     }
     // Có thông báo mới (trigger vh_tb_don / lịch 'vh-tb-quet'): đẩy ra điện thoại.
     if (b.viec === 'tb_gui') {
