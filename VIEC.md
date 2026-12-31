@@ -6,7 +6,7 @@ Monsieur Claude ghi. Đọc đầu mỗi phiên, xong việc cập nhật ngay.
 **Đã lên web.** Chọn ảnh / video xong là làm tiếp được ngay, app nén và gửi ngầm. Kho phải đóng app mở lại 1 lần mới có bản mới.
 - Vì sao lâu (đơn DH003278): video gửi gần như bản gốc, tới 50 MB; mạng kho khoảng 1 Mbit/s nên 1 video mất 7 phút; rớt mạng là gửi lại từ đầu (1 video 27 MB từ 15:47 tới 17:12); ảnh nhẹ phải xếp sau video.
 - CHƯA chắc vì sao điện thoại kho trước đây không nén được video. Cách nén mới chưa thử trên máy thật; máy nào không nén được thì vẫn gửi bản gốc.
-- CHƯA thử gửi từng khúc với kho ảnh thật (chỉ thử bằng máy chủ giả lập). Kho thật từ chối thì app tự quay về cách gửi cũ.
+- Gửi từng khúc với kho ảnh thật: CHẠY ĐƯỢC (nhật ký máy chủ 31/12: 1 máy Samsung + 1 máy tính Windows, 5 video, không lỗi khúc nào).
 - Tắt màn hình hoặc thoát app là việc gửi dừng, mở lại app thì gửi tiếp.
 - **Nhờ anh hỏi lại Hào / Uân sáng 31/12**: video DH003278 còn kẹt đã lên hết chưa, thanh vàng dưới đáy có hiện "nén video …%" không.
 
@@ -439,7 +439,7 @@ Thay mục 3q ở chỗ nào khác nhau. Trừ: **ngày tạo đơn vẫn là l�
    cộng phí ship / khách cọc ngoài Kiot? Danh sách: trang Vận đơn → chip "Chưa gắn đơn". 16 vận đơn có gợi ý: mở từng vận đơn ở đó, bấm Gắn nếu đúng.
 
 ## 5. ĐANG NỢ
-- **Gửi video ngầm (30/12, Nguyễn Tấn Hào)**: chưa thử điện thoại thật, chưa thử gửi từng khúc với kho ảnh thật. Soát ngày 31/12: `vh_tep` có video mới không, cỡ ~10 MB / phút không, DH003278 đủ chưa.
+- **Gửi video ngầm (30/12, Nguyễn Tấn Hào)**: soát 31/12 (anh hỏi hạ hết video xuống HD + tự nén: đã có sẵn, 720p ~1,2 Mbit/s, không sửa mã). Gửi từng khúc chạy thật tốt trên Samsung + Windows. Samsung nhiều khả năng đã nén được (suy từ cỡ tệp + khoảng nghỉ giữa các video, chưa mở tệp xem độ phân giải). DH003278 có 3 video trên máy chủ, cái cuối lên 17:41 ngày 30/12. CHƯA kiểm: iPhone. DH003357 có vẻ bị gửi trùng 2 cặp (#192 / #219, #220 / #221), chưa xoá, chờ anh.
 - **Mở quyền 30/12**: chưa có Trang / Diệp / Cường bấm thật; bản in A5 (`Huong dan app Van hanh don`, in 28/12) còn ghi quyền cũ ở bài "Ai thấy gì" và bước 06, chưa xuất lại.
 - **Icon hình hộp (29/12)**: chưa thấy trên điện thoại thật; chưa kiểm được máy Android đã cài tự đổi icon sau bao lâu.
 - **Kho gửi nhà xe (29/12, Nguyễn Tấn Hào):** chưa có đơn thật nào bấm xong bước 07 kiểu mới (đơn đầu: DH003341), chưa thử điện thoại thật.
