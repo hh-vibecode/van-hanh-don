@@ -984,7 +984,8 @@ em:is(.rong,.hep){font-style:normal}
 .bc-the button.chon{color:var(--tht);border-color:var(--tht)}
 .bc-dau select{width:auto}.bc-cau{font-size:15px;font-weight:600;margin:4px 0 8px;font-variant-numeric:tabular-nums}
 .bc-kh{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,1fr) 34px;gap:6px;margin-bottom:6px;align-items:center}.bc-kh button{border:0;background:none;cursor:pointer;color:var(--nhat)}
-.bc-khoi textarea{min-height:76px;font-family:inherit}
+.bc-khoi textarea,textarea.o-note{min-height:76px;font-family:inherit}
+textarea.o-note{font-size:inherit;resize:vertical;display:block}
 .ch-canh{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:6px 10px;align-items:center;font-size:14px}.ch-canh input[type=checkbox]{width:20px;height:20px;justify-self:center}
 .hop.rong{max-width:640px;display:block}   /* .rong = "chỉ máy tính" (display:none ở điện thoại) → hộp nhập phải bật lại, 28/12 */
 @media (max-width:640px){.hop.rong .luoi-2{grid-template-columns:minmax(0,1fr)}.bc-kh{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.bc-kh input:first-child{grid-column:1/-1}.bc-kh button{height:40px;font-size:17px}.ky-pan{left:8px!important;right:8px;width:auto}}
@@ -3110,29 +3111,32 @@ function vePhieu(r, moc) {
       <div class="hang-nut">${api && d.ma_van_don && ghi ? '<button class="nut nho" id="nutKeo">Cập nhật từ hãng</button>' : ''}
         ${vdChinh ? `<a class="nut nho" href="#/vd/${encodeURIComponent(vdChinh.ma_van_don)}">Chi tiết vận đơn ▶</a>` : ''}
         ${d.ma_van_don ? `<button class="nut nho" id="nutTra">Tra trên web ${esc(tenHang(d.hang_vc))} ▶</button>` : ''}</div>` : '';
+  const themAnh7 = ghi && s[6].tt === 'xong' && !!them.anh_gui && !(giaoTiep && suaDuoc(6));   // 02/01: bàn giao xong vẫn thêm ảnh được ngay, cả người kho được phân công (máy chủ trả anh_gui)
   const b7 = choBo(6, nb ? 'Làm sau khi soạn hàng xong.' : 'Làm sau khi đặt vận chuyển.') || (lam(6) ? `${d.so_kien ? `<div class="hang-nut"><button type="button" class="nut nho" data-in-tem>In tem dán thùng (${d.so_kien} kiện)</button></div>` : ''}${!nb && !d.hang_vc && !d.ma_van_don ? `<div class="luoi-2">${oHang('Hãng vận chuyển', '#hang_vc', yc.hang || hangCuoi())}${oChu('Mã vận đơn', '#ma_van_don', '', 'Nhập / dán mã', 'autocapitalize="characters"')}</div>` : ''}
       ${s[6].tt === 'dang' && conLai.length ? `<div class="h-kh">Kiện bàn giao lần này</div>${chonKien('giao', conLai, () => true)}` : ''}<div class="luoi-2">${oNguoi(nx ? 'Người đi gửi' : 'Bàn giao', 'nguoi', bg.nguoi, tenNguoi(), 'Vận hành')}
         ${d.hang_vc === 'tugiao' ? oChu('Người đi giao nhận hàng', 'xac_nhan', bg.xac_nhan || dv.nguoi_giao, 'tên người đi giao') : nx ? oNhaXe(dv, yc) : oTaiXe(bg)}</div>
       ${khuTep('gui', 'Hình ảnh và chứng từ bàn giao' + (!nb && s[6].tt === 'dang' ? ' *' : ''), 1)}${nutLuu(s[6].tt === 'dang', 'da_gui', 'ban_giao', nx ? '✓ Xác nhận đã gửi nhà xe' : '✓ Xác nhận đã bàn giao')}${vcKhoi}`
     : `<div class="luoi-tt">${tt('Đã bàn giao', ksDon.length ? `<b class="so">${p2(ksDon.length - conLai.length)}/${p2(ksDon.length)}</b> kiện${conLai.length ? ' · kho còn ' + dsKien(conLai.map(k => k.so)) : ''}` : bg.kien != null ? `<b class="so">${p2(bg.kien)}/${p2(d.so_kien || bg.kien)}</b> kiện` : '')}${nx ? tt('Mã theo dõi', esc(d.ma_van_don || '')) : tt('Hãng – mã', esc([tenHang(d.hang_vc), d.ma_van_don].filter(Boolean).join(' – ')))}
         ${tt(nx ? 'Người đi gửi' : 'Bàn giao', esc(bg.nguoi || (lan('da_gui') || {}).nguoi || ''))}${nx && dv.nha_xe ? tt('Nhà xe', esc(dv.nha_xe)) + tt('SĐT nhà xe', dv.sdt_xe ? `<a href="tel:${esc(String(dv.sdt_xe).replace(/[^0-9+]/g, ''))}">${esc(dv.sdt_xe)}</a>` : '') + tt('Cước vận chuyển', tien_(dv.cuoc)) + tt('Bên trả cước', esc(BEN_TRA[dv.tra_cuoc] || '')) + tt('Giờ dự kiến nhận hàng', dv.du_kien_nhan ? gio(dv.du_kien_nhan) : '') : bg.xac_nhan && bg.xac_nhan !== ghepTx(bg) ? tt('Người nhận hàng', esc(bg.xac_nhan)) : tt('Tên tài xế', esc(bg.tai_xe || '')) + tt('Bưu cục', esc(bg.buu_cuc || '')) + tt('Số điện thoại', bg.sdt ? `<a href="tel:${esc(String(bg.sdt).replace(/[^0-9+]/g, ''))}">${esc(bg.sdt)}</a>` : '')}${tt('Lúc', lan('da_gui') ? gioDu(lan('da_gui').luc) : '')}</div>
-      ${khuTep('gui', 'Hình ảnh và chứng từ bàn giao')}${suaDuoc(6) ? nutSua(6) : ''}
+      ${khuTep('gui', 'Hình ảnh và chứng từ bàn giao', themAnh7)}${suaDuoc(6) ? nutSua(6, 'Sửa thông tin') : ''}
       ${giaoTiep && suaDuoc(6) ? `<div class="vdk"><div class="h-kh" style="margin-top:0">Bàn giao kiện còn lại</div>${chonKien('giao', conLai, () => true)}<div class="luoi-2">${oNguoi(nx ? 'Người đi gửi' : 'Bàn giao', 'nguoi', '', tenNguoi(), 'Vận hành')}${nx ? oChu('Nhà xe nhận', 'xac_nhan', dv.nha_xe) : oTaiXe({})}</div>
         <div class="h-kh">Ảnh lần giao này *</div>${nutTai('gui')}<div class="hang-nut"><button type="button" class="nut dam to" data-giao-tiep>✓ Xác nhận giao tiếp</button></div></div>` : ''}${vcKhoi}`);
   // 08 — Người đề xuất xác nhận khách nhận đủ: x/y kiện, tình trạng, xác nhận của khách. Giờ khách nhận: hãng có kết nối báo giao xong thì lấy theo hãng, khoá ô (28/12)
   const nhH = ct.nhan_hang || {}, gioHang = !nb && them.hang_giao;
+  const ghi8 = nhH.ghi_chu ? `<div class="luoi-tt"><div class="o" style="grid-column:1/-1"><span>Ghi chú</span><div style="white-space:pre-line">${esc(nhH.ghi_chu)}</div></div></div>` : '';
   const b8 = nb ? (b === 'khach_nhan' ? `<div class="luoi-tt">${tt('Cơ sở nhận', esc(kc.den || ''))}${tt('Kiot', ttKiot(kc.tt))}${tt('Lúc', kc.ngay_nhan ? gio(kc.ngay_nhan) : lan('khach_nhan') ? gio(lan('khach_nhan').luc) : '')}</div>`
       : s[7].tt === 'dang' ? `<div class="mo">Kiot: ${ttKiot(kc.tt)} — khi ${esc(kc.den || 'cơ sở đến')} bấm <b>Nhận hàng</b> trên Kiot, app tự chốt bước này.</div>${suaDuoc(7) ? '<div class="hang-nut"><button class="nut dam to" data-buoc="khach_nhan">✓ Cơ sở đã nhận đủ</button></div>' : ''}`
       : '<div class="mo">Làm sau khi chuyển hàng đi.</div>')
     : s[7].tt === 'bo' ? '<div class="mo">Đơn đã huỷ.</div>' : lam(7) ? `${choXn(d) ? `<div class="mo">${esc(tenHang(d.hang_vc))} báo đã giao xong, đơn tự hoàn thành. Hỏi khách rồi xác nhận tình trạng hàng.</div>` : api && !['da_giao', 'khach_nhan'].includes(b) ? `<div class="mo">${esc(tenHang(d.hang_vc))} báo "Đã giao" thì đơn tự hoàn thành, chỉ còn xác nhận tình trạng hàng với khách.</div>` : ''}
       ${ksDon.length ? `<div class="h-kh">Kiện khách đã nhận nguyên vẹn${conLai.length ? ' (kho còn giữ ' + conLai.length + ' kiện)' : ''}</div>${chonKien('nhan', ksDon, k => k.giao_luc && (them.t && them.t.nhan ? k.nhan_luc : true), k => !k.giao_luc)}` : ''}<div class="luoi-2">${ksDon.length ? '' : oChu('Khách đã nhận (x/y kiện)', 'kien', nhH.kien || '')}${oChon('Tình trạng', 'tinh_trang', nhH.tinh_trang || 'du', Object.entries(TINH_TRANG))}
         ${oNguoi('Người xác nhận', 'nvkd', nhH.nvkd, tenNguoi(), 'Vận hành')}${gioHang ? `<div><label class="mo">Khách nhận lúc</label><div class="o-khoa-gt"><svg class="ic"><use href="#icO"/></svg><span>${gioDu(gioHang)} (hãng báo)</span></div></div>` : oGio('Khách nhận lúc', 'luc', nhH.luc)}</div>
+      <label class="mo">Ghi chú</label><textarea class="o-note" data-f="ghi_chu" rows="3" maxlength="1000" placeholder="vd: giao nhầm 1 kiện, khách hẹn đổi lại chiều mai">${esc(nhH.ghi_chu || '')}</textarea>
       ${khuTep('nhan', 'Xác nhận của khách (ảnh tin nhắn / biên bản)', 1)}
       <div class="hang-nut"><button class="nut dam to" data-buoc="${b === 'khach_nhan' ? 'giu' : 'khach_nhan'}" data-ct="nhan_hang">${b === 'khach_nhan' && !choXn(d) ? '✓ Lưu' : '✓ Khách đã nhận đủ'}</button>
         ${choXn(d) ? '<button class="nut to" data-buoc="da_giao" data-ct="nhan_hang">Khách nhận thiếu / hỏng</button>' : b === 'khach_nhan' ? '<button class="nut" data-thoi-sua>Thôi</button>' : '<button class="nut to" data-buoc="giu" data-ct="nhan_hang">Lưu, giữ đơn mở</button><button class="nut to" data-buoc="hoan">Hoàn hàng</button>'}</div>`
     : s[7].tt === 'xong' ? `<div class="luoi-tt">${tt('Khách đã nhận', nhH.kien ? esc(nhH.kien) + ' kiện' : '')}${tt('Tình trạng', esc(TINH_TRANG[nhH.tinh_trang] || ''))}${tt('Xác nhận', esc(nhH.nvkd || (lan('khach_nhan') || {}).nguoi || ''))}
-        ${tt('Lúc', nhH.luc ? gioDu(nhH.luc) : '')}</div>${khuTep('nhan', 'Xác nhận của khách')}${suaDuoc(7) ? nutSua(7) : ''}`
-    : b === 'hoan' ? '<div class="mo">Hàng hoàn về.</div>' : s[7].tt === 'dang' || s[7].tt === 'loi' ? `<div class="luoi-tt">${tt('Khách đã nhận', ksDon.length ? `${p2((them.t || {}).nhan || 0)}/${p2(ksDon.length)} kiện` : '')}${tt('Tình trạng', esc(TINH_TRANG[nhH.tinh_trang] || ''))}</div><div class="mo">Chờ xác nhận với khách.</div>`
+        ${tt('Lúc', nhH.luc ? gioDu(nhH.luc) : '')}</div>${ghi8}${khuTep('nhan', 'Xác nhận của khách')}${suaDuoc(7) ? nutSua(7) : ''}`
+    : b === 'hoan' ? '<div class="mo">Hàng hoàn về.</div>' + ghi8 : s[7].tt === 'dang' || s[7].tt === 'loi' ? `<div class="luoi-tt">${tt('Khách đã nhận', ksDon.length ? `${p2((them.t || {}).nhan || 0)}/${p2(ksDon.length)} kiện` : '')}${tt('Tình trạng', esc(TINH_TRANG[nhH.tinh_trang] || ''))}</div>${ghi8}<div class="mo">Chờ xác nhận với khách.</div>`
     : `<div class="mo">Làm khi hàng đã ${nx ? 'gửi nhà xe' : 'bàn giao cho hãng'}.</div>`;
   const oTv = pt ? phieuTvc(r, { pt, s, lam, suaDuoc, tt, tien_, khuTep, choBo, b5, b8, ksDon, conLai, giaoTiep, ghi, ai, lan }) : null;
   // Phát sinh vấn đề: khung đỏ trên cùng tới khi bấm "Đã xử lý xong" (ảnh chỉ tính từ lần xử lý xong trước)
@@ -3150,8 +3154,9 @@ function vePhieu(r, moc) {
         <div class="hang-nut"><button class="nut" data-dong-vd>Thôi</button><button class="nut dam to" data-mo-vd>Báo vấn đề</button></div></div></div>` : '';
   // Nhật ký: lưu lại 1 bước đã qua ghi "Cập nhật: <bước>"; mở / đóng vấn đề có nhãn riêng.
   const nhanLog = x => { const k = x.ct && Object.keys(x.ct)[0], i = k && k in CT_BUOC ? CT_BUOC[k] : -1;
-    return x.buoc !== 'van_de' && i >= 0 && MOC_BUOC[i] !== x.buoc ? 'Cập nhật: ' + TEN_BUOC[i] : BUOC[x.buoc] || x.buoc; };
-  const nhatKy = [nb ? { nhan: 'Kiot lập phiếu chuyển hàng', nguoi: kc.tu || '', luc: kc.ngay_chuyen || d.len_luc } : { nhan: 'Lên đơn trên Kiot', nguoi: d.sale, luc: d.ngay }].concat(r.buoc.map(x => ({ ...x, nhan: nhanLog(x) })));
+    return x.buoc !== 'van_de' && !(x.buoc === 'hoan' && k === 'nhan_hang') && i >= 0 && MOC_BUOC[i] !== x.buoc ? 'Cập nhật: ' + TEN_BUOC[i] : BUOC[x.buoc] || x.buoc; };
+  let ghiTr = ''; const ghiMoi = x => { const h = pt !== 'giao' && x.ct && x.ct.nhan_hang; if (!h) return {}; const g = h.ghi_chu || '', moi = g && g !== ghiTr; ghiTr = g; return moi ? { ghi_chu: [x.ghi_chu, 'Ghi chú: ' + g].filter(Boolean).join(' · ') } : {}; };   // ghi chú bước 08 chỉ hiện ở lần có đổi
+  const nhatKy = [nb ? { nhan: 'Kiot lập phiếu chuyển hàng', nguoi: kc.tu || '', luc: kc.ngay_chuyen || d.len_luc } : { nhan: 'Lên đơn trên Kiot', nguoi: d.sale, luc: d.ngay }].concat(r.buoc.map(x => ({ ...x, nhan: nhanLog(x), ...ghiMoi(x) })));
   // Dòng "Thiếu: …" của 02 chuyển sang dòng 03 đầu tiên sau đó (chưa tới 03 thì vẫn để ở 02, không mất). Chỉ đổi chỗ hiển thị, dữ liệu giữ nguyên.
   if (lThieu) { const i = nhatKy.findIndex(x => x.buoc === 'da_nhan' && x.luc === lThieu.luc && x.ghi_chu === lThieu.ghi_chu), j = nhatKy.findIndex((x, k) => k > i && x.buoc === 'dieu_chuyen');
     if (i >= 0 && j > i) { nhatKy[j].ghi_chu = [nhatKy[i].ghi_chu, nhatKy[j].ghi_chu].filter(Boolean).join(' · '); nhatKy[i].ghi_chu = ''; } }
@@ -3526,6 +3531,8 @@ function ganKhuKho(r) {
     }
     if (b === 'cho_dong' && !await hoi('Đưa đơn về 01 Yêu cầu xuất hàng?', 'Đưa về')) return;
     if (b === 'hoan' && !await hoi('Xác nhận hàng hoàn về?', 'Hoàn hàng')) return;
+    const oN = b === 'hoan' && khu && khu.querySelector('.o-note'), nhCu = (d.ct || {}).nhan_hang || {};   // hoàn hàng cũng lưu ghi chú bước 08, số kiện khách đã nhận giữ như cũ
+    if (oN && oN.value.trim() !== (nhCu.ghi_chu || '')) e.ct = { nhan_hang: { ...nhCu, ghi_chu: oN.value.trim(), so: ((r.them || {}).kien || []).filter(k => k.nhan_luc).map(k => k.so) } };
     const ma = ctMa, kq = CHO_BUOC.has(b) ? await ghiBuoc(e, d.buoc) : await capNhat([e]);
     if (!kq.da_ghi) throw new Error('Không ghi được (không thấy đơn trên Kiot)');
     moSua.clear(); boNhap();
